@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Incrementum Design System</title>
+<meta name="description" content="Brand, tokens and content components of the Incrementum website (inc.si). Written for designers, editors and AI assistants.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<!-- The real site stylesheet: every preview below renders exactly as on the live site. -->
+<link rel="stylesheet" href="/assets/css/site.css">
+<!--
+  ============================================================================
+  NOTE FOR AI ASSISTANTS (Claude, ChatGPT, others)
+  This file is the source of truth for producing content and UI for inc.si.
+  1. Read section "#ai-rules" first; it is the contract.
+  2. Machine-readable tokens: <script type="application/json" id="design-tokens">.
+  3. Each component in "#components" has: name, when to use, required markup.
+     The markup inside each .ds-preview IS the canonical HTML to output.
+  4. Never invent class names, colours or fonts not listed here.
+  ============================================================================
+-->
+<script type="application/json" id="design-tokens">
+{
+  "name": "Incrementum Design System",
+  "version": "1.25.0",
+  "updated": "2026-12-04",
+  "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
+  "color": {
+    "brand": {
+      "slate": {
+        "hex": "#4D6070",
+        "rgb": "77 96 112",
+        "cmyk": "58 32 18 54",
+        "css": "--inc-slate",
+        "role": "Primary brand colour: headings, links, key numbers, footer background"
+      },
+      "slate-light": {
+        "hex": "#8799A5",
+        "rgb": "135 153 165",
+        "cmyk": "35 14 11 34",
+        "css": "--inc-slate-light",
+        "role": "Secondary brand colour: accents, borders, large text only (contrast 2.95:1 on white)"
+      }
+    },
+    "monochrome": {
+      "grey-dark": {
+        "hex": "#5F5E5E",
+        "rgb": "95 94 94",
+        "cmyk": "59 49 47 40",
+        "css": "--inc-grey-dark",
+        "role": "Monochrome logo; secondary body text"
+      },
+      "grey-light": {
+        "hex": "#9E9E9D",
+        "rgb": "158 158 157",
+        "cmyk": "44 34 34 13",
+        "css": "--inc-grey-light",
+        "role": "Monochrome logo; decorative only (contrast 2.68:1 on white)"
+      }
+    },
+    "negative": {
+      "silver": {
+        "hex": "#C6C6C6",
+        "rgb": "198 198 198",
+        "cmyk": "0 0 0 30",
+        "css": "--inc-silver",
+        "role": "Text on dark backgrounds"
+      },
+      "white": {
+        "hex": "#FFFFFF",
+        "rgb": "255 255 255",
+        "cmyk": "0 0 0 0",
+        "css": "--inc-white",
+        "role": "Backgrounds; text on dark"
+      },
+      "black": {
+        "hex": "#231F20",
+        "rgb": "35 31 32",
+        "cmyk": "0 0 0 100",
+        "css": "--inc-black",
+        "role": "Background of the negative logo (sampled from the CGP)"
+      }
+    },
+    "accent": {
+      "gold": {
+        "hex": "#B08A2A",
+        "css": "--inc-gold",
+        "role": "Official CGP accent (added 1. 12. 2026): card top rule, eyebrow rule, big figures, button border. 3.22:1 on white → large text (≥24px) and UI only"
+      },
+      "gold-deep": {
+        "hex": "#8A6C24",
+        "css": "--inc-gold-deep",
+        "role": "Button hover / primary button fill with white text (4.94:1)"
+      }
+    },
+    "derived": {
+      "ink": {
+        "hex": "#2A3540",
+        "css": "--inc-ink",
+        "role": "Body text (slate darkened, 12.49:1 on white). Not in CGP."
+      },
+      "line": {
+        "hex": "#D9DEE2",
+        "css": "--inc-line",
+        "role": "Borders, dividers. Not in CGP."
+      },
+      "line-soft": {
+        "hex": "#E8ECEF",
+        "css": "--inc-line-soft",
+        "role": "Hairlines inside cards and metric grids. Not in CGP."
+      },
+      "surface": {
+        "hex": "#EFF2F4",
+        "css": "--inc-surface",
+        "role": "Tinted section band. Not in CGP."
+      },
+      "cream": {
+        "hex": "#FBF8F1",
+        "css": "--inc-cream",
+        "role": "Warm section band (ink 11.77:1, slate 6.14:1). Chosen 2. 12. 2026. Not in CGP."
+      }
+    },
+    "state": {
+      "success": {
+        "hex": "#2F6B45",
+        "bg": "#E7F2EA",
+        "css": "--inc-success",
+        "contrast": "5.52:1 on its bg"
+      },
+      "warning": {
+        "hex": "#8A5B0E",
+        "bg": "#FBF3E4",
+        "css": "--inc-warning",
+        "contrast": "5.31:1 on its bg"
+      },
+      "error": {
+        "hex": "#A12020",
+        "bg": "#FBECEC",
+        "css": "--inc-error",
+        "contrast": "6.68:1 on its bg"
+      },
+      "info": {
+        "hex": "#4D6070",
+        "bg": "#EFF2F4",
+        "css": "--inc-info",
+        "contrast": "5.80:1 on its bg"
+      }
+    }
+  },
+  "font": {
+    "serif": {
+      "css": "--inc-font-serif",
+      "family": "EB Garamond",
+      "weights": "500 (400–800 variable), italic",
+      "files": [
+        "/assets/fonts/eb-garamond.woff2",
+        "/assets/fonts/eb-garamond-italic.woff2"
+      ],
+      "license": "OFL",
+      "status": "official CGP typeface (1. 12. 2026)",
+      "use": "h1, h2, card titles, big figures (.result strong, .stats strong), pull quotes"
+    },
+    "sans": {
+      "css": "--inc-font-sans",
+      "family": "Inter",
+      "weights": "400 text, 600 labels/buttons/h3 (100–900 variable), italic",
+      "files": [
+        "/assets/fonts/inter.woff2",
+        "/assets/fonts/inter-italic.woff2"
+      ],
+      "license": "OFL",
+      "status": "official CGP typeface (1. 12. 2026)",
+      "use": "body, UI, labels, buttons, forms, tables (tabular numbers), charts, admin"
+    },
+    "rule": "Only these two typefaces. No third font, no Google Fonts CDN."
+  },
+  "type": {
+    "h1": "clamp(30px, 4vw, 46px) EB Garamond 500, slate",
+    "h2": "clamp(28px, 3.4vw, 44px) EB Garamond 500, ink",
+    "h3": "19px sans 700, slate",
+    "lead": "19px Inter, grey-dark",
+    "body": "16px/1.6 Inter 400, ink (articles 17px/1.7)",
+    "eyebrow": "12px sans uppercase, letter-spacing .18em, slate, preceded by 32px gold rule",
+    "figure": "clamp(38px, 4vw, 44px) serif 500, gold",
+    "label": "12px sans uppercase, letter-spacing .08–.12em, slate",
+    "button": "12px sans 600 uppercase, letter-spacing .12em",
+    "small": "13–14px"
+  },
+  "space": {
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "24px",
+    "6": "32px",
+    "7": "48px",
+    "8": "64px"
+  },
+  "radius": "6px",
+  "container": "1160px",
+  "shadow": "0 2px 12px rgba(42,53,64,.12)",
+  "internalApps": {
+    "source": "Incrementum CRM, page \"Za razvijalce\" (style.css)",
+    "button": {
+      "primary": "#4D6070",
+      "secondary": "#75828D",
+      "disabled": "#C6C6C6",
+      "destructive": "#CF0000",
+      "radius": "10px",
+      "hover": "font-size +1px, no colour change, no shadow",
+      "order": "tertiary | secondary | primary (primary rightmost)",
+      "max": 3,
+      "maxStrong": 1
+    },
+    "session": "warn 120 s before idle timeout (\"Si še tukaj?\"); on expiry keep the page open (\"Seja je potekla\")"
+  },
+  "locale": {
+    "language": "sl",
+    "number": "1.234,56",
+    "percent": "40,9 %",
+    "currency": "25.000 EUR or 20+ mio €",
+    "date": "6. 11. 2025",
+    "dateLong": "6. novembra 2025"
+  },
+  "components": [
+    "article",
+    "author-box",
+    "authors",
+    "badge",
+    "breadcrumbs",
+    "button",
+    "calculator",
+    "cards",
+    "chart",
+    "compare-table",
+    "contact-list",
+    "cookie-banner",
+    "cta-banner",
+    "cta-row",
+    "dark-section",
+    "data-table",
+    "dialog",
+    "downloads",
+    "link-list",
+    "empty-state",
+    "error-page",
+    "faq",
+    "faq-accordion",
+    "footnotes",
+    "form",
+    "gallery",
+    "gauges",
+    "hero",
+    "hero-media",
+    "hero-split",
+    "idea-list",
+    "image",
+    "indicator-grid",
+    "investment-warning",
+    "lead",
+    "license-table",
+    "link",
+    "link-arrow",
+    "metrics",
+    "more",
+    "navigation",
+    "notice",
+    "pagination",
+    "post-card",
+    "process-steps",
+    "progress",
+    "pullquote",
+    "rating",
+    "section-head-centered",
+    "section-header",
+    "share",
+    "signal-list",
+    "skeleton",
+    "sortable-table",
+    "split",
+    "stats",
+    "stepper",
+    "strategy-card",
+    "team",
+    "testimonials",
+    "tinted-section",
+    "toast",
+    "toc",
+    "tooltip",
+    "trust-strip",
+    "video-embed",
+    "video-grid"
+  ],
+  "prose": "680px",
+  "breakpoints": {
+    "tablet": "900px",
+    "mobile": "560px",
+    "smallMobile": "420px"
+  },
+  "charts": {
+    "library": "ApexCharts 4.7.0 (MIT, self-hosted /assets/vendor/apexcharts/). >=5.1 needs a licence above USD 2M revenue.",
+    "theme": "/assets/js/charts.js",
+    "markup": "<figure class=\"chart\" data-type data-format><figcaption><strong>Title</strong> source/disclaimer</figcaption><table>…</table></figure>",
+    "types": [
+      "line",
+      "area",
+      "column",
+      "bar",
+      "donut"
+    ],
+    "formats": [
+      "percent",
+      "currency",
+      "number"
+    ],
+    "palette": [
+      "#B08A2A",
+      "#4D6070",
+      "#8799A5",
+      "#5F5E5E",
+      "#2A3540",
+      "#9E9E9D"
+    ],
+    "negativeBars": "#A12020 (single-series column charts)"
+  },
+  "js": {
+    "Inc.format": [
+      "number(n,d)",
+      "percent(n,d,signed)",
+      "currency(n,d,cur)",
+      "date(v)",
+      "dateLong(v)",
+      "parse(str)"
+    ],
+    "Inc.toast": "toast(message, ms)",
+    "Inc.consent": [
+      "get()",
+      "allows(kind)",
+      "open()"
+    ]
+  },
+  "status": {
+    "stable": "safe to use",
+    "beta": "usable, API may change",
+    "planned": "not built yet"
+  },
+  "forms": {
+    "endpoint": "POST /obrazec",
+    "name": "data-form=\"posvet\" (identifies the form in emails; id becomes #obrazec-posvet)",
+    "fields": {
+      "ime": "name",
+      "email": "e-mail (email OR telefon required)",
+      "telefon": "phone",
+      "sporocilo": "message",
+      "consent": "required checkbox"
+    },
+    "success": "data-success=\"…\" message, or Settings → Email → thank-you page",
+    "antiSpam": "honeypot + signed time token (min 3 s) + 5/IP/10 min, no CAPTCHA, no cookies"
+  }
+}
+</script>
+<style>
+/* ---- Documentation chrome only (prefix ds-). Not part of the site. ---- */
+body.ds { background: var(--inc-surface); }
+.ds-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.ds-nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--inc-white); border-right: 1px solid var(--inc-line); padding: 24px 0; }
+.ds-nav img { display: block; width: 150px; margin: 0 24px 20px; }
+.ds-nav a { display: block; padding: 5px 24px; color: var(--inc-ink); text-decoration: none; font-size: 14px; }
+.ds-nav a:hover { color: var(--inc-slate); background: var(--inc-surface); }
+.ds-nav .ds-nav-group { padding: 16px 24px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .15em; color: var(--inc-grey-dark); }
+.ds-main { padding: 40px 48px 120px; max-width: 1200px; }
+.ds-main > header h1 { font-family: var(--inc-font-serif); font-weight: 400; color: var(--inc-slate); font-size: 40px; margin: 0 0 6px; }
+.ds-meta { color: var(--inc-grey-dark); font-size: 14px; margin: 0 0 32px; }
+.ds-block { background: var(--inc-white); border: 1px solid var(--inc-line); border-radius: var(--inc-radius); padding: 28px 32px; margin: 0 0 28px; scroll-margin-top: 20px; }
+.ds-block > h2 { font-family: var(--inc-font-serif); font-weight: 400; color: var(--inc-slate); font-size: 28px; margin: 0 0 8px; }
+.ds-block > h3, .ds-component > h3 { font-size: 18px; color: var(--inc-slate); margin: 28px 0 6px; }
+.ds-block p, .ds-block li { max-width: 820px; }
+.ds-block code { background: var(--inc-surface); padding: 1px 6px; border-radius: 3px; font-size: .88em; }
+.ds-rules { border-left: 4px solid var(--inc-slate); background: #F7F9FA; }
+.ds-rules ol li { margin-bottom: 8px; }
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.ds-swatch { border: 1px solid var(--inc-line); border-radius: var(--inc-radius); overflow: hidden; font-size: 13px; background: var(--inc-white); }
+.ds-swatch-color { height: 96px; display: flex; align-items: flex-end; padding: 8px 10px; font-weight: 600; font-size: 12px; }
+.ds-swatch dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; padding: 10px 12px 12px; }
+.ds-swatch dt { color: var(--inc-grey-dark); }
+.ds-swatch dd { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.ds-swatch p { margin: 0; padding: 0 12px 12px; color: var(--inc-grey-dark); }
+.ds-logo { border: 1px solid var(--inc-line); border-radius: var(--inc-radius); overflow: hidden; background: var(--inc-white); }
+.ds-logo-stage { display: flex; align-items: center; justify-content: center; padding: 24px; min-height: 180px; }
+.ds-logo-stage img { max-width: 100%; max-height: 140px; }
+.ds-logo-cap { padding: 10px 14px; font-size: 13px; border-top: 1px solid var(--inc-line); }
+.ds-component { border-top: 1px solid var(--inc-line); padding-top: 8px; margin-top: 28px; }
+.ds-component:first-of-type { border-top: 0; margin-top: 0; }
+.ds-tag { display: inline-block; font: 12px ui-monospace, Consolas, monospace; background: var(--inc-surface); border: 1px solid var(--inc-line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
+.ds-example { border: 1px solid var(--inc-line); border-radius: var(--inc-radius); margin: 12px 0 0; overflow: hidden; }
+.ds-preview { padding: 24px; background: var(--inc-white); }
+.ds-preview > section:first-child { border-top: 0; padding-top: 0; }
+.ds-preview > section:last-child { padding-bottom: 0; }
+.ds-code { border-top: 1px solid var(--inc-line); background: #1F2830; }
+.ds-code summary { cursor: pointer; padding: 8px 14px; color: var(--inc-silver); font-size: 13px; display: flex; justify-content: space-between; }
+.ds-code pre { margin: 0; padding: 0 16px 16px; overflow-x: auto; color: #E6EBEF; font: 12.5px/1.55 ui-monospace, Consolas, monospace; white-space: pre; }
+.ds-copy { background: transparent; color: var(--inc-silver); border: 1px solid rgba(255,255,255,.25); border-radius: 4px; font-size: 12px; padding: 2px 8px; cursor: pointer; }
+.ds-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ds-table th, .ds-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--inc-line); vertical-align: top; }
+.ds-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--inc-grey-dark); }
+.ds-pass { color: #2F6B45; font-weight: 600; }
+.ds-fail { color: #8A2A2A; font-weight: 600; }
+.ds-space { display: flex; align-items: center; gap: 12px; font-size: 13px; margin: 4px 0; }
+.ds-space span:first-child { width: 120px; font-family: ui-monospace, Consolas, monospace; }
+.ds-space i { display: block; height: 14px; background: var(--inc-slate-light); border-radius: 2px; }
+.ds-crm { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ds-crm span { display: inline-block; border-radius: 10px; padding: 10px 18px; color: #fff; font: 600 14px var(--inc-font-sans); }
+.ds-crm .ds-p { background: #4D6070; } .ds-crm .ds-s { background: #75828D; } .ds-crm .ds-d { background: #C6C6C6; } .ds-crm .ds-x { background: #CF0000; }
+.ds-crm .ds-bad { background: #75828D; opacity: .55; text-decoration: line-through; }
+.ds-status { display: inline-block; font: 600 10px/1 var(--inc-font-sans); text-transform: uppercase; letter-spacing: .1em; padding: 4px 7px; border-radius: 3px; vertical-align: middle; margin-left: 8px; }
+.ds-status--stable { background: #E7F2EA; color: #2F6B45; } .ds-status--beta { background: #FBF3E4; color: #8A5B0E; } .ds-status--planned { background: #EFF2F4; color: #4D6070; }
+.ds-do { border-left: 3px solid #2F6B45; padding-left: 12px; } .ds-dont { border-left: 3px solid #A12020; padding-left: 12px; }
+.ds-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } @media (max-width: 900px) { .ds-cols { grid-template-columns: 1fr; } }
+.ds-preview .site-header { position: static; }
+.ds-note { background: #FBF3E4; border-radius: var(--inc-radius); padding: 10px 14px; font-size: 14px; }
+@media (max-width: 900px) { .ds-layout { grid-template-columns: 1fr; } .ds-nav { position: static; height: auto; } .ds-main { padding: 24px 16px; } }
+</style>
+</head>
+<body class="ds">
+<div class="ds-layout">
+
+<nav class="ds-nav" aria-label="Design system">
+    <img src="/assets/brand/logo-incrementum.png" alt="Incrementum" width="930" height="283">
+    <a href="#ai-rules"><strong>Rules for AI &amp; editors</strong></a>
+    <a href="#page-types"><strong>Page types</strong></a>
+    <div class="ds-nav-group">Foundations</div>
+    <a href="#logo">Logo</a>
+    <a href="#color">Colour</a>
+    <a href="#accessibility">Contrast</a>
+    <a href="#type">Typography</a>
+    <a href="#space">Spacing &amp; shape</a>
+    <a href="#layout">Layout &amp; grid</a>
+    <a href="#locale">Language &amp; formats</a>
+    <a href="#voice">Voice &amp; tone</a>
+    <a href="#imagery">Imagery</a>
+    <a href="#icons">Icons</a>
+    <a href="#motion">Motion</a>
+    <a href="#best-practices"><strong>Best practices</strong></a>
+    <div class="ds-nav-group">Structure</div>
+    <a href="#c-hero">Hero</a>
+    <a href="#c-section-header">Section header</a>
+    <a href="#c-section-head">Centred section header</a>
+    <a href="#c-cream">Cream section</a>
+    <a href="#c-tinted">Tinted section</a>
+    <a href="#c-dark">Dark section</a>
+    <a href="#c-cta-banner">CTA banner</a>
+    <div class="ds-nav-group">Navigation &amp; actions</div>
+    <a href="#c-nav">Main navigation</a>
+    <a href="#c-breadcrumbs">Breadcrumbs</a>
+    <a href="#c-links">Links</a>
+    <a href="#c-buttons">Buttons</a>
+    <a href="#c-pagination">Pagination</a>
+    <div class="ds-nav-group">Content</div>
+    <a href="#c-lead">Lead</a>
+    <a href="#c-hero-media">Hero media</a>
+    <a href="#c-cta-row">CTA row</a>
+    <a href="#c-rating">Rating</a>
+    <a href="#c-stats">Stats</a>
+    <a href="#c-split">Split &amp; contact</a>
+    <a href="#c-trust">Trust strip</a>
+    <a href="#c-features">Feature grid</a>
+    <a href="#c-cards">Strategy cards &amp; metrics</a>
+    <a href="#c-compare">Comparison table</a>
+    <a href="#c-license">License table</a>
+    <a href="#c-datatable">Data table</a>
+    <a href="#c-returns">Returns by period</a>
+    <a href="#c-alloc">Allocation bar</a>
+    <a href="#c-phases">Phases (tabs)</a>
+    <a href="#c-one-pager">One-pager (print)</a>
+    <a href="#c-testimonials">Testimonials</a>
+    <a href="#c-team">Team</a>
+    <a href="#c-gallery">Gallery</a>
+    <a href="#c-faq">FAQ accordion</a>
+    <a href="#c-steps">Process steps</a>
+    <a href="#c-calc">Calculator</a>
+    <a href="#c-indicators">Indicators</a>
+    <a href="#c-signals">Signal list</a>
+    <a href="#c-ideas">Idea list</a>
+    <a href="#c-video-grid">Video grid</a>
+    <a href="#c-link-list">Link list</a>
+    <a href="#c-downloads">Downloads</a>
+    <a href="#c-video">Video</a>
+    <a href="#c-image">Single image</a>
+    <div class="ds-nav-group">Feedback</div>
+    <a href="#c-notice">Notices</a>
+    <a href="#c-warning">Investment warning</a>
+    <a href="#c-badge">Badges &amp; tooltip</a>
+    <a href="#c-empty">Empty state &amp; loading</a>
+    <a href="#c-toast">Toast &amp; dialog</a>
+    <div class="ds-nav-group">Forms &amp; apps</div>
+    <a href="#c-newsletter">Newsletter sign-up</a>
+    <a href="#c-forms">Forms</a>
+    <a href="#c-stepper">Stepper &amp; progress</a>
+    <a href="#c-sortable">Sortable table</a>
+    <a href="#charts"><strong>Charts (ApexCharts)</strong></a>
+    <div class="ds-nav-group">Articles</div>
+    <a href="#articles">Article page</a>
+    <a href="#c-postcard">Post cards &amp; listing</a>
+    <div class="ds-nav-group">Site chrome</div>
+    <a href="#header">Header</a>
+    <a href="#footer">Footer</a>
+    <a href="#c-cookie">Cookie banner</a>
+    <a href="#c-error">Error page</a>
+    <div class="ds-nav-group">Internal apps</div>
+    <a href="#internal">CRM &amp; CMS standard</a>
+    <div class="ds-nav-group">Governance</div>
+    <a href="#governance">Rules for this system</a>
+    <a href="#changelog">Changelog</a>
+    <a href="#issues">Known issues &amp; next steps</a>
+</nav>
+
+<main class="ds-main">
+<header>
+    <h1>Incrementum Design System</h1>
+    <p class="ds-meta">Version 1.25.0 · 7. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+</header>
+
+<!-- =================================================================== -->
+<section class="ds-block ds-rules" id="ai-rules">
+    <h2>Rules for AI assistants &amp; editors</h2>
+    <p>When you write or edit content for inc.si, you produce <strong>HTML for the body of a page</strong>. It goes into the CMS code editor (Content → Edit → Page code, tab <strong>HTML</strong>). The CMS wraps it in <code>&lt;article class="content"&gt;</code> and adds the header, the footer and the page title.</p>
+    <ol>
+        <li><strong>Don't write an <code>&lt;h1&gt;</code></strong>; the CMS renders the page title as the H1. <em>The one exception</em> is a <a href="#c-hero">Hero</a> as the first block of a landing page: its <code>&lt;h1&gt;</code> replaces the title, and the CMS then skips its own. Start sections with <code>&lt;h2&gt;</code>, use <code>&lt;h3&gt;</code> inside them, and never skip a level.</li>
+        <li><strong>Use only the components and class names on this page.</strong> Copy the markup from a component's preview. Don't invent classes.</li>
+        <li><strong>No inline styles, no <code>&lt;style&gt;</code>, no <code>&lt;script&gt;</code>, no colours or fonts in the markup.</strong> All styling comes from <code>site.css</code>. Page-specific exceptions go in the editor's <strong>CSS</strong> tab (scoped to the page automatically) and <strong>JS</strong> tab (administrators only; runs deferred on that page; no trackers or external scripts, which must go through the cookie consent). Styles needed on more than one page belong in <code>site.css</code> and this design system. For editors, executable code in the HTML (<code>&lt;script&gt;</code>, <code>onclick=</code>, <code>javascript:</code>) is removed on save.</li>
+        <li><strong>A major section</strong> is <code>&lt;section&gt;</code> → optional <code>&lt;p class="eyebrow"&gt;</code> → <code>&lt;h2&gt;</code> → content. See <a href="#c-section-header">Section header</a>.</li>
+        <li><strong>Images</strong> must come from the Media library. Every <code>&lt;img&gt;</code> needs <code>src="/uploads/…"</code>, <code>data-media-id="ID"</code>, <code>width</code>, <code>height</code> and <code>loading="lazy"</code>. The exception is the first, above-the-fold image, which uses <code>fetchpriority="high"</code>. The CMS fills <code>alt</code> from the library, so write good alt text there. Don't put text inside images.</li>
+        <li><strong>Language is Slovenian</strong> and the formats are Slovenian: <code>1.234,56</code>, <code>40,9 %</code> (space before %), <code>25.000 EUR</code>, dates <code>6. 11. 2025</code>. Use <code>„…"</code> quotation marks and an en dash <code>–</code> for ranges. <strong>Never use the em dash (U+2014)</strong>; write a hyphen <code>-</code> or a vertical bar <code>|</code> instead.</li>
+        <li><strong>Tables</strong> are only for real tabular data, with <code>&lt;thead&gt;</code>/<code>&lt;th&gt;</code> (or <code>&lt;caption&gt;</code>). Don't use them for layout.</li>
+        <li><strong>Links:</strong> internal links use relative paths (<code>/novice/…</code>). External links get <code>target="_blank" rel="noopener"</code>. Link text must describe the target. Never use "klikni tukaj", "na tej povezavi", "Ogled" or "Več". Write "Oglejte si intervju o obdavčitvi kriptovalut".</li>
+        <li><strong>Financial content:</strong> every return or performance figure needs its period, e.g. <code>dec. 2018 – sep. 2026</code>. Mark hypothetical or backtested results as such. Never promise returns.</li>
+        <li><strong>Button labels say what happens</strong> (CRM rule). Write "Prijava na posvet", "Prenesi cenik" or "Pošlji povpraševanje", never "OK", "Da", "Ne", "Potrdi", "Klikni" or "Več". Use at most <strong>one strong button per view</strong> and at most 3 side by side; when buttons sit in a row, the main action is the <strong>rightmost</strong>.</li>
+        <li><strong>Every performance figure or offer</strong> must be near an <a href="#c-warning">investment warning</a> (on the page or in the footer disclaimer). Backtested numbers carry <code>*</code>.</li>
+        <li><strong>Buttons</strong> are links styled as <code>&lt;a class="btn btn-outline" href="/…"&gt;Label&lt;/a&gt;</code>. Never use <code>&lt;button&gt;</code> for navigation. Don't add the arrow yourself; CSS adds it. Labels are 2–4 words and say where the link goes.</li>
+        <li><strong>Charts are HTML tables</strong> inside <code>&lt;figure class="chart"&gt;</code>; see <a href="#charts">Charts</a>. Never paste chart images or screenshots. Every chart needs a caption with a title, the period and a source.</li>
+        <li><strong>Links go somewhere; buttons do something.</strong> Navigation is <code>&lt;a&gt;</code> (a <a href="#c-buttons">button-styled link</a> if it's important). An action on the page (submit, open a dialog, accept cookies) is <code>&lt;button&gt;</code>. Only links get the "→" arrow.</li>
+        <li><strong>FAQ</strong> is always the <a href="#c-faq">accordion</a> (<code>&lt;details class="faq-item"&gt;</code>). The CMS turns it into Google FAQPage data automatically.</li>
+        <li><strong>Headings are for structure, never for styling.</strong> Don't use an H2 for a label ("INFORMATIVNE VSEBINE"): use <code>p.eyebrow</code>. Don't use H2s for list items or steps: use <a href="#c-steps">Process steps</a> with H3. Don't write in ALL CAPS; CSS does uppercase where the design needs it. Don't repeat the page title as the first H2.</li>
+        <li><strong>Gold (<code>--inc-gold</code>) is an accent, not a text colour.</strong> It is only for the big serif figures (<code>.result strong</code>), rules and button borders, never for body text or small labels.</li>
+        <li><strong>SEO:</strong> one topic per page. Put the focus keyword in the first paragraph and in at least one H2, naturally. Each page also needs a meta title (≤ 60 chars, separator <code>|</code>, e.g. <code>Incrementum | Vaša varna pot v svet kriptosredstev</code>) and a meta description (70–160 chars); these are set in CMS fields, not in the body.</li>
+    </ol>
+    <p class="ds-note">For AI: machine-readable tokens are in <code>&lt;script id="design-tokens"&gt;</code> at the top of this file. If a design need isn't covered here, say so and propose an addition. Don't improvise.</p>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="logo">
+    <h2>Logo</h2>
+    <p>The logotype is three rising columns, a symbol of growth (<em>incrementum</em> = increase), over the wordmark INCREMENTUM in classical Roman capitals. Variants are from the official CGP (Grefino Design, 2018).</p>
+    <div class="ds-grid">
+        <figure class="ds-logo" style="margin:0">
+            <div class="ds-logo-stage"><img src="/assets/brand/logo-incrementum.png" alt="Incrementum primary logo" width="930" height="283"></div>
+            <figcaption class="ds-logo-cap"><strong>Primary · official file</strong><br>Default on white, light and tinted backgrounds (transparent PNG). <code>/assets/brand/logo-incrementum.png</code></figcaption>
+        </figure>
+        <figure class="ds-logo" style="margin:0">
+            <div class="ds-logo-stage"><img src="/assets/brand/logo-incrementum-mono.png" alt="Incrementum monochrome logo" width="930" height="283"></div>
+            <figcaption class="ds-logo-cap"><strong>Monochrome</strong><br>Greyscale print, where colour isn't available (#5F5E5E / #9E9E9D). <code>/assets/brand/logo-incrementum-mono.png</code></figcaption>
+        </figure>
+        <figure class="ds-logo" style="margin:0">
+            <div class="ds-logo-stage" style="background:var(--inc-black);padding:44px"><img src="/assets/brand/logo-incrementum-negative.png" alt="Incrementum negative logo" width="874" height="299"></div>
+            <figcaption class="ds-logo-cap"><strong>Negative · unchanged</strong><br>The original negative from the CGP PDF, for print on black. Don't modify it. The website footer uses the same negative as a transparent, higher-resolution file from the Media library (#225, <code>/uploads/2026/12/incrementum-logo-negative.webp</code>). <code>/assets/brand/logo-incrementum-negative.png</code></figcaption>
+        </figure>
+    </div>
+    <h3>Rules</h3>
+    <ul>
+        <li>Don't recolour, stretch, rotate, add effects to or rebuild the logo. Use the files only.</li>
+        <li>The official artwork is <code>logo-incrementum.png</code> (930 × 283, transparent, CGP colours). The monochrome version is derived from it in the CGP colours. The <strong>negative logo stays the original from the CGP PDF and isn't changed</strong>.</li>
+        <li>Clear space: keep at least the height of the tallest column free around the logo, as shown in the CGP PDF.</li>
+        <li>On the website the header logo is 200 px wide (140 px when the header shrinks on scroll; 160/110 px on mobile).</li>
+        <li>Favicon / app icon: the column symbol alone, <code>/assets/img/favicon.svg</code> <img src="/assets/img/favicon.svg" alt="" width="20" height="20" style="vertical-align:middle">.</li>
+    </ul>
+    <p class="ds-note">The files are high-resolution PNGs (930px wide, sharp up to about 300px display width on retina screens). For print and very large display, vector originals (SVG/AI/EPS) are still needed.</p>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="color">
+    <h2>Colour</h2>
+    <p>The values come from the CGP ("Barvna pojavnost", 2018) plus the gold accent added in 2026. Use the CSS variables, never raw hex, in code.</p>
+    <h3>Brand (primary logotype)</h3>
+    <div class="ds-grid">
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#4D6070;color:#fff">Slate</div>
+            <dl><dt>CSS</dt><dd>--inc-slate</dd><dt>HEX</dt><dd>#4D6070</dd><dt>RGB</dt><dd>77 96 112</dd><dt>CMYK</dt><dd>58 32 18 54</dd></dl>
+            <p>Primary. Headings, links, key numbers, footer background.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#8799A5;color:#fff">Slate light</div>
+            <dl><dt>CSS</dt><dd>--inc-slate-light</dd><dt>HEX</dt><dd>#8799A5</dd><dt>RGB</dt><dd>135 153 165</dd><dt>CMYK</dt><dd>35 14 11 34</dd></dl>
+            <p>Secondary. Accents, borders, large text only.</p></div>
+    </div>
+    <h3>Accent: gold <small style="font-weight:400;color:var(--inc-grey-dark)">(official CGP addition, approved 1. 12. 2026)</small></h3>
+    <p>Gold is part of the brand palette alongside slate. It marks value and achievement: results, the top rules of key cards and the main calls to action. Use it sparingly; one gold focal point per screen is the target.</p>
+    <div class="ds-grid">
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#B08A2A;color:#fff">Gold</div>
+            <dl><dt>CSS</dt><dd>--inc-gold</dd><dt>HEX</dt><dd>#B08A2A</dd><dt>RGB</dt><dd>176 138 42</dd></dl>
+            <p>Card top rule, eyebrow rule, big figures, button border. Large text and UI only.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#8A6C24;color:#fff">Gold deep</div>
+            <dl><dt>CSS</dt><dd>--inc-gold-deep</dd><dt>HEX</dt><dd>#8A6C24</dd><dt>RGB</dt><dd>138 108 36</dd></dl>
+            <p>Button hover and primary button fill, with white text.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#9A7A2E;color:#fff">Original (not used)</div>
+            <dl><dt>HEX</dt><dd>#9A7A2E</dd></dl><p>Earlier incgrowth.eu gold, superseded by #B08A2A. Don't use.</p></div>
+    </div>
+    <h3>Monochrome</h3>
+    <div class="ds-grid">
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#5F5E5E;color:#fff">Grey dark</div>
+            <dl><dt>CSS</dt><dd>--inc-grey-dark</dd><dt>HEX</dt><dd>#5F5E5E</dd><dt>RGB</dt><dd>95 94 94</dd><dt>CMYK</dt><dd>59 49 47 40</dd></dl>
+            <p>Secondary body text, captions.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#9E9E9D;color:#fff">Grey light</div>
+            <dl><dt>CSS</dt><dd>--inc-grey-light</dd><dt>HEX</dt><dd>#9E9E9D</dd><dt>RGB</dt><dd>158 158 157</dd><dt>CMYK</dt><dd>44 34 34 13</dd></dl>
+            <p>Decorative only. Never for text.</p></div>
+    </div>
+    <h3>Negative</h3>
+    <div class="ds-grid">
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#231F20;color:#C6C6C6">Black</div>
+            <dl><dt>CSS</dt><dd>--inc-black</dd><dt>HEX</dt><dd>#231F20</dd><dt>RGB</dt><dd>35 31 32</dd><dt>CMYK</dt><dd>0 0 0 100</dd></dl>
+            <p>Background of the negative logo (sampled from the CGP).</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#C6C6C6;color:#231F20">Silver</div>
+            <dl><dt>CSS</dt><dd>--inc-silver</dd><dt>HEX</dt><dd>#C6C6C6</dd><dt>RGB</dt><dd>198 198 198</dd><dt>CMYK</dt><dd>0 0 0 30</dd></dl>
+            <p>Text on dark backgrounds.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#FFFFFF;color:#4D6070;border-bottom:1px solid #D9DEE2">White</div>
+            <dl><dt>CSS</dt><dd>--inc-white</dd><dt>HEX</dt><dd>#FFFFFF</dd><dt>RGB</dt><dd>255 255 255</dd><dt>CMYK</dt><dd>0 0 0 0</dd></dl>
+            <p>Page background; text on dark.</p></div>
+    </div>
+    <h3>State colours <small style="font-weight:400;color:var(--inc-grey-dark)">(feedback only: notices, form errors, badges)</small></h3>
+    <div class="ds-grid">
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#E7F2EA;color:#2F6B45">Success</div><dl><dt>CSS</dt><dd>--inc-success</dd><dt>Text</dt><dd>#2F6B45</dd><dt>Bg</dt><dd>#E7F2EA</dd></dl><p>5.52:1</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#FBF3E4;color:#8A5B0E">Warning</div><dl><dt>CSS</dt><dd>--inc-warning</dd><dt>Text</dt><dd>#8A5B0E</dd><dt>Bg</dt><dd>#FBF3E4</dd></dl><p>5.31:1</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#FBECEC;color:#A12020">Error</div><dl><dt>CSS</dt><dd>--inc-error</dd><dt>Text</dt><dd>#A12020</dd><dt>Bg</dt><dd>#FBECEC</dd></dl><p>6.68:1. Also used for negative bars in charts.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#EFF2F4;color:#4D6070">Info</div><dl><dt>CSS</dt><dd>--inc-info</dd><dt>Text</dt><dd>#4D6070</dd><dt>Bg</dt><dd>#EFF2F4</dd></dl><p>5.80:1</p></div>
+    </div>
+    <h3>Derived UI colours <small style="font-weight:400;color:var(--inc-grey-dark)">(not in CGP, for interface only)</small></h3>
+    <div class="ds-grid">
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#2A3540;color:#fff">Ink</div>
+            <dl><dt>CSS</dt><dd>--inc-ink</dd><dt>HEX</dt><dd>#2A3540</dd></dl><p>Body text. Slate darkened for readability.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#D9DEE2;color:#2A3540">Line</div>
+            <dl><dt>CSS</dt><dd>--inc-line</dd><dt>HEX</dt><dd>#D9DEE2</dd></dl><p>Borders, dividers, table rules.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#E8ECEF;color:#2A3540">Line soft</div>
+            <dl><dt>CSS</dt><dd>--inc-line-soft</dd><dt>HEX</dt><dd>#E8ECEF</dd></dl><p>Hairlines inside cards and metric grids.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#EFF2F4;color:#2A3540">Surface</div>
+            <dl><dt>CSS</dt><dd>--inc-surface</dd><dt>HEX</dt><dd>#EFF2F4</dd></dl><p>Tinted section band.</p></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#FBF8F1;color:#2A3540;box-shadow:inset 0 0 0 1px #E8ECEF">Cream</div>
+            <dl><dt>CSS</dt><dd>--inc-cream</dd><dt>HEX</dt><dd>#FBF8F1</dd></dl><p>Warm section band. Ink 11.77:1, slate 6.14:1; gold only for large figures and rules (3.04:1).</p></div>
+    </div>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="accessibility">
+    <h2>Contrast (WCAG 2.2)</h2>
+    <p>AA requires 4.5:1 for normal text and 3:1 for large text (≥ 24 px, or ≥ 18.66 px bold). These ratios are computed, not estimated.</p>
+    <table class="ds-table">
+        <thead><tr><th>Text</th><th>Background</th><th>Ratio</th><th>Normal text</th><th>Large text</th></tr></thead>
+        <tbody>
+            <tr><td>Ink #2A3540</td><td>White</td><td>12.49:1</td><td class="ds-pass">AAA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>Slate #4D6070</td><td>White</td><td>6.52:1</td><td class="ds-pass">AA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>Grey dark #5F5E5E</td><td>White</td><td>6.46:1</td><td class="ds-pass">AA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>White</td><td>Slate #4D6070</td><td>6.52:1</td><td class="ds-pass">AA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>Silver #C6C6C6</td><td>Black #231F20</td><td>9.54:1</td><td class="ds-pass">AAA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>Slate light #8799A5</td><td>Black #231F20</td><td>5.53:1</td><td class="ds-pass">AA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>Gold #B08A2A</td><td>White</td><td>3.22:1</td><td class="ds-fail">Fail</td><td class="ds-pass">AA</td></tr>
+            <tr><td>White</td><td>Gold deep #8A6C24</td><td>4.94:1</td><td class="ds-pass">AA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>Slate #4D6070</td><td>Surface #EFF2F4</td><td>5.80:1</td><td class="ds-pass">AA</td><td class="ds-pass">AAA</td></tr>
+            <tr><td>Silver #C6C6C6</td><td>Slate #4D6070</td><td>3.81:1</td><td class="ds-fail">Fail</td><td class="ds-pass">AA</td></tr>
+            <tr><td>Slate light #8799A5</td><td>White</td><td>2.95:1</td><td class="ds-fail">Fail</td><td class="ds-fail">Fail</td></tr>
+            <tr><td>Grey light #9E9E9D</td><td>White</td><td>2.68:1</td><td class="ds-fail">Fail</td><td class="ds-fail">Fail</td></tr>
+        </tbody>
+    </table>
+    <p class="ds-note">Fixed in 0.2.0: small labels (eyebrow, roles, card subtitles) now use slate (6.52:1) instead of slate light, and footer text is white on slate (6.52:1) instead of silver. Gold is used only where the 3:1 large-text/UI threshold applies.</p>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="type">
+    <h2>Typography</h2>
+    <p><strong>Official CGP typefaces</strong> (approved 1. 12. 2026): exactly two, used everywhere (website, charts, CMS admin, documents).</p>
+    <div class="ds-cols">
+        <div style="border-top:3px solid var(--inc-gold);padding-top:12px">
+            <p style="font:500 44px/1.1 var(--inc-font-serif);margin:0 0 6px">EB Garamond</p>
+            <p class="ds-meta" style="margin:0 0 8px">Headings · big figures · pull quotes</p>
+            <p style="font:500 26px/1.3 var(--inc-font-serif);margin:0">Aa Bb Cc Čč Šš Žž Ćć Đđ<br>0123456789 · +1.346 % · <em>zaupanja</em></p>
+            <p class="ds-meta" style="margin:8px 0 0">A classical Garamond (Georg Duffner, OFL), related to the Roman capitals of the logo. Weight 500; italic for <code>&lt;em&gt;</code> in headings and quotes.</p>
+        </div>
+        <div style="border-top:3px solid var(--inc-slate);padding-top:12px">
+            <p style="font:600 40px/1.1 var(--inc-font-sans);margin:0 0 6px;letter-spacing:-.01em">Inter</p>
+            <p class="ds-meta" style="margin:0 0 8px">Text · UI · labels · buttons · forms · tables · charts</p>
+            <p style="font:400 20px/1.4 var(--inc-font-sans);margin:0">Aa Bb Cc Čč Šš Žž Ćć Đđ<br><span style="font-variant-numeric:tabular-nums">0123456789 · 25.000,00 € · −8,3 %</span></p>
+            <p class="ds-meta" style="margin:8px 0 0">The most widely used screen typeface (Rasmus Andersson, OFL). 400 for text, 600 for labels, buttons and H3. It has tabular numbers for aligned financial data.</p>
+        </div>
+    </div>
+    <p class="ds-note">Both are self-hosted from <code>/assets/fonts/</code> (Latin + Latin Extended, about 300 KB for all four files), with <code>font-display: swap</code>; the upright files are preloaded. Don't load them from Google Fonts (GDPR), and don't add a third typeface. In Word or PowerPoint, install both from fonts.google.com; the fallbacks are Garamond and Arial.</p>
+    <div class="ds-example"><div class="ds-preview content">
+<h1 class="page-title" style="margin-top:0">H1 · Vaša varna in enostavna pot</h1>
+<h2>H2 · Izberite svojo pot do kriptosredstev</h2>
+<h3>H3 · Kakšen je najnižji znesek investicije?</h3>
+<p class="lead">Lead · Že od leta 2018 profesionalno upravljamo portfelje kriptosredstev.</p>
+<p>Body · Obe strategiji upravljamo pod dovoljenjem ATVP in z lastno rešitvijo hrambe. Razlikujeta se po razpršenosti in po sestavi portfelja.</p>
+<p class="eyebrow">Eyebrow · Naše strategije</p>
+<h2>Kripto, s certifikatom <em>zaupanja.</em></h2>
+    </div></div>
+    <table class="ds-table" style="margin-top:16px">
+        <thead><tr><th>Style</th><th>Element / class</th><th>Font</th><th>Size</th><th>Colour</th></tr></thead>
+        <tbody>
+            <tr><td>Page title</td><td><code>h1</code> (CMS only)</td><td>EB Garamond 500</td><td>clamp(30px, 4vw, 46px)</td><td>Slate</td></tr>
+            <tr><td>Section title</td><td><code>h2</code></td><td>EB Garamond 500</td><td>clamp(28px, 3.4vw, 44px)</td><td>Ink; <code>em</code> in slate light (large text only)</td></tr>
+            <tr><td>Big figure</td><td><code>.result strong</code></td><td>EB Garamond 500</td><td>clamp(38px, 4vw, 44px)</td><td>Gold</td></tr>
+            <tr><td>Subsection</td><td><code>h3</code></td><td>Inter 600</td><td>19px</td><td>Slate</td></tr>
+            <tr><td>Lead</td><td><code>p.lead</code></td><td>Inter</td><td>19px</td><td>Grey dark</td></tr>
+            <tr><td>Body</td><td><code>p</code></td><td>Inter 400</td><td>16px / 1.6 (articles 17px / 1.7)</td><td>Ink</td></tr>
+            <tr><td>Eyebrow</td><td><code>p.eyebrow</code></td><td>Inter 400, uppercase, +.18em, gold rule before</td><td>12px</td><td>Slate</td></tr>
+            <tr><td>Label</td><td><code>.metrics dt</code>, <code>.result span</code></td><td>Inter 400, uppercase, +.08–.1em</td><td>12px</td><td>Slate</td></tr>
+            <tr><td>Button</td><td><code>.btn</code></td><td>Inter 600, uppercase, +.12em</td><td>12px</td><td>Ink</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="space">
+    <h2>Spacing &amp; shape</h2>
+    <p>The spacing scale uses a 4 px base. Use the tokens; avoid arbitrary values.</p>
+    <div class="ds-space"><span>--inc-space-1</span><i style="width:4px"></i>4px</div>
+    <div class="ds-space"><span>--inc-space-2</span><i style="width:8px"></i>8px</div>
+    <div class="ds-space"><span>--inc-space-3</span><i style="width:12px"></i>12px</div>
+    <div class="ds-space"><span>--inc-space-4</span><i style="width:16px"></i>16px</div>
+    <div class="ds-space"><span>--inc-space-5</span><i style="width:24px"></i>24px</div>
+    <div class="ds-space"><span>--inc-space-6</span><i style="width:32px"></i>32px</div>
+    <div class="ds-space"><span>--inc-space-7</span><i style="width:48px"></i>48px · section padding</div>
+    <div class="ds-space"><span>--inc-space-8</span><i style="width:64px"></i>64px</div>
+    <table class="ds-table" style="margin-top:16px">
+        <tbody>
+            <tr><th>Corner radius</th><td><code>--inc-radius</code> 6px on cards, images and inputs</td></tr>
+            <tr><th>Content width</th><td><code>--inc-container</code> 1160px, with 20px side padding</td></tr>
+            <tr><th>Shadow</th><td><code>--inc-shadow</code> only on the scrolled sticky header. Cards use a 1px border, not a shadow.</td></tr>
+            <tr><th>Motion</th><td><code>--inc-ease</code> .25s ease. Turned off under <code>prefers-reduced-motion</code>.</td></tr>
+            <tr><th>Breakpoints</th><td>900px (4 → 2 columns), 560px (→ 1 column, smaller logo)</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="locale">
+    <h2>Language &amp; formats</h2>
+    <table class="ds-table">
+        <tbody>
+            <tr><th>Language</th><td>Slovenian (<code>lang="sl"</code>)</td></tr>
+            <tr><th>Numbers</th><td><code>1.247</code> · <code>1.346 %</code> · <code>40,9 %</code> (decimal comma, dot for thousands, space before %)</td></tr>
+            <tr><th>Negative numbers</th><td>Use an en dash or minus sign: <code>–85,1 %</code></td></tr>
+            <tr><th>Money</th><td><code>25.000 EUR</code> in text; <code>20+ mio €</code> in stats</td></tr>
+            <tr><th>Dates</th><td>Short <code>6. 11. 2025</code> · long <code>6. novembra 2025</code> · range <code>dec. 2018 – sep. 2026</code></td></tr>
+            <tr><th>Phone</th><td><code>041 344 973</code> (local) · <code>+386 41 344 973</code> (international)</td></tr>
+            <tr><th>Quotes</th><td><code>„Slovenski narekovaji"</code></td></tr>
+            <tr><th>Dashes</th><td><strong>The em dash (U+2014) is never used</strong>, anywhere: website, CMS, documents, code. Use a hyphen <code>-</code> or a vertical bar <code>|</code> instead. The en dash <code>–</code> is allowed (ranges, negative numbers, <code>Incrementum – domov</code>).</td></tr>
+            <tr><th>Page titles</th><td>The separator in the site title and every meta title is the vertical bar <code>|</code>: <code>Strategije | Incrementum</code>, <code>Novice | stran 2 | Incrementum</code>. Settings → SEO title template: <code>{title} | {site}</code>. <code>bin/design-check.php</code> reports any em dash.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+
+<!-- =================================================================== -->
+<section class="ds-block" id="layout">
+    <h2>Layout &amp; grid</h2>
+    <table class="ds-table"><tbody>
+        <tr><th>Container</th><td>1160px max with 20px side padding. Everything aligns to it; tinted and dark bands bleed to the screen edge while their content stays in the container.</td></tr>
+        <tr><th>Reading width</th><td><code>--inc-prose</code> 680px (about 70 characters at 18px) for article text, the table of contents and FAQ answers. Never set long text full width.</td></tr>
+        <tr><th>Grids</th><td>Auto-fit grids, no fixed column classes: cards min 320px, team and testimonials 260px, steps 220px, post cards 300px. Stats and gallery use 4 columns (2 on tablet).</td></tr>
+        <tr><th>Vertical rhythm</th><td>Sections 48px top and bottom (<code>--inc-space-7</code>); tinted, dark and hero sections 64px. Gaps between components are 24–32px. If a page <strong>ends with a full-width band</strong> (tinted, dark or CTA banner), the band touches the footer directly, with no white gap.</td></tr>
+        <tr><th>Breakpoints</th><td><strong>900px</strong> (navigation becomes a menu button; split layouts stack) · <strong>560px</strong> (one column; full-width buttons) · <strong>420px</strong> (metrics become rows). Design mobile-first; test at 390px.</td></tr>
+        <tr><th>Touch</th><td>Every interactive element is at least 44 × 44px; buttons are 48px tall.</td></tr>
+    </tbody></table>
+</section>
+
+<section class="ds-block" id="voice">
+    <h2>Voice &amp; tone</h2>
+    <div class="ds-cols">
+        <div class="ds-do"><h3>We are</h3><ul>
+            <li><strong>Calm and competent:</strong> we explain and don't hype. "Strategija prilagaja izpostavljenost glede na fazo cikla."</li>
+            <li><strong>Precise:</strong> figures with a period and a source; regulated terms used correctly (kriptosredstva, MiCA, ATVP, test primernosti, KYC).</li>
+            <li><strong>Personal and Slovenian:</strong> address the reader with "vi" (formal), use short sentences and active verbs.</li>
+            <li><strong>Transparent about risk:</strong> say plainly that the investment can lose value.</li>
+        </ul></div>
+        <div class="ds-dont"><h3>We are not</h3><ul>
+            <li>Promising returns ("zagotovljen donos", "brez tveganja", "hitro bogastvo").</li>
+            <li>Using crypto slang or English buzzwords when a Slovenian term exists ("to the moon", "HODL", "pump").</li>
+            <li>Shouting: no ALL CAPS, exclamation marks or emoji in body text.</li>
+            <li>Vague: "več", "klikni tukaj", "OK".</li>
+        </ul></div>
+    </div>
+    <h3>Glossary (preferred terms)</h3>
+    <table class="ds-table"><tbody>
+        <tr><th>kriptosredstva</th><td>Not "kriptovalute" in regulatory or offer context (MiCA uses "kriptosredstva"). "Kriptovalute" is fine in casual or educational text.</td></tr>
+        <tr><th>upravljanje portfelja</th><td>The service. Don't call it "trgovanje za stranke".</td></tr>
+        <tr><th>vlagatelj / stranka</th><td>"vlagatelj" for the person investing; "stranka" in a contractual context.</td></tr>
+        <tr><th>hramba (hladna hramba)</th><td>Custody. Not "denarnica" when describing our service.</td></tr>
+        <tr><th>test primernosti, pregled stranke (KYC)</th><td>Onboarding steps. Use these names exactly.</td></tr>
+        <tr><th>donos, pretekli donos, hipotetični (backtest)</th><td>Always say which kind of figure it is.</td></tr>
+    </tbody></table>
+</section>
+
+<section class="ds-block" id="imagery">
+    <h2>Imagery</h2>
+    <ul>
+        <li><strong>Real photos first</strong> on key pages (homepage, team, about): team members, events and clients (with consent). Media category <em>Fotografije</em>.</li>
+        <li><strong>Stock</strong> (Media category <em>Stock</em>, licensed images) suits article headers, post cards, backgrounds and ads. Prefer the calmer, blue and slate images. Use coin and trading-screen motifs sparingly: at most one per page, never as the homepage hero, and never one that implies a specific return.</li>
+        <li><strong>Media categories</strong> (Stock, Fotografije, Ikone, Logotipi, Grafike, Video) are internal, for finding files; they aren't shown on the site.</li>
+        <li><strong>Ratios:</strong> the homepage hero and the gallery are never cropped; they show the photo as uploaded, so crop it before upload if needed. Fixed crops only where layout requires it: team 1:1 (upload square, at least 700px), post cards and article hero 16:9, testimonial avatars round (the face is kept in the upper part). Social sharing image 1200×630.</li>
+        <li><strong>Format:</strong> WebP (or AVIF), at most 2× the display size, usually under 300 KB. Name files descriptively (the CMS does this on upload).</li>
+        <li><strong>No text inside images</strong>, except logos. No baked-in UI such as play buttons.</li>
+        <li><strong>Alt text</strong> says what the image shows and why it matters, in Slovenian. Purely decorative images get <code>alt=""</code>.</li>
+    </ul>
+</section>
+
+<section class="ds-block" id="icons">
+    <h2>Icons</h2>
+    <ul>
+        <li><strong>Tabler Icons</strong> (outline, v3.55.0, MIT, 5.525 icons), stored in <code>resources/icons/tabler/</code> and rendered as inline SVG. No CDN, no icon font.</li>
+        <li>Line icons with a <strong>1.5px stroke</strong> (Tabler's 2px is thinned to match EB Garamond and Inter), coloured <code>currentColor</code>, at sizes <strong>16, 20 and 24px</strong> (32–48px only for feature cards). Use them sparingly: only when they speed up scanning (contact, download, external link, features).</li>
+        <li><strong>In page content and templates</strong> write a placeholder: <code>&#123;icon:phone}</code> or with a size <code>&#123;icon:phone 20}</code>. The CMS replaces it with the SVG. Find names in the admin under <strong>Media → Icons</strong>.</li>
+        <li><strong>In PHP templates:</strong> <code>&lt;?= Icons::svg('phone', 20) ?&gt;</code>. Icons are decorative (<code>aria-hidden</code>); an icon without text next to it needs a label: <code>Icons::svg('phone', 24, 'Pokličite nas')</code>.</li>
+        <li>Colour comes from the text (<code>currentColor</code>): slate or ink in text, white on dark bands. Gold only as an accent on large icons, never for small icons with text.</li>
+        <li>No emoji as icons on the public site, because they render differently on every device. The colourful PNG icons in the Media library (category Ikone) are for admin/status messages only.</li>
+    </ul>
+    <div class="ds-example"><div class="ds-preview content">
+<ul class="icon-list">
+<li>{icon:phone 20}<a href="tel:+38641344973">041 344 973</a></li>
+<li>{icon:mail 20}<a href="mailto:info@incrementum.si">info@incrementum.si</a></li>
+<li>{icon:map-pin 20}Špruha 19, 1236 Trzin</li>
+<li>{icon:shield-check 20}Dovoljenje ATVP (MiCA)</li>
+</ul>
+    </div></div>
+</section>
+
+<section class="ds-block" id="motion">
+    <h2>Motion</h2>
+    <ul>
+        <li>Short and functional: 0.2–0.25s <code>ease</code> for state changes (hover, header shrink, accordion icon). Chart draw-in 0.5s.</li>
+        <li>Never animate content into view on scroll; never autoplay video or carousels.</li>
+        <li>Everything turns off under <code>prefers-reduced-motion</code>, including chart animations.</li>
+    </ul>
+</section>
+
+<section class="ds-block" id="page-types">
+    <h2>Page types</h2>
+    <p>Recommended block order. Use the blocks from the components below. Every page also gets the header, breadcrumbs (except the homepage), the footer with the risk warning, and structured data automatically.</p>
+    <table class="ds-table"><thead><tr><th>Type</th><th>Category</th><th>Structure</th></tr></thead><tbody>
+        <tr><td><strong>Landing / homepage</strong></td><td>Strani</td><td>Hero (H1, lead, primary + secondary button) → stats or trust strip → strategy cards (tinted) → comparison → process steps → testimonials → team → FAQ accordion → CTA banner</td></tr>
+        <tr><td><strong>Service page</strong></td><td>Strani</td><td>Lead → section(s) with the offer → data table / chart with investment warning → process steps → FAQ → CTA banner</td></tr>
+        <tr><td><strong>Article</strong></td><td>Izobraževalno, Novice</td><td>Automatic: eyebrow (category), H1, excerpt as lead, author · date · reading time, featured image, table of contents (3+ H2), text, share links, author box, related articles. You write only the body: H2 sections, text, charts, quotes, footnotes.</td></tr>
+        <tr><td><strong>Listing</strong></td><td>automatic at <code>/{prefix}</code></td><td>H1 (category name), description, post cards, pagination (<code>?stran=2</code>)</td></tr>
+        <tr><td><strong>Legal / document page</strong></td><td>Strani or Skrite strani</td><td>Lead (validity date) → H2 sections → downloads list. Use no hero or CTA.</td></tr>
+        <tr><td><strong>Thank-you / form result</strong></td><td>Skrite strani (noindex)</td><td>Success notice → next steps → link back</td></tr>
+        <tr><td><strong>Error 404 / 410</strong></td><td>automatic</td><td>Error page component</td></tr>
+    </tbody></table>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="best-practices">
+    <h2>Best practices</h2>
+    <p>From audits of <strong>incgrowth.eu</strong> <span class="ds-tag">IG</span> (React, fast and accessible) and <strong>incrementum.si</strong> <span class="ds-tag">IS</span> (WordPress and Elementor, with strong SEO markup), and the <strong>Incrementum CRM</strong> developer page <span class="ds-tag">CRM</span>, all on 1. 12. 2026. These apply to every page. ✔ means the CMS already does it automatically; ○ means it's on the roadmap; Rule means editors and AI must follow it. What to <em>avoid</em> is listed at the end.</p>
+
+    <h3>Accessibility</h3>
+    <table class="ds-table"><tbody>
+        <tr><td>✔</td><td><strong>Skip link</strong> "Preskoči na vsebino" as the first focusable element, targeting <code>&lt;main id="vsebina" tabindex="-1"&gt;</code>.</td></tr>
+        <tr><td>✔</td><td><strong>Language</strong> declared: <code>&lt;html lang="sl"&gt;</code> (from Settings).</td></tr>
+        <tr><td>✔</td><td><strong>Heading outline:</strong> exactly one H1 (page title), H2 per section, H3 inside. The incgrowth homepage has 1 H1, 7 H2, 9 H3 and no skipped levels.</td></tr>
+        <tr><td>✔</td><td><strong>Visible keyboard focus</strong> on every interactive element (<code>:focus-visible</code>, 2px gold outline).</td></tr>
+        <tr><td>✔</td><td><strong>Respect reduced motion:</strong> transitions are off under <code>prefers-reduced-motion</code>.</td></tr>
+        <tr><td>✔</td><td><strong>Touch targets ≥ 44 px</strong> on mobile (buttons 48px; footer list items padded).</td></tr>
+        <tr><td>✔</td><td><strong>Named navigation:</strong> <code>&lt;nav aria-label="Glavni meni"&gt;</code>.</td></tr>
+        <tr><td>Rule</td><td><strong>Icon-only links need a label</strong>, e.g. <code>aria-label="Incrementum na LinkedInu"</code>, <code>aria-label="Pokličite 041 344 973"</code>.</td></tr>
+        <tr><td>Rule</td><td><strong>Decorative images and icons</strong> get <code>alt=""</code> and <code>aria-hidden="true"</code>. Duplicated items (marquees, carousels) are hidden from screen readers.</td></tr>
+        <tr><td>Rule</td><td><strong>Descriptive button labels and a clear hierarchy:</strong> one primary action per view, placed rightmost, with at most 3 buttons <span class="ds-tag">CRM</span>.</td></tr>
+        <tr><td>Rule</td><td><strong>Destructive actions</strong> (delete, reject, cancel order) never use the primary colour. Use red <code>#CF0000</code>, kept only for them, and place them apart from the other actions <span class="ds-tag">CRM</span>. This applies to internal apps; the public site has none.</td></tr>
+        <tr><td>Rule</td><td><strong>Interactive widgets</strong> (FAQ accordion, menu toggle) use <code>&lt;button type="button"&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code>.</td></tr>
+    </tbody></table>
+
+    <h3>Performance</h3>
+    <table class="ds-table"><tbody>
+        <tr><td>✔</td><td><strong>Self-hosted WOFF2 fonts</strong> with <code>font-display: swap</code>; the 2 critical files are <code>&lt;link rel="preload"&gt;</code>-ed.</td></tr>
+        <tr><td>✔</td><td><strong>Image dimensions always set</strong> (<code>width</code>/<code>height</code>), which prevents layout shift (CLS).</td></tr>
+        <tr><td>Rule</td><td><strong>LCP image</strong> (the first big image): <code>fetchpriority="high"</code>, no lazy loading. All others use <code>loading="lazy"</code>.</td></tr>
+        <tr><td>Rule</td><td><strong>Modern formats:</strong> upload WebP (or AVIF), sized to at most 2× the display size. <span class="ds-tag">IG</span> serves only WebP.</td></tr>
+        <tr><td>○</td><td><strong>Responsive images:</strong> generate sizes on upload and output <code>srcset</code>/<code>sizes</code>. <span class="ds-tag">IS</span> does this for 12 of its 14 images.</td></tr>
+        <tr><td>✔</td><td><strong>Page-weight budget:</strong> one CSS file, no jQuery or page builder, as little JS as possible. Compare <span class="ds-tag">IS</span>: 42 CSS files and 22 scripts on the homepage.</td></tr>
+        <tr><td>○</td><td><strong>CDN and caching</strong> (e.g. Cloudflare, as on <span class="ds-tag">IS</span>), with long cache lifetimes for <code>/assets</code> and <code>/uploads</code>.</td></tr>
+    </tbody></table>
+
+    <h3>SEO &amp; sharing</h3>
+    <table class="ds-table"><tbody>
+        <tr><td>✔</td><td><strong>Title, meta description, canonical</strong> on every page. The canonical points to our own domain (incgrowth.eu wrongly points to incrementum.si).</td></tr>
+        <tr><td>✔</td><td><strong>Full Open Graph:</strong> <code>og:title/description/url/type/site_name/locale (sl_SI)</code> plus <code>og:image</code> with <code>width</code>, <code>height</code> and <code>alt</code>; <code>twitter:card = summary_large_image</code>.</td></tr>
+        <tr><td>Rule</td><td><strong>Social image</strong> 1200×630 px, set as the page's featured image or the default in Settings → SEO.</td></tr>
+        <tr><td>Rule</td><td><strong>Anchored sections</strong> have meaningful IDs (<code>#strategije</code>, <code>#ekipa</code>, <code>#faq</code>, <code>#kontakt</code>). They're offset automatically so the sticky header doesn't cover them.</td></tr>
+        <tr><td>✔</td><td><strong>Rich previews allowed:</strong> <code>robots: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1</code> (as on <span class="ds-tag">IS</span>). This enables large images in Google Discover.</td></tr>
+        <tr><td>✔</td><td><strong><code>og:updated_time</code></strong> from the content's last change <span class="ds-tag">IS</span>.</td></tr>
+        <tr><td>✔</td><td><strong>Structured data graph (JSON-LD)</strong>, linked with <code>@id</code> as on <span class="ds-tag">IS</span> (Rank Math): <code>FinancialService</code> + <code>Organization</code> (logo, address, phone, opening hours, <code>sameAs</code> social profiles, ATVP licence) → <code>WebSite</code> → <code>WebPage</code> (<code>datePublished</code>, <code>dateModified</code>, <code>primaryImageOfPage</code>) → <code>Article</code> with author <code>Person</code> for posts. The CMS adds <code>FAQPage</code> (from the FAQ accordion), <code>BreadcrumbList</code>, and <code>Article</code> for posts automatically. Organisation details are under Settings → SEO. <span class="ds-tag">IG</span> has no structured data.</td></tr>
+        <tr><td>○</td><td><strong>Favicon set:</strong> PNG 32, 192, 270 and <code>apple-touch-icon</code> 180 next to the SVG <span class="ds-tag">IS</span> <span class="ds-tag">CRM</span>. The CRM uses the same sizes.</td></tr>
+        <tr><td>○</td><td><strong>Icons from one SVG sprite</strong> (<code>&lt;symbol&gt;</code> in <code>sprite.svg</code>, rendered by a helper), as in the CRM's <code>svg_icon('bell', 'icon--md')</code> <span class="ds-tag">CRM</span>. Use no emoji as icons on the public site, because they render differently on every device.</td></tr>
+        <tr><td>○</td><td><strong>RSS feed</strong> for posts (<code>/feed</code>) <span class="ds-tag">IS</span>. Twitter labels for author and reading time on posts.</td></tr>
+    </tbody></table>
+
+    <h3>Content &amp; trust (financial services)</h3>
+    <table class="ds-table"><tbody>
+        <tr><td>Rule</td><td><strong>Every figure has a period</strong> (<code>dec. 2018 – sep. 2026</code>), and backtested results are marked as such (<code>*</code> plus a footnote in the footer disclaimer).</td></tr>
+        <tr><td>Rule</td><td><strong>Show the regulator:</strong> licence number, issuer (ATVP) and framework (MiCA) are visible on the homepage and in the footer.</td></tr>
+        <tr><td>Rule</td><td><strong>Risk warning</strong> ("Opozorilo o tveganjih") is in the footer of every page.</td></tr>
+        <tr><td>Rule</td><td><strong>Repeat the primary CTA</strong> ("Brezplačen posvet") after key sections: hero, comparison, contact. Show the phone as a <code>tel:</code> link wherever it appears.</td></tr>
+        <tr><td>Rule</td><td><strong>Social proof is specific:</strong> a real name, a role and a photo; ratings and investor counts kept current.</td></tr>
+        <tr><td>Rule</td><td><strong>Data figures</strong> use tabular numerals so they line up (<code>.metrics dd</code>, or add <code>class="num"</code>). In tables, numeric columns are right-aligned (<code>th.num</code>/<code>td.num</code>) <span class="ds-tag">CRM</span>.</td></tr>
+        <tr><td>Rule</td><td><strong>Investment warning</strong> next to returns and offers <span class="ds-tag">CRM</span> <span class="ds-tag">IG</span>.</td></tr>
+        <tr><td>Rule</td><td><strong>Explain the onboarding process</strong> step by step: posvet with the suitability test → KYC (under the anti-money-laundering law, ZPPDFT) → contract → bank transfer. Use <a href="#c-steps">Process steps</a> <span class="ds-tag">IS</span>. It reduces the fear of the unknown before the first call.</td></tr>
+        <tr><td>Rule</td><td><strong>Complete legal documents</strong> in the footer: pricing, terms of business, complaints rulebook and form, suitability policy, custody policy summary, conflicts of interest, legal notice and privacy. Include English versions for foreign clients <span class="ds-tag">IS</span>.</td></tr>
+        <tr><td>Rule</td><td><strong>Educational content</strong> such as interviews, explainers and tax guides builds trust and organic traffic <span class="ds-tag">IS</span>. Publish it as Posts (one topic per post, with an author and a date).</td></tr>
+        <tr><td>✔/○</td><td><strong>Lead and contact forms</strong> are native, not third-party embeds. The markup and styles are ready (<a href="#c-forms">Forms</a>); server-side handling and the CRM link are still to be built. <span class="ds-tag">IS</span> loads 5 ActiveCampaign scripts. Forms need an explicit consent checkbox with a privacy policy link and send data to the CRM server-side.</td></tr>
+    </tbody></table>
+
+    <h3>Avoid <small style="font-weight:400;color:var(--inc-grey-dark)">(anti-patterns found in the audits)</small></h3>
+    <table class="ds-table"><tbody>
+        <tr><td class="ds-fail">✗</td><td><strong>Headings used for looks:</strong> 18 H2s on one page, uppercase labels and numbered steps as H2, the H1 repeated as the first H2 <span class="ds-tag">IS</span>.</td></tr>
+        <tr><td class="ds-fail">✗</td><td><strong>Generic link text</strong> repeated several times ("Ogled") <span class="ds-tag">IS</span>. Screen readers and Google can't tell those links apart.</td></tr>
+        <tr><td class="ds-fail">✗</td><td><strong>Images without alt</strong> (3 of 14) and JPG/PNG only <span class="ds-tag">IS</span>.</td></tr>
+        <tr><td class="ds-fail">✗</td><td><strong>Tracking before consent:</strong> Google Tag Manager loads, but no cookie-consent tool is visible in the page source <span class="ds-tag">IS</span>. That has to be verified. On inc.si, GA4/GTM and the ad trackers (Google Ads, Meta, LinkedIn, Microsoft) load only after consent for their category (Templates → Cookie notice).</td></tr>
+        <tr><td class="ds-fail">✗</td><td><strong>Heavy page builders and jQuery:</strong> slow LCP on mobile and many render-blocking files <span class="ds-tag">IS</span>.</td></tr>
+        <tr><td class="ds-fail">✗</td><td><strong>Wrong canonical:</strong> it points to another domain <span class="ds-tag">IG</span>. Each site canonicalises to itself unless the content is a true duplicate.</td></tr>
+        <tr><td class="ds-fail">✗</td><td><strong>A picture that looks like a video player</strong> (play button baked into the image) <span class="ds-tag">IG</span>.</td></tr>
+    </tbody></table>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="components">
+    <h2>Content components</h2>
+    <p>Each preview below is rendered by the live stylesheet. The markup inside it is the canonical HTML: open "HTML" to copy it. In real content, <code>src</code> is the Media library URL and <code>data-media-id</code> is the file's ID. The grey image placeholders here stand in for library images.</p>
+
+    <div class="ds-component" id="c-hero">
+        <h3>Hero<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">section.hero</span><span class="ds-tag">section.hero.hero--split</span> The first block of a landing page, and the only place an <code>&lt;h1&gt;</code> may appear in body content (the CMS then omits its own title). Use an eyebrow, an H1 (at most 8 words), a lead, then one primary and one optional secondary button, primary on the right. <code>hero--split</code> adds an image on the right, shown <strong>in its own proportions, never cropped</strong>; it stacks on mobile. Square or 4:3 photos work best next to the text.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<section class="hero hero--split">
+<div>
+<p class="eyebrow">Reguliran ponudnik MiCA</p>
+<h1>Vaša varna pot v svet kriptosredstev</h1>
+<p class="lead">Že od leta 2018 profesionalno upravljamo portfelje kriptosredstev.</p>
+<p class="hero-actions"><a class="btn btn-outline" href="/#strategije">Strategije</a> <a class="btn btn-primary" href="/posvet">Brezplačen posvet</a></p>
+</div>
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23D9DEE2'/%3E%3C/svg%3E" alt="Opis slike" data-media-id="ID" width="800" height="600" fetchpriority="high">
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-dark">
+        <h3>Dark section<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">section.is-dark</span> A full-width band in the CGP negative colours: black <code>#231F20</code>, white headings, silver text (9.54:1). Use it for contrasting moments: the hero of a key page, figures (stats), the licence, testimonials. <strong>Up to 3 per page, never two dark bands in a row</strong> (alternate with white, cream or tinted). Every content component (headings, text, stats, steps, FAQ, testimonials, tables, licence table, features, warning) has dark styling in <code>site.css</code>, so a dark band never needs page CSS. A hero can be dark too: <code>&lt;section class="hero hero--split is-dark"&gt;</code>.</p>
+        <div class="ds-example"><div class="ds-preview content" style="overflow:hidden">
+<section class="is-dark">
+<p class="eyebrow">Varnost</p>
+<h2>≈ 80 % sredstev na hladnih napravah</h2>
+<p>Ključi so razdeljeni v multi-signature shemi in shranjeni na napravah brez povezave z internetom.</p>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-cta-banner">
+        <h3>CTA banner<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">section.cta-banner</span><span class="ds-tag">.cta-actions</span> The closing call to action of a page, in a centred dark band. Use an H2 question or offer, one sentence, and at most 2 buttons. Place it last before the footer; one per page.</p>
+        <div class="ds-example"><div class="ds-preview content" style="overflow:hidden">
+<section class="cta-banner">
+<h2>Pogovorimo se o vaših naložbah</h2>
+<p>Posvet je brezplačen in vas k ničemer ne zavezuje.</p>
+<p class="cta-actions"><a class="btn btn-outline" href="tel:+38641344973">041 344 973</a> <a class="btn btn-primary" href="/posvet">Prijava na posvet</a></p>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-section-header">
+        <h3>Section header<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">section</span><span class="ds-tag">p.eyebrow</span><span class="ds-tag">h2</span> Starts every major part of a page. The eyebrow is a short category label (1–3 words). The H2 is the real title and may emphasise one word with <code>&lt;em&gt;</code>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<section>
+<p class="eyebrow">Naše strategije</p>
+<h2>Izberite svojo pot do kriptosredstev</h2>
+<p>Obe strategiji upravljamo pod dovoljenjem ATVP in z lastno rešitvijo hrambe.</p>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-section-head">
+        <h3>Centred section header<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">header.section-head</span> For key sections on landing pages. It centres the eyebrow (with its gold rule), the H2 and a short intro of at most 2 lines.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<header class="section-head">
+<p class="eyebrow">Naše strategije</p>
+<h2>Izberite svojo pot do kriptosredstev</h2>
+<p>Obe strategiji upravljamo pod dovoljenjem ATVP in z lastno rešitvijo hrambe. Razlikujeta se po razpršenosti in po sestavi portfelja.</p>
+</header>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-cream">
+        <h3>Cream section<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">section.is-cream</span> A full-width warm band (<code>--inc-cream</code>, #FBF8F1) for calm, reading-heavy blocks: process steps, FAQ, benefits. Cards and the investment warning on it stay white. Use it to separate two dark bands or a dark band from the footer; never two cream bands in a row.</p>
+        <div class="ds-example"><div class="ds-preview content" style="overflow:hidden">
+<section class="is-cream">
+<header class="section-head">
+<p class="eyebrow">Potek sodelovanja</p>
+<h2>Od prvega posveta do naložbe</h2>
+</header>
+<ol class="steps"><li><h3>Predstavitev in posvet</h3><p>Predstavimo storitve, priložnosti in tveganja.</p></li><li><h3>Podpis pogodbe</h3><p>Pogodba zagotavlja pravno varnost obeh strani.</p></li></ol>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-tinted">
+        <h3>Tinted section<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">section.is-tinted</span> A full-width light band (<code>--inc-surface</code>) that sets off an important block such as offers or cards. Use at most one or two per page, and never two in a row.</p>
+        <div class="ds-example"><div class="ds-preview content" style="overflow:hidden">
+<section class="is-tinted">
+<header class="section-head">
+<p class="eyebrow">Zakaj Incrementum</p>
+<h2>Sami ali z Incrementumom?</h2>
+</header>
+<p style="text-align:center">Vsebina sekcije …</p>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-nav">
+        <h3>Main navigation<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">nav.site-nav</span><span class="ds-tag">.nav-item.has-children</span><span class="ds-tag">.nav-sub</span> Generated from <strong>Templates → Menu</strong>, an HTML list: one <code>&lt;li&gt;&lt;a&gt;</code> per item, a nested <code>&lt;ul&gt;</code> becomes a dropdown (one level). The current page is marked with <code>aria-current</code>, the homepage section on screen with <code>.is-active</code> (gold underline). Dropdowns open on hover, keyboard focus or click; Esc closes them. Keep it to at most 6–7 top-level items. See <a href="#header">Header &amp; menu</a> for the layout.</p>
+        <div class="ds-example"><div class="ds-preview">
+<header class="site-header"><div class="site-header-inner">
+<a href="#" class="site-logo"><img src="/assets/brand/logo-incrementum.png" alt="Incrementum – domov" width="930" height="283"></a>
+<nav class="site-nav" aria-label="Glavni meni (primer)"><ul class="nav-list">
+<li class="nav-item"><a class="nav-link" href="#c-nav" aria-current="page">Domov</a></li>
+<li class="nav-item has-children"><button type="button" class="nav-link" aria-expanded="false">Strategije{icon:chevron-down 16}</button>
+<ul class="nav-sub"><li><a href="#c-nav">INC+</a></li><li><a href="#c-nav">CORE</a></li></ul></li>
+<li class="nav-item"><a class="nav-link" href="#c-nav">Ekipa</a></li>
+<li class="nav-item"><a class="nav-link" href="#c-nav">Novice</a></li>
+<li class="nav-item"><a class="nav-link" href="#c-nav">Kontakt</a></li>
+</ul></nav></div></header>
+        </div></div>
+        <pre class="ds-note" style="white-space:pre;font:13px ui-monospace,monospace">&lt;ul&gt;
+  &lt;li&gt;&lt;a href="/"&gt;Domov&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="/strategije"&gt;Strategije&lt;/a&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="/strategije/inc-plus"&gt;INC+&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="/strategije/core"&gt;CORE&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href="/ekipa"&gt;Ekipa&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="/novice"&gt;Novice&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</pre>
+    </div>
+
+    <div class="ds-component" id="c-breadcrumbs">
+        <h3>Breadcrumbs<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">nav.breadcrumbs</span> Rendered automatically on every page except the homepage (Domov › Category › Page), with matching BreadcrumbList data. Don't add them manually.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<nav class="breadcrumbs" aria-label="Drobtinice"><ol><li><a href="/">Domov</a></li><li><a href="/izobrazevalno">Izobraževalno</a></li><li><span aria-current="page">Kako so obdavčena kriptosredstva</span></li></ol></nav>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-links">
+        <h3>Links<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">a</span><span class="ds-tag">a.link-arrow</span><span class="ds-tag">a[target=_blank]</span> In-text links are slate, underlined, and turn gold on hover. <code>link-arrow</code> is a standalone "go to" link at the end of a section (lighter than a button). External links open in a new tab, get <code>rel="noopener"</code>, and show "↗" automatically.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p>Več o tem preberite v <a href="/izobrazevalno/obdavcitev">vodiču o obdavčitvi kriptosredstev</a> ali na <a href="https://www.atvp.si" target="_blank" rel="noopener">spletni strani ATVP</a>.</p>
+<p><a class="link-arrow" href="/rezultati">Podrobni rezultati INC+</a></p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-buttons">
+        <h3>Buttons<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">a.btn.btn-outline</span><span class="ds-tag">a.btn.btn-primary</span><span class="ds-tag">button.btn.btn-muted</span> <strong>Muted</strong> (grey) is only for the secondary choices of the cookie banner ("Nastavitve", "Zavrnem"), never for navigation. Always a link (<code>&lt;a href&gt;</code>). <strong>Outline</strong> is the default: gold border that fills with deep gold on hover. <strong>Primary</strong> is for the single most important action on a page ("Brezplačen posvet"). The arrow is added by CSS. Buttons are full width inside content and cards and auto width when placed inside a paragraph. An <code>&lt;a class="btn"&gt;</code> without <code>href</code> is a placeholder: it's styled but not clickable.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p><a class="btn btn-outline" href="#c-buttons">Podrobni rezultati INC+</a> <a class="btn btn-primary" href="#c-buttons">Brezplačen posvet</a></p>
+<p><button type="button" class="btn btn-muted">Zavrnem</button> <button type="button" class="btn btn-primary">Sprejmem</button></p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-pagination">
+        <h3>Pagination<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">nav.pagination</span> Rendered automatically on listings (<code>?stran=2</code>; page 2+ has its own canonical). Targets are 44px; the current page is dark.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<nav class="pagination" aria-label="Strani"><span aria-current="page">1</span><a href="?stran=2" aria-label="Stran 2">2</a><a href="?stran=3" aria-label="Stran 3">3</a></nav>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-lead">
+        <h3>Lead<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">p.lead</span> The first paragraph of a page: one or two sentences that summarise it. Use at most one per page, and include the focus keyword.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p class="lead">Že od leta 2018 profesionalno upravljamo portfelje kriptosredstev.</p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-hero-media">
+        <h3>Hero media<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">figure.hero-media</span> A large image under the lead, 16:9, at least 1600 px wide. It is the only image with <code>fetchpriority="high"</code> and without lazy loading.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<figure class="hero-media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Crect width='1600' height='900' fill='%23D9DEE2'/%3E%3Ctext x='800' y='465' font-family='sans-serif' font-size='48' fill='%234D6070' text-anchor='middle'%3E1600 × 900%3C/text%3E%3C/svg%3E" alt="Opis slike" data-media-id="ID" width="1600" height="900" fetchpriority="high"></figure>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-cta-row">
+        <h3>CTA row<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">p.cta-row</span> The primary action plus the phone number. It is plain text for now. Once the target pages exist, use a <a href="#c-buttons">primary button</a> plus a <code>tel:</code> link.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p class="cta-row"><strong>Brezplačen posvet</strong> · 041 344 973</p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-rating">
+        <h3>Rating / social proof<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">p.rating</span> A short trust line. Figures must be current and verifiable.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p class="rating"><strong>4,8/5</strong> · <strong>1.247 vlagateljev</strong> že zaupa Incrementum‑u</p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-stats">
+        <h3>Stats<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">ul.stats</span> Exactly 4 key figures: a short value in <code>&lt;strong&gt;</code> (serif, ink) followed by a label of 2–4 words, with a short gold rule above each. Shows 4 columns, 2 on tablet and mobile.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ul class="stats">
+<li><strong>20+ mio €</strong> Sredstev v upravljanju</li>
+<li><strong>2018</strong> Leto ustanovitve</li>
+<li><strong>12+</strong> Strokovnjakov</li>
+<li><strong>25+</strong> Let izkušenj skupaj</li>
+</ul>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-cards">
+        <h3>Strategy cards &amp; metrics<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.cards</span><span class="ds-tag">div.card</span><span class="ds-tag">p.result</span><span class="ds-tag">dl.metrics</span><span class="ds-tag">a.btn</span> Comparable offers side by side (2, at most 3). Best placed in a <a href="#c-tinted">tinted section</a> under a <a href="#c-section-head">centred header</a>. Anatomy:</p>
+        <ul>
+            <li><strong>Title:</strong> <code>&lt;h3&gt;Name &lt;small&gt;Tag&lt;/small&gt;&lt;/h3&gt;</code>. The name is in serif; the tag sits right-aligned in small caps.</li>
+            <li><strong>Description:</strong> one sentence.</li>
+            <li><strong>Result:</strong> <code>&lt;p class="result"&gt;&lt;span&gt;label&lt;/span&gt; &lt;strong&gt;figure&lt;/strong&gt; &lt;small&gt;period&lt;/small&gt;&lt;/p&gt;</code>. The figure is gold serif and the period is required.</li>
+            <li><strong>Metrics:</strong> <code>&lt;dl class="metrics"&gt;</code> with exactly 3 <code>&lt;div&gt;&lt;dt&gt;label&lt;/dt&gt;&lt;dd&gt;value&lt;/dd&gt;&lt;/div&gt;</code>. It becomes label/value rows on phones.</li>
+            <li><strong>Button:</strong> <code>&lt;a class="btn btn-outline" href="…"&gt;</code>, pinned to the bottom so the buttons line up across cards.</li>
+        </ul>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="cards">
+<div class="card">
+<h3>INC+ <small>Razpršena strategija</small></h3>
+<p>Razpršenost prek petnajstih digitalnih sredstev, aktivno upravljana od decembra 2018.</p>
+<p class="result"><span>Dejanski rezultat strategije</span> <strong>+1.346 %</strong> <small>dec. 2018 – sep. 2026</small></p>
+<dl class="metrics">
+<div><dt>Povprečno letno</dt><dd>+40,9 %</dd></div>
+<div><dt>Največji padec</dt><dd>–85,1 %</dd></div>
+<div><dt>Likvidnost</dt><dd>Tedenska</dd></div>
+</dl>
+<a class="btn btn-outline" href="/rezultati">Podrobni rezultati INC+</a>
+</div>
+<div class="card">
+<h3>CORE <small>Bitcoin &amp; Ethereum</small></h3>
+<p>Strategija prilagaja izpostavljenost BTC in ETH glede na fazo tržnega cikla.</p>
+<p class="result"><span>Backtest in dejanski rezultati*</span> <strong>+4.273 %</strong> <small>dec. 2018 – sep. 2026</small></p>
+<dl class="metrics">
+<div><dt>Od lansiranja</dt><dd>+31,0 %</dd></div>
+<div><dt>Povprečno letno (backtest)</dt><dd>+59,9 %</dd></div>
+<div><dt>Lansirana</dt><dd>1. 6. 2026</dd></div>
+</dl>
+<a class="btn btn-outline" href="/strategija-core">Strategija CORE</a>
+</div>
+</div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-compare">
+        <h3>Comparison table<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">table.compare</span> "Option A vs. us". Row labels are <code>&lt;th&gt;</code>. The last column is ours: it gets a tinted background and a gold top rule automatically. The table is limited to 920px and centred; a link after it is centred too.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<table class="compare">
+<thead><tr><th></th><th>Sami</th><th>Z Incrementumom</th></tr></thead>
+<tbody>
+<tr><th>Čas, potreben za vstop</th><td>Tedni do meseci</td><td>Do 48 ur po nakazilu</td></tr>
+<tr><th>Tehnično znanje</th><td>Borze, denarnice, ključi</td><td>Preprosto bančno nakazilo</td></tr>
+<tr><th>Regulativa</th><td>Brez nadzora</td><td>Regulacija MiCA pod nadzorom ATVP</td></tr>
+</tbody>
+</table>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-license">
+        <h3>License / fact table<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">table.license</span><span class="ds-tag">caption</span> Key–value facts such as licences or company data. The caption names the document.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<table class="license">
+<caption>Aktivno dovoljenje – Dovoljenje za opravljanje storitev v zvezi s kriptosredstvi</caption>
+<tbody>
+<tr><th>Izdajatelj</th><td>ATVP – Slovenija</td></tr>
+<tr><th>Številka dovoljenja</th><td>4092-1/2025-20</td></tr>
+<tr><th>Datum izdaje</th><td>6. novembra 2025</td></tr>
+<tr><th>Okvir</th><td>Uredba (EU) MiCA</td></tr>
+</tbody>
+</table>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-returns">
+        <h3>Returns by period<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">dl.returns</span><span class="ds-tag">.is-neg</span><span class="ds-tag">.is-total</span> Cumulative or annual returns as a row of tiles (1 month … since start). Each tile is <code>div &gt; dt + dd</code>; add <code>is-neg</code> to a negative value (red) and <code>is-total</code> to the headline total (dark). Write the sign on every value. Always state the date the figures are valid for, and label backtest figures with *.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<dl class="returns">
+<div><dt>1 mesec</dt><dd>+12,4 %</dd></div>
+<div><dt>Letos (YTD)</dt><dd>+8,0 %</dd></div>
+<div class="is-neg"><dt>1 leto</dt><dd>–9,1 %</dd></div>
+<div class="is-total"><dt>Celotna</dt><dd>+310 %</dd></div>
+</dl>
+        </div></div>
+        <p class="ds-note">The figures in this sample are placeholders that show the format only.</p>
+    </div>
+    <div class="ds-component" id="c-alloc">
+        <h3>Allocation bar<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.alloc</span><span class="ds-tag">dl.alloc-legend</span> Portfolio split as one stacked bar. Each <code>span</code> sets its share with <code>style="--v: 80"</code> (the only allowed inline style, like the gauge); segments are gold, slate, slate light, grey in that order, at most 4. The bar is <code>aria-hidden</code>: the legend after it carries the values as text. For a composition with more slices or that readers compare closely, use a donut <a href="#charts">chart</a>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="alloc" aria-hidden="true"><span style="--v: 60"></span><span style="--v: 30"></span><span style="--v: 10"></span></div>
+<dl class="alloc-legend"><div><dt>BTC</dt><dd>60 %</dd></div><div><dt>ETH</dt><dd>30 %</dd></div><div><dt>ALT</dt><dd>10 %</dd></div></dl>
+        </div></div>
+    </div>
+    <div class="ds-component" id="c-phases">
+        <h3>Phases (tabs)<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.phases[data-phases]</span><span class="ds-tag">li[data-label]</span><span class="ds-tag">dl.phase-steps</span> A sequence the reader explores one step at a time, e.g. the 6 phases of a market cycle. Write an ordered list; <code>site.js</code> turns it into accessible tabs (numbered buttons from <code>data-label</code>, arrow keys, Home/End). Without JavaScript and in print every phase is listed. Each panel: <code>h3</code> (the "Faza N" label is added by CSS), one short paragraph, optionally an <a href="#c-alloc">allocation bar</a> and <code>dl.phase-steps</code> with 3 columns (Kar opazimo / Akcija / Korist). 3 to 6 phases.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="phases" data-phases data-label="Faze">
+<ol>
+<li data-label="Jedro"><h3>BTC jedro</h3><p>Osnovna faza.</p><div class="alloc" aria-hidden="true"><span style="--v: 80"></span><span style="--v: 20"></span></div><dl class="alloc-legend"><div><dt>BTC</dt><dd>80 %</dd></div><div><dt>ETH</dt><dd>20 %</dd></div></dl></li>
+<li data-label="Rotacija"><h3>ETH rotacija</h3><p>Povečamo ETH.</p><div class="alloc" aria-hidden="true"><span style="--v: 55"></span><span style="--v: 45"></span></div><dl class="alloc-legend"><div><dt>BTC</dt><dd>55 %</dd></div><div><dt>ETH</dt><dd>45 %</dd></div></dl></li>
+</ol>
+</div>
+        </div></div>
+    </div>
+    <div class="ds-component" id="c-one-pager">
+        <h3>One-pager (print)<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">article.one-pager</span><span class="ds-tag">.print-actions</span><span class="ds-tag">button[data-print]</span><span class="ds-tag">.one-pager-head</span><span class="ds-tag">dl.facts</span><span class="ds-tag">.one-pager-cols</span><span class="ds-tag">.ratios</span><span class="ds-tag">.fineprint</span> A strategy summary that prints on <strong>one A4 page</strong>. Starts with <code>p.print-actions</code>: "Natisni" (<code>button[data-print]</code>, opens the print dialog, which also saves as PDF) and "Prenesi PDF" (link to the PDF in Media). Then a dark head with the H1 and the total, 4 facts, two columns (reasons | composition), <a href="#c-returns">returns</a>, one chart at <code>data-height="250"</code>, 4 stats and the fine print. In print the site header stays; footer, breadcrumbs, cookie banner, buttons and chart data are hidden. Check the page count after every content change (Playwright <code>page.pdf</code>).</p>
+        <div class="ds-example"><div class="ds-preview content">
+<article class="one-pager">
+<p class="print-actions"><button type="button" class="btn btn-outline" data-print>Natisni</button> <a class="btn btn-primary" href="#c-one-pager">Prenesi PDF</a></p>
+<header class="one-pager-head"><div><p class="eyebrow">Strategija</p><p><strong>INC+</strong></p><p>Kratek opis strategije.</p></div><p class="total"><span>Skupna donosnost</span><strong>+310 %</strong><small>+20 % povprečno letno</small></p></header>
+<dl class="facts"><div><dt>Začetek</dt><dd>2018</dd></div><div><dt>Valuta</dt><dd>EUR</dd></div><div><dt>Likvidnost</dt><dd>Tedenska</dd></div><div><dt>Upravljanje</dt><dd>Aktivno</dd></div></dl>
+</article>
+        </div></div>
+        <p class="ds-note">The preview uses a paragraph instead of the page's H1. Figures are placeholders.</p>
+    </div>
+    <div class="ds-component" id="c-testimonials">
+        <h3>Testimonials<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.testimonials</span><span class="ds-tag">figure</span><span class="ds-tag">blockquote</span> Real client quotes only, with consent. The photo is square, at least 96 px. Format the caption as <code>&lt;img&gt; &lt;span&gt;&lt;strong&gt;Name&lt;/strong&gt;, role&lt;/span&gt;</code>; the span keeps the name and role together. <strong>Without a photo</strong> use initials: <code>&lt;span class="avatar" aria-hidden="true"&gt;AD&lt;/span&gt;</code>. <strong>Variant <code>.testimonials--wall</code></strong> for a page with many quotes of different lengths: balanced columns (3 on desktop) with no gaps. Quotes that mention returns need the investment warning on the same page and a note that they are personal experiences.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="testimonials">
+<figure>
+<blockquote>„Incrementum je vreden zaupanja in ga priporočam vsem, ki bi se radi podali v nove izzive in spoznali svet kriptovalut."</blockquote>
+<figcaption><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%238799A5'/%3E%3C/svg%3E" alt="Ime Priimek" data-media-id="ID" width="96" height="96" loading="lazy"> <span><strong>Ema Klinec</strong>, Smučarska skakalka</span></figcaption>
+</figure>
+<figure>
+<blockquote>„S podjetjem imam zelo dobre izkušnje. Strokovni in vedno na razpolago."</blockquote>
+<figcaption><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%238799A5'/%3E%3C/svg%3E" alt="Ime Priimek" data-media-id="ID" width="96" height="96" loading="lazy"> <span><strong>Damjan Marinc</strong>, Vlagatelj</span></figcaption>
+</figure>
+</div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-team">
+        <h3>Team<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.team</span><span class="ds-tag">div.member</span><span class="ds-tag">p.role</span> Photo (square, at least 700 px, cropped automatically), name as H3, role, and a 2–3 sentence bio.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="team">
+<div class="member">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 700'%3E%3Crect width='700' height='700' fill='%23D9DEE2'/%3E%3Ctext x='350' y='365' font-family='sans-serif' font-size='40' fill='%234D6070' text-anchor='middle'%3E700 × 700%3C/text%3E%3C/svg%3E" alt="Ime Priimek" data-media-id="ID" width="700" height="700" loading="lazy">
+<h3>Benjamin Samotorčan</h3>
+<p class="role">Strokovnjak za kriptosredstva</p>
+<p>Prve izkušnje je pridobil pri vzajemnih skladih. Je licencirani zavarovalni zastopnik.</p>
+</div>
+<div class="member">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 700'%3E%3Crect width='700' height='700' fill='%23D9DEE2'/%3E%3Ctext x='350' y='365' font-family='sans-serif' font-size='40' fill='%234D6070' text-anchor='middle'%3E700 × 700%3C/text%3E%3C/svg%3E" alt="Ime Priimek" data-media-id="ID" width="700" height="700" loading="lazy">
+<h3>Jure Čulk</h3>
+<p class="role">Strokovnjak za tehnično analizo</p>
+<p>Ima več kot sedem let izkušenj s trgovanjem s kriptosredstvi.</p>
+</div>
+</div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-gallery">
+        <h3>Gallery<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.gallery</span><span class="ds-tag">figure</span><span class="ds-tag">figcaption</span> 3–8 photos in an auto-fit grid, shown <strong>uncropped in their own proportions</strong>. Use photos with the same ratio (e.g. all 3:2) so the row stays even. Each one needs a caption.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="gallery">
+<figure><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23D9DEE2'/%3E%3C/svg%3E" alt="Opis" data-media-id="ID" width="700" height="466" loading="lazy"><figcaption>Izobraževalni večer za vlagatelje</figcaption></figure>
+<figure><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23C6CED4'/%3E%3C/svg%3E" alt="Opis" data-media-id="ID" width="700" height="700" loading="lazy"><figcaption>Incrementum podkast</figcaption></figure>
+<figure><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23D9DEE2'/%3E%3C/svg%3E" alt="Opis" data-media-id="ID" width="1000" height="667" loading="lazy"><figcaption>Predavanje</figcaption></figure>
+<figure><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23C6CED4'/%3E%3C/svg%3E" alt="Opis" data-media-id="ID" width="900" height="600" loading="lazy"><figcaption>Predavanje na konferenci</figcaption></figure>
+</div>
+        </div></div>
+    </div>
+
+        <div class="ds-component" id="c-faq">
+        <h3>FAQ accordion<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.faq</span><span class="ds-tag">details.faq-item</span><span class="ds-tag">summary</span><span class="ds-tag">.faq-answer</span> Questions as people ask them; answers of 1–3 short paragraphs. Native <code>&lt;details&gt;</code>: accessible, works without JS, and the content stays crawlable. The first item may be <code>open</code>. The CMS generates Google <code>FAQPage</code> data from these blocks automatically.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<section id="faq">
+<p class="eyebrow">Pogosta vprašanja</p>
+<h2>Vse, kar morate vedeti pred vstopom.</h2>
+<div class="faq">
+<details class="faq-item" open><summary>Kakšen je najnižji znesek investicije?</summary><div class="faq-answer"><p>Najnižji znesek investicije znaša 25.000 EUR.</p></div></details>
+<details class="faq-item"><summary>Kaj se zgodi, če želim izstopiti?</summary><div class="faq-answer"><p>Iz naložbe lahko izstopite kadarkoli.</p></div></details>
+</div>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-steps">
+        <h3>Process steps<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">ol.steps</span><span class="ds-tag">li &gt; h3 + p</span> A sequence the visitor goes through, such as onboarding, a how-to or a timeline. 3–5 steps; each has a short H3 title (verb or noun phrase) and 1–2 sentences. Numbers (01, 02…) are added by CSS, so don't type them. From incrementum.si "Potek sklenitve sodelovanja".</p>
+        <div class="ds-example"><div class="ds-preview content">
+<section>
+<p class="eyebrow">Potek sodelovanja</p>
+<h2>Od prvega posveta do naložbe v štirih korakih</h2>
+<ol class="steps">
+<li><h3>Predstavitev in posvet</h3><p>Predstavimo storitve, priložnosti in tveganja ter izvedemo test primernosti – na sestanku ali po videoklicu.</p></li>
+<li><h3>Pregled stranke (KYC)</h3><p>Skladno z Zakonom o preprečevanju pranja denarja in financiranja terorizma.</p></li>
+<li><h3>Podpis pogodbe</h3><p>Individualna pogodba o izvajanju storitev v zvezi s kriptosredstvi.</p></li>
+<li><h3>Bančno nakazilo</h3><p>Po nakazilu sredstva vložimo v izbrano strategijo v 48 urah.</p></li>
+</ol>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-notice">
+        <h3>Notices<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.notice</span><span class="ds-tag">.notice--success</span><span class="ds-tag">.notice--warning</span><span class="ds-tag">.notice--error</span> Inline messages, with a bold label first. Info is the default; success after a completed action; warning for important conditions; error for problems. They are not for marketing highlights.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="notice"><p><strong>Informacija:</strong> Posvet je mogoč tudi prek videoklica.</p></div>
+<div class="notice notice--success"><p><strong>Hvala!</strong> Vaše povpraševanje smo prejeli. Odgovorili vam bomo v enem delovnem dnevu.</p></div>
+<div class="notice notice--warning"><p><strong>Pozor:</strong> Rezultati CORE do 1. 6. 2026 so hipotetični.</p></div>
+<div class="notice notice--error"><p><strong>Napaka:</strong> Obrazca ni bilo mogoče poslati. Poskusite znova ali nas pokličite.</p></div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-warning">
+        <h3>Investment warning<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">p.investment-warning</span> A risk notice shown next to performance figures, offers and calls to action. Start with a bold label. It mirrors the CRM's <code>.investment-warning</code> class. Keep the wording legally approved and don't paraphrase it.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p class="investment-warning"><strong>Opozorilo o tveganjih:</strong> Vlaganje v kriptosredstva vključuje visoko stopnjo tveganja, tudi možnost izgube celotnega vložka. Pretekli donosi niso pokazatelj prihodnjih rezultatov.</p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-datatable">
+        <h3>Data table<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">table</span><span class="ds-tag">th.num / td.num</span> Read-only figures (fees, results by year). Text columns are left-aligned; numeric, percentage and money columns are right-aligned with tabular figures. This matches the CRM's <code>col-num</code>/<code>col-percent</code>. Always include a header row.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<table>
+<thead><tr><th>Leto</th><th class="num">Donos INC+</th><th class="num">Vložek</th></tr></thead>
+<tbody>
+<tr><td>2024</td><td class="num">+112,4 %</td><td class="num">25.000,00 €</td></tr>
+<tr><td>2025</td><td class="num">−8,3 %</td><td class="num">1.234,56 €</td></tr>
+</tbody>
+</table>
+        </div></div>
+        <p class="ds-note">The figures in this sample are placeholders that show the format only.</p>
+    </div>
+
+    <div class="ds-component" id="c-split">
+        <h3>Split &amp; contact<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.split</span><span class="ds-tag">ul.contact-list</span> Two columns (text | form, or text | image) that stack under 900px. The contact pattern puts the heading, a short text and a contact list on the left and the <a href="#c-forms">form</a> on the right; inside a split the form gets a white card with a gold top rule. An image in the text column goes in a <code>figure</code> (full column width, gold top rule, caption below), as on /posvet. The closing contact section of a landing page is <code>&lt;section id="kontakt" class="is-tinted"&gt;</code>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="split">
+<div>
+<p class="eyebrow">Kontakt</p>
+<h2>Pogovorimo se o vaših naložbah.</h2>
+<p>Posvet je brezplačen in vas k ničemer ne zavezuje.</p>
+<ul class="contact-list">
+<li><span>Telefon</span><a href="tel:+38641344973">041 344 973</a></li>
+<li><span>E-pošta</span><a href="mailto:info@incrementum.si">info@incrementum.si</a></li>
+<li><span>Naslov</span><strong>Špruha 19, 1236 Trzin</strong></li>
+</ul>
+</div>
+<form class="form" action="/obrazec" data-form="posvet" onsubmit="return false">
+<label class="form-field"><span class="label">E-pošta<span class="req">*</span></span><input type="email" name="email" required></label>
+<label class="form-check form-consent"><input type="checkbox" name="consent" value="da" required> <span>Strinjam se z obdelavo osebnih podatkov.</span></label>
+<div class="form-actions"><button type="submit" class="btn btn-primary">Prijava na posvet</button></div>
+</form>
+</div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-trust">
+        <h3>Trust strip<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">ul.trust-strip</span> 3–5 verifiable credentials in a row, each with a gold rule, a serif value and a small label. Place it under the hero or before the CTA banner.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ul class="trust-strip">
+<li><strong>ATVP</strong><span>Dovoljenje 4092-1/2025-20</span></li>
+<li><strong>MiCA</strong><span>Uredba (EU) 2023/1114</span></li>
+<li><strong>2018</strong><span>Leto ustanovitve</span></li>
+<li><strong>≈ 80 %</strong><span>Sredstev v hladni hrambi</span></li>
+</ul>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-features">
+        <h3>Feature grid<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">ul.features</span> 3–4 short benefits or services side by side, each under a hairline with a serif H3 and one or two sentences. An optional <code>&lt;small&gt;</code> line carries a reference (e.g. the MiCA article). Not for offers with figures (use <a href="#c-cards">cards</a>) or for a sequence (use <a href="#c-steps">steps</a>). Works on white, tinted and dark sections; stacks on phones.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ul class="features">
+<li><h3>Nadzor</h3><p>Naše delovanje nadzoruje ATVP. Redno poročamo in redno smo preverjeni.</p></li>
+<li><h3>Preglednost</h3><p>Zakonsko smo dolžni razkriti vse stroške, tveganja in pogoje.</p></li>
+<li><h3>Skrbništvo kriptosredstev</h3><p>Kriptosredstva hranimo z lastno rešitvijo hrambe.</p><small>Člen 3(1)(16a) Uredbe MiCA</small></li>
+</ul>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-calc">
+        <h3>Calculator<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.calc[data-calc]</span> Interactive calculators. The page holds only the placeholder; <code>/assets/js/calc.js</code> (loaded automatically by <code>site.js</code> when a <code>.calc</code> is present) builds the form, results (<code>dl.metrics</code>) and chart. Types: <code>inflacija</code> (SURS data, <code>/assets/data/inflacija-si.json</code>), <code>kupna-moc</code> (<code>data-savings</code>, <code>data-rate</code>, <code>data-years</code>, <code>data-rate-note</code>), <code>pokojnina</code>, <code>bitcoin</code> (<code>/assets/data/btc-portfolio.json</code>). Put a short no-JS sentence inside the placeholder. Data updates go into the JSON files, not into the page.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="calc" data-calc="kupna-moc" data-savings="10000" data-rate="4.5" data-years="20"><p>Za izračun potrebujete JavaScript.</p></div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-indicators">
+        <h3>Indicator cards and gauges<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.indicator-grid</span><span class="ds-tag">article.indicator.is-green|is-amber|is-red</span><span class="ds-tag">ul.gauges</span><span class="ds-tag">.gauge[style="--value: N"]</span> Market dashboard (Tržni semafor). Each indicator: name, <code>p.value</code> (unit in <code>small</code>), zone badge with last week, context line, and <code>details</code> with the explanation and zone rules. A gauge shows a 0-100 score; colour class by threshold (green &lt; 45, amber 45-74, red 75+). Colour never stands alone: the zone is always written out.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ul class="gauges">
+<li><span class="gauge-label">Kriptotrg</span><span class="gauge is-green" style="--value: 17"><strong>17</strong></span><small>Skrajni strah · prejšnji teden 18</small></li>
+<li><span class="gauge-label">Ameriške delnice</span><span class="gauge is-amber" style="--value: 63"><strong>63</strong></span><small>Izrazit optimizem · prejšnji teden 61</small></li>
+</ul>
+<div class="indicator-grid">
+<article class="indicator is-red"><h3>Shillerjev CAPE</h3><p class="value">36,4<small>×</small></p><p><span class="badge badge--error">Rdeče območje</span> prejšnji teden 36,4 ×</p><p>Dolgoročno povprečje od leta 1871: 17,5 ×</p><details><summary>Kaj to pomeni?</summary><p>Razmerje med ceno indeksa S&amp;P 500 in povprečnim dobičkom podjetij v zadnjih desetih letih.</p></details></article>
+<article class="indicator is-green"><h3>Razmerje med bitcoinom in stabilnimi kovanci</h3><p class="value">4,3</p><p><span class="badge badge--success">Zeleno območje</span> prejšnji teden 4,4</p><p>Višje kot pri 19 % meritev v zadnjih štirih letih.</p></article>
+</div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-signals">
+        <h3>Signal list<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">p.rating-legend</span><span class="ds-tag">ul.signal-list</span> Rated indicators in quarterly reviews (Signali trga). Each item: indicator name with a <a href="#c-badge">badge</a> (Pozitivno = success, Nevtralno = warning, Negativno = error) and one or two sentences. Put the legend once above the lists; group assets in <a href="#c-cards">cards</a>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p class="rating-legend">Ocene: <span class="badge badge--success">Pozitivno</span> <span class="badge badge--warning">Nevtralno</span> <span class="badge badge--error">Negativno</span></p>
+<ul class="signal-list">
+<li><strong>NUPL <span class="badge badge--success">Pozitivno</span></strong><p>NUPL se je zvišal z 0,09 na 0,36.</p></li>
+<li><strong>Provizije <span class="badge badge--error">Negativno</span></strong><p>Prihodki iz provizij so padli za 18 %.</p></li>
+</ul>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-ideas">
+        <h3>Idea list<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.ideas</span><span class="ds-tag">details.idea[id]</span><span class="ds-tag">.idea-links</span> Explainer topics that open in place (Kripto ideje). Summary: title in <code>strong</code>, one-line problem in <code>span</code>. Body: a <code>dl</code> (Izziv / Kako lahko pomaga / Kaj to pomeni za vas), then related links and the source in <code>p.idea-links</code>. Give each an <code>id</code> so other pages can link to a topic.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="ideas">
+<details class="idea" open><summary><strong>Digitalno zlato</strong><span>Inflacija zmanjšuje kupno moč prihrankov.</span></summary><div><dl><dt>Izziv</dt><dd>Ko cene rastejo hitreje od obresti na prihranke, se njihova kupna moč zmanjšuje.</dd><dt>Kaj to pomeni za vas</dt><dd>Bitcoin sam po sebi ne prinaša obresti, njegova cena pa lahko močno pade.</dd></dl><p class="idea-links">Vir: U.S. SEC, 10. januar 2024.</p></div></details>
+<details class="idea"><summary><strong>Tokenizacija sredstev</strong><span>Visoki minimalni vložki omejujejo dostop do naložb.</span></summary><div><dl><dt>Izziv</dt><dd>Nakup obveznic ali deležev v skladih lahko vključuje več posrednikov.</dd></dl></div></details>
+</div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-video-grid">
+        <h3>Video grid<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">ul.video-grid</span> List of podcast episodes or videos linking out to YouTube (no embed, no cookies). Each item: thumbnail from Media, <code>.meta</code> (episode and length), title in <code>strong</code>, date in <code>time</code>. For one featured video on the page use <a href="#c-video">Video (click to load)</a>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ul class="video-grid">
+<li><a href="https://www.youtube.com/@inc-si"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 270'%3E%3Crect width='480' height='270' fill='%234D6070'/%3E%3C/svg%3E" alt="" width="480" height="270"><span class="meta">Epizoda 42 · 1 h 12 min</span><strong>Kako razmišljajo upravljavci premoženja</strong><time>28. 11. 2026</time></a></li>
+<li><a href="https://www.youtube.com/@inc-si"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 270'%3E%3Crect width='480' height='270' fill='%23B8975A'/%3E%3C/svg%3E" alt="" width="480" height="270"><span class="meta">Epizoda 41 · 58 min</span><strong>Bitcoin in tržni cikli</strong><time>21. 11. 2026</time></a></li>
+</ul>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-link-list">
+        <h3>Link list<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">ul.link-list</span> "Read next" pointers to other pages of the site, e.g. on a thank-you page. Each row is one link: the page name in <code>strong</code> and one short line in <code>span</code> saying what the reader gets there. 2 to 5 rows. For files use <a href="#c-downloads">Downloads</a>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ul class="link-list">
+<li><a href="/kripto-ideje-2026"><span><strong>Kripto ideje 2026</strong><span>devet kratkih razlag o uporabi, priložnostih in tveganjih</span></span></a></li>
+<li><a href="/dovoljenja"><span><strong>Dovoljenje ATVP</strong><span>kdo nas nadzira in kaj dovoljenje pokriva</span></span></a></li>
+</ul>
+        </div></div>
+    </div>
+    <div class="ds-component" id="c-downloads">
+        <h3>Downloads<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">ul.downloads</span><span class="ds-tag">.file-meta</span> Legal documents and price lists. Each row is one link with a clear name and its type and size ("PDF · 245 KB"). Name files in Slovenian (<code>cenik-2026.pdf</code>) and upload them to Media.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ul class="downloads">
+<li><a href="/uploads/cenik.pdf">Cenik storitev <span class="file-meta">PDF · 245 KB</span></a></li>
+<li><a href="/uploads/splosni-pogoji.pdf">Splošni pogoji poslovanja <span class="file-meta">PDF · 1,2 MB</span></a></li>
+</ul>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-video">
+        <h3>Video (click to load)<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">div.video-embed[data-youtube]</span><span class="ds-tag">button.video-play</span> YouTube without tracking until the visitor clicks. A poster image from Media is shown; clicking loads the player from <code>youtube-nocookie.com</code>, and the click counts as consent for that video. Never embed a raw iframe. <strong>Variant <code>.video-embed--branded</code></strong>: for a poster that already shows a play button (the branded Incrementum thumbnail), so there is no second circle and no dimming; the button keeps a visually hidden label, and the YouTube note goes below in a <code>figure.hero-video</code> caption. Used in the homepage hero (video <code>IRA_gwxTVgE</code>).</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="video-embed" data-youtube="VIDEO_ID" data-title="Incrementum podkast">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Crect width='1600' height='900' fill='%234D6070'/%3E%3C/svg%3E" alt="" width="1600" height="900" loading="lazy">
+<button type="button" class="video-play">Predvajaj video</button>
+</div>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-badge">
+        <h3>Badges &amp; tooltip<span class="ds-status ds-status--beta">beta</span></h3>
+        <p><span class="ds-tag">span.badge</span><span class="ds-tag">.badge--success/warning/error</span><span class="ds-tag">[data-tooltip]</span> Badges show the status of an item (apps and listings), not a category. A tooltip explains a term on hover or focus. Keep it to one sentence, and never put essential information only in a tooltip.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p><span class="badge badge--success">Aktivno</span> <span class="badge badge--warning">V pregledu</span> <span class="badge badge--error">Zavrnjeno</span> <span class="badge">Osnutek</span></p>
+<p>Največji padec (<span data-tooltip="Največji padec vrednosti od vrha do dna v obdobju." tabindex="0">max drawdown</span>) je znašal –85,1 %.</p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-empty">
+        <h3>Empty state &amp; loading<span class="ds-status ds-status--beta">beta</span></h3>
+        <p><span class="ds-tag">div.empty-state</span><span class="ds-tag">.skeleton</span> An empty state says what is missing and what to do next. Skeletons hold the layout while data loads, so avoid spinners on the public site.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="empty-state"><strong>Ni še objav</strong>Prve vsebine bodo kmalu na voljo.</div>
+<p style="margin-top:16px"><span class="skeleton" style="width:60%;height:22px"></span></p>
+<p><span class="skeleton" style="width:90%"></span></p>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-toast">
+        <h3>Toast &amp; dialog<span class="ds-status ds-status--beta">beta</span></h3>
+        <p><span class="ds-tag">Inc.toast()</span><span class="ds-tag">dialog.dialog</span><span class="ds-tag">[data-dialog-open]</span><span class="ds-tag">[data-dialog-close]</span> A toast is a short confirmation in the bottom right (4s, <code>role="status"</code>); call <code>Inc.toast('Povezava je kopirana.')</code>. A dialog is a native <code>&lt;dialog&gt;</code> for focused decisions only (confirmations, short forms), never for marketing pop-ups. Esc closes it; actions sit on the right, primary last.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p><button type="button" class="btn btn-outline" data-dialog-open="demo-dialog">Odpri dialog</button> <button type="button" class="btn btn-outline" onclick="Inc.toast('Povezava je kopirana.')">Pokaži toast</button></p>
+<dialog class="dialog" id="demo-dialog"><div class="dialog-body"><h2>Odjava od e-novic</h2><p>Ali se res želite odjaviti od mesečnih e-novic?</p>
+<div class="dialog-actions"><button type="button" class="btn btn-outline" data-dialog-close>Prekliči</button><button type="button" class="btn btn-primary" data-dialog-close>Odjavi me</button></div></div></dialog>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-newsletter">
+        <h3>Newsletter sign-up<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">.newsletter</span><span class="ds-tag">.newsletter-form</span><span class="ds-tag">.newsletter-fields</span><span class="ds-tag">.footer-newsletter</span><span class="ds-tag">{{block:newsletter}}</span> The site's e-novice sign-up. It is <strong>one global template</strong> (Content → Templates → Newsletter): edit the text there, never copy the form into pages. It is the top row of the footer on every page (except the paths under "Hide on", by default /posvet and its thank-you page) and can also be inserted in a section with <code>{{block:newsletter}}</code> on its own line, e.g. under "Dogodki" on the homepage (cream box). Two sign-ups on one page get their own ids, and the thank-you appears at the one that was sent. One e-mail field, a button that says what happens ("Prijava na e-novice") and the required consent with a link to the privacy rules. Success is shown in place (no thank-you page); sign-ups are stored in Forms as form "newsletter" and tracked as <code>sign_up</code>, not as a lead. Apart from this sign-up, the only form on the site is on /posvet.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<div class="block--newsletter"><div class="newsletter">
+<div class="newsletter-text"><p class="eyebrow">E-novice</p><p><strong>Ne zamudite naslednjega dogodka.</strong></p><p>Prijavite se na e-novice in prvi izveste za izobraževalne večere.</p></div>
+<form class="form newsletter-form" action="/obrazec" data-form="newsletter" onsubmit="return false">
+<div class="newsletter-fields"><label class="form-field"><span class="label">E-pošta<span class="req">*</span></span><input type="email" name="email" placeholder="ime@primer.si" required></label><button type="submit" class="btn btn-primary">Prijava na e-novice</button></div>
+<label class="form-check form-consent"><input type="checkbox" name="consent" value="da" required> <span>Soglašam z obdelavo podatkov za namene obveščanja.<span class="req">*</span></span></label>
+</form>
+</div></div>
+        </div></div>
+    </div>
+    <div class="ds-component" id="c-forms">
+        <h3>Forms<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">form.form</span><span class="ds-tag">.form-field</span><span class="ds-tag">.form-row</span><span class="ds-tag">.form-check</span><span class="ds-tag">.form-consent</span><span class="ds-tag">.form-error</span><span class="ds-tag">[aria-invalid]</span> Visible labels always (placeholders are only examples), required fields marked with *, and help text under the field. Errors appear under the field in red, the field gets <code>aria-invalid="true"</code>, and a summary notice goes above the form. The GDPR consent checkbox is never pre-ticked and links to the privacy policy. The submit button names the action and sits on the right. Use the right input types (<code>email</code>, <code>tel</code>) and <code>autocomplete</code>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<form class="form" action="/obrazec" data-form="posvet" data-success="Hvala! Oglasili se vam bomo v enem delovnem dnevu." onsubmit="return false">
+<div class="form-row">
+<label class="form-field"><span class="label">Ime in priimek<span class="req">*</span></span><input type="text" name="ime" autocomplete="name" required></label>
+<label class="form-field"><span class="label">Telefon</span><input type="tel" name="telefon" autocomplete="tel" placeholder="041 123 456"></label>
+</div>
+<label class="form-field"><span class="label">E-pošta<span class="req">*</span></span><input type="email" name="email" autocomplete="email" required aria-invalid="true" aria-describedby="email-err" value="ime@"><span class="form-error" id="email-err">Vpišite veljaven e-poštni naslov.</span></label>
+<label class="form-field"><span class="label">Znesek naložbe</span><select name="znesek"><option>25.000 – 50.000 EUR</option><option>50.000 – 100.000 EUR</option><option>Več kot 100.000 EUR</option></select><span class="form-help">Najnižji znesek je 25.000 EUR.</span></label>
+<label class="form-field"><span class="label">Sporočilo</span><textarea name="sporocilo"></textarea></label>
+<label class="form-check form-consent"><input type="checkbox" name="consent" value="da" required> <span>Strinjam se z obdelavo osebnih podatkov za namen odgovora na povpraševanje. <a href="/zasebnost">Politika zasebnosti</a></span></label>
+<div class="form-actions"><button type="submit" class="btn btn-primary">Pošlji povpraševanje</button></div>
+</form>
+        </div></div>
+    <div class="ds-note" style="margin-top:12px">
+        <strong>How sending works</strong> (put any form in content; no code needed)
+        <ul style="margin:6px 0 0">
+            <li><code>&lt;form class="form" action="/obrazec" data-form="posvet"&gt;</code>. <code>data-form</code> names the form in the email subject and becomes the anchor <code>#obrazec-posvet</code>; use one name per form type (<code>posvet</code>, <code>kontakt</code>, <code>e-novice</code>).</li>
+            <li>Field names: <code>ime</code>, <code>email</code>, <code>telefon</code>, <code>sporocilo</code>, plus any others you need (<code>znesek</code>…). At least <code>email</code> or <code>telefon</code> is required, and the <code>consent</code> checkbox is always required.</li>
+            <li>The CMS adds spam protection automatically: a hidden honeypot, a signed time token (bots that fill in the form in under 3 s are ignored) and a limit of 5 submissions per IP per 10 min. No CAPTCHA and no cookies.</li>
+            <li>Every submission is <strong>stored</strong> (Settings → Email &amp; forms → Recent submissions) and emailed to the recipients, with the visitor as reply-to. An optional confirmation goes to the visitor. Submissions are deleted after the retention period (GDPR).</li>
+            <li>Afterwards the form is replaced by a success notice (<code>data-success</code> text) or the visitor is sent to the thank-you page set in Settings. Errors (missing consent, invalid email, expired form) appear as an error notice above the form, with the form still filled in.</li>
+        </ul>
+    </div>
+    </div>
+
+    <div class="ds-component" id="c-stepper">
+        <h3>Stepper &amp; progress<span class="ds-status ds-status--beta">beta</span></h3>
+        <p><span class="ds-tag">ol.stepper</span><span class="ds-tag">li.is-done</span><span class="ds-tag">li[aria-current=step]</span><span class="ds-tag">progress.progress</span> Multi-step processes such as the suitability test or KYC: at most 5 steps with short names. A completed step is slate, the current one gold. Use <code>&lt;progress&gt;</code> for continuous progress (upload, questionnaire).</p>
+        <div class="ds-example"><div class="ds-preview content">
+<ol class="stepper"><li class="is-done">Osebni podatki</li><li aria-current="step">Test primernosti</li><li>Pregled (KYC)</li><li>Pogodba</li></ol>
+<progress class="progress" max="100" value="45">45 %</progress>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-sortable">
+        <h3>Sortable table<span class="ds-status ds-status--beta">beta</span></h3>
+        <p><span class="ds-tag">table[data-sortable]</span><span class="ds-tag">th[data-nosort]</span> Add <code>data-sortable</code> to any data table, and click a header to sort. It understands Slovenian numbers (1.234,56), percentages and dates (6. 11. 2025 / ISO). <code>aria-sort</code> is updated for screen readers.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<table data-sortable>
+<thead><tr><th>Sredstvo</th><th class="num">Delež</th><th class="num">Sprememba 30 dni</th></tr></thead>
+<tbody><tr><td>Bitcoin</td><td class="num">45,0 %</td><td class="num">+4,2 %</td></tr><tr><td>Ethereum</td><td class="num">25,0 %</td><td class="num">−2,8 %</td></tr><tr><td>Solana</td><td class="num">12,0 %</td><td class="num">+11,6 %</td></tr></tbody>
+</table>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-image">
+        <h3>Single image in text<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">img</span> Inserted with the editor's "Media" button, which adds all the required attributes automatically. Alt text is managed in Media and updates everywhere the image is used.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p>Odstavek besedila pred sliko.</p>
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23D9DEE2'/%3E%3C/svg%3E" alt="Opis vsebine slike" data-media-id="ID" width="800" height="450" loading="lazy">
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-more">
+        <h3>"More" line<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">p.more</span> A pointer to a deeper page at the end of a section. Once the target exists, replace it with an <a href="#c-buttons">outline button</a>.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<p class="more">Vsa mnenja strank</p>
+        </div></div>
+    </div>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="charts">
+    <h2>Charts (ApexCharts)<span class="ds-status ds-status--beta">beta</span></h2>
+    <p>Charts are written as an <strong>HTML table inside <code>&lt;figure class="chart"&gt;</code></strong>, with no JavaScript or JSON in content. The theme <code>/assets/js/charts.js</code> loads ApexCharts <em>only on pages that contain a chart</em>, draws it in brand colours with Slovenian number and date formats, and keeps the table in a "Prikaži podatke" disclosure for screen readers and search engines.</p>
+    <table class="ds-table"><tbody>
+        <tr><th><code>data-type</code></th><td><code>line</code> (default; development over time) · <code>area</code> (cumulative growth, at most 3 series) · <code>column</code> (yearly or monthly returns; negative values turn red) · <code>bar</code> (horizontal ranking) · <code>donut</code> (composition, at most 6 slices)</td></tr>
+        <tr><th><code>data-format</code></th><td><code>percent</code> · <code>currency</code> (EUR) · <code>number</code>; values in the table are written in Slovenian format (<code>12,5 %</code>, <code>1.234,56 €</code>, <code>−8,3 %</code>)</td></tr>
+        <tr><th>X axis</th><td>First column. ISO dates (<code>2025-01</code> or <code>2025-01-31</code>) give a time axis with Slovenian month names; anything else is a category.</td></tr>
+        <tr><th>Options</th><td><code>data-decimals</code> (tooltip), <code>data-height</code> (default 340), <code>data-stacked</code>, <code>data-log</code> (log scale for long growth series), <code>data-scale-toggle</code> ("Linearno | Logaritemsko" buttons; starts as <code>data-log</code> says), <code>data-zoom</code>, <code>data-highlight-first</code> (bar/column with one series: first bar gold = our strategy, the rest slate = comparisons; no legend)</td></tr>
+        <tr><th>Segments</th><td>Empty cells are gaps. Put backtest and actual results in two columns that meet on the launch date: they draw as one line in two colours.</td></tr>
+        <tr><th>Colours</th><td>Series order: gold (our strategy) → slate (main comparison) → slate light → grey dark → ink. From the 3rd series on, lines are dashed so colour is never the only cue.</td></tr>
+    </tbody></table>
+    <h3>Chart rules (financial content)</h3>
+    <ul>
+        <li>The caption is required: <strong>title</strong> plus the period, the source, and whether results are actual or <em>hypothetical (backtest)</em>.</li>
+        <li>A performance chart always has an <a href="#c-warning">investment warning</a> nearby.</li>
+        <li>Our strategy is always gold, and benchmarks (BTC, ETH, index) use the slate family. Never compare against a cherry-picked period.</li>
+        <li>The Y axis of percentage returns starts at 0 % (column) or shows the 0 % line. Use a log scale only for long-term index growth, and say so in the caption.</li>
+        <li>Charts are never screenshots. The library is ApexCharts 4.7.0 (MIT); versions from 5.1 require a commercial licence for companies above USD 2M.</li>
+    </ul>
+    <div class="ds-example"><div class="ds-preview content">
+<figure class="chart" data-type="area" data-format="percent">
+<figcaption><strong>Kumulativni donos (primer)</strong> Ilustrativni podatki, jan.–nov. 2025. Niso dejanski rezultati.</figcaption>
+<table><thead><tr><th>Mesec</th><th>INC+</th><th>Bitcoin</th></tr></thead><tbody>
+<tr><td>2025-01</td><td>0,0 %</td><td>0,0 %</td></tr><tr><td>2025-03</td><td>12,4 %</td><td>8,1 %</td></tr><tr><td>2025-05</td><td>9,8 %</td><td>15,3 %</td></tr>
+<tr><td>2025-07</td><td>24,6 %</td><td>19,0 %</td></tr><tr><td>2025-09</td><td>31,2 %</td><td>12,7 %</td></tr><tr><td>2025-11</td><td>38,9 %</td><td>22,4 %</td></tr>
+</tbody></table></figure>
+<p class="investment-warning"><strong>Opozorilo o tveganjih:</strong> Pretekli donosi niso pokazatelj prihodnjih rezultatov.</p>
+    </div></div>
+    <div class="ds-cols" style="margin-top:16px">
+    <div class="ds-example"><div class="ds-preview content">
+<figure class="chart" data-type="column" data-format="percent" data-height="280">
+<figcaption><strong>Letni donos (primer)</strong> Ilustrativni podatki.</figcaption>
+<table><thead><tr><th>Leto</th><th>INC+</th></tr></thead><tbody><tr><td>2022</td><td>−61,2 %</td></tr><tr><td>2023</td><td>94,0 %</td></tr><tr><td>2024</td><td>78,5 %</td></tr><tr><td>2025</td><td>21,3 %</td></tr></tbody></table></figure>
+    </div></div>
+    <div class="ds-example"><div class="ds-preview content">
+<figure class="chart" data-type="donut" data-format="percent" data-height="280">
+<figcaption><strong>Sestava portfelja (primer)</strong> Ilustrativni podatki.</figcaption>
+<table><thead><tr><th>Sredstvo</th><th>Delež</th></tr></thead><tbody><tr><td>Bitcoin</td><td>45 %</td></tr><tr><td>Ethereum</td><td>25 %</td></tr><tr><td>Solana</td><td>12 %</td></tr><tr><td>Ostalo</td><td>18 %</td></tr></tbody></table></figure>
+    </div></div>
+    </div>
+    <p class="ds-note">Charts need JavaScript and the site assets, so in the downloaded single-file version they show as tables.</p>
+    <h3 id="market-data">Live market data</h3>
+    <p>Market figures and charts can be <strong>live</strong> instead of a snapshot. Data comes from <a href="https://graf.incrementum.si/">graf.incrementum.si</a> (Incrementum's own daily series since 17. 12. 2018); when it is down or a series is stale, a fallback fills in (Binance, Alternative.me, CoinGecko, CBOE, ECB, FRED). <code>bin/cron.php</code> refreshes every 3 hours; status and source per series on the admin Dashboard. Write placeholders in content; the server replaces them on every page view, so the table stays crawlable.</p>
+    <table class="ds-table"><tbody>
+        <tr><th>Series</th><td><code>BTC</code> (EUR) · <code>GOLD</code> (EUR/kg) · <code>SP500</code> · <code>FG</code> (crypto fear &amp; greed 0-100) · <code>VIX</code> · <code>BTCD</code> (BTC dominance, %). Strategy series from graf are never used.</td></tr>
+        <tr><th>Derived</th><td><code>KEY.sma200</code> moving average · <code>KEY.ratio200</code> value / average (<code>BTC.ratio200</code> = Mayer multiple) · <code>KEY.dev200</code> % from the average · <code>KEY.chg30</code> % change in 30 days (any number of days).</td></tr>
+        <tr><th>Value</th><td><code>{{market:value FG}}</code> · <code>{{market:value BTC.dev200 1}}</code> (last argument = decimals) → Slovenian format, signed for % (<code>–8,4 %</code>).</td></tr>
+        <tr><th>Date / source</th><td><code>{{market:date}}</code> → "4. 12. 2026" (put it in the caption or next to values: "Podatki do …") · <code>{{market:source BTC}}</code>.</td></tr>
+        <tr><th>Chart table</th><td><code>{{market:table BTC,GOLD,SP500 1y indeks}}</code> inside <code>&lt;figure class="chart"&gt;</code> after the figcaption. Period <code>1m 3m 6m ytd 1y 3y 5y all</code> (daily rows up to a year, weekly beyond); <code>indeks</code> starts every series at 100 for comparisons. Use <code>data-xformat="d. M. yyyy"</code>.</td></tr>
+        <tr><th>Rules</th><td>Live numbers never sit inside fixed sentences that judge them ("skrajni strah") unless the judgement is also derived; keep commentary in editor-written text with its own date. Caption source: "Vir: graf.incrementum.si".</td></tr>
+    </tbody></table>
+    <pre class="ds-note" style="white-space:pre;font:13px ui-monospace,monospace">&lt;p&gt;Indeks strahu in pohlepa: &lt;strong&gt;{{market:value FG}}&lt;/strong&gt; (podatki do {{market:date}})&lt;/p&gt;
+&lt;figure class="chart" data-type="line" data-xformat="d. M. yyyy" data-height="300"&gt;
+&lt;figcaption&gt;&lt;strong&gt;Bitcoin, zlato in S&amp;amp;P 500 (začetek = 100)&lt;/strong&gt; Zadnje leto. Vir: graf.incrementum.si&lt;/figcaption&gt;
+{{market:table BTC,GOLD,SP500 1y indeks}}
+&lt;/figure&gt;</pre>
+</section>
+
+<section class="ds-block" id="articles">
+    <h2>Article page<span class="ds-status ds-status--stable">stable</span></h2>
+    <p>Every item in a category with "Show publish date" (Izobraževalno, Novice) uses this layout automatically. You write the title, the excerpt (shown as the lead), the featured image and the body. The CMS adds the eyebrow (category), author · date · reading time, a table of contents (3 or more H2s; each H2 gets an anchor), share links (no tracking scripts), an author box, 3 related articles and <code>Article</code> structured data. Body text is set at 18px in a 680px column. The featured image sits in the same 680px column, in its natural proportions (never cropped or stretched); upload it at least 1360px wide so it stays sharp on high-resolution screens.</p>
+    <h3>Elements inside an article body</h3>
+    <div class="ds-example"><div class="ds-preview content"><div class="prose" style="margin:0">
+<p>Kriptosredstva so v Sloveniji za fizične osebe praviloma neobdavčena, če trgovanje ne predstavlja dejavnosti.<sup><a href="#fn1" id="r1">1</a></sup></p>
+<ul><li>Dobiček pri prodaji: praviloma brez davka</li><li>Plačila s kriptosredstvi: lahko obdavčena</li></ul>
+<blockquote>„Vlagajte samo tisto, kar si lahko privoščite izgubiti."<cite>Boštjan Romih, Incrementum podkast</cite></blockquote>
+<figure><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 675'%3E%3Crect width='1200' height='675' fill='%23D9DEE2'/%3E%3C/svg%3E" alt="Opis grafike" data-media-id="ID" width="1200" height="675" loading="lazy"><figcaption>Slika 1: Opis slike in vir.</figcaption></figure>
+<div class="footnotes"><ol><li id="fn1">FURS, stran osvežena 14. 4. 2025. Splošna informacija, ne davčni nasvet. <a href="#r1">↩</a></li></ol></div>
+</div></div></div>
+</section>
+
+<div class="ds-block" id="c-postcard">
+    <h2>Post cards &amp; listing<span class="ds-status ds-status--stable">stable</span></h2>
+    <p><span class="ds-tag">.post-grid</span><span class="ds-tag">article.post-card</span> Used automatically on listing pages (<code>/novice</code>, <code>/izobrazevalno</code>) and for related articles. The whole card is clickable (one link, on the title). It shows the image (16:9), title, excerpt, date and reading time. On any page, <code>{{posts:novice 3}}</code> on its own line inserts the newest articles of a category (<code>novice</code>, <code>izobrazevalno</code> or <code>all</code>; 1-12) in this grid; it updates by itself when articles are published.</p>
+    <div class="ds-example"><div class="ds-preview">
+<div class="post-grid">
+<article class="post-card"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23D9DEE2'/%3E%3C/svg%3E" alt="" width="640" height="360" loading="lazy"><div class="post-card-body"><h3><a href="#c-postcard">Kako so obdavčena kriptosredstva v Sloveniji</a></h3><p>Pregled pravil za fizične osebe in najpogostejša vprašanja.</p><p class="article-meta"><time>14. 4. 2025</time><span>6 min branja</span></p></div></article>
+<article class="post-card"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23C6CED4'/%3E%3C/svg%3E" alt="" width="640" height="360" loading="lazy"><div class="post-card-body"><h3><a href="#c-postcard">Hladna hramba: kako varujemo vaša sredstva</a></h3><p>Multi-signature, ločene naprave in postopki.</p><p class="article-meta"><time>2. 3. 2025</time><span>4 min branja</span></p></div></article>
+</div>
+    </div></div>
+</div>
+
+<div class="ds-block" id="c-authors">
+    <h2>Authors<span class="ds-status ds-status--stable">stable</span></h2>
+    <p><span class="ds-tag">.author-avatar</span><span class="ds-tag">.author-box</span><span class="ds-tag">.author-hero</span><span class="ds-tag">ul.author-grid &gt; li.author-card</span> Rendered by the CMS, never written by hand. Authors are managed under Users (role "Author" = public profile only, no sign-in); each has an optional photo, title and short description and a profile page in the category <em>Avtorji</em> (<code>/avtorji/ime-priimek</code>). The profile page shows the header (photo, name, title, short description), then the page body (longer text, edited like any page), then the author's articles. <code>/avtorji</code> is a grid of all published profiles (people by surname, the company last). Under every article: the author box with photo, title, short description and a link to the profile. Without a photo the initials are shown. Photos are cropped to a circle with the focus near the top (faces); upload them square, at least 400 px. If an author is deleted, their content moves to the author chosen at deletion and the profile URL redirects (301) to <code>/avtorji</code>.</p>
+    <div class="ds-example"><div class="ds-preview content">
+<ul class="author-grid">
+<li class="author-card"><span class="author-avatar author-avatar--lg" aria-hidden="true">JN</span><h2><a href="#c-authors">Janez Novak</a></h2><p class="author-role">Strokovnjak za tehnično analizo</p><p>Na trgih kriptosredstev je aktiven od leta 2017.</p><p class="author-count">12 objav</p></li>
+<li class="author-card"><span class="author-avatar author-avatar--lg" aria-hidden="true">IN</span><h2><a href="#c-authors">Incrementum</a></h2><p class="author-role">Uredništvo</p><p>Reguliran ponudnik storitev v zvezi s kriptosredstvi v EU.</p><p class="author-count">14 objav</p></li>
+</ul>
+<aside class="author-box" aria-label="Avtor"><span class="author-avatar" aria-hidden="true">JN</span><div><strong><a href="#c-authors" rel="author">Janez Novak</a></strong><span>Strokovnjak za tehnično analizo</span><p>Na trgih kriptosredstev je aktiven od leta 2017.</p><a class="more" href="#c-authors">Vsi članki avtorja</a></div></aside>
+    </div></div>
+</div>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="header">
+    <h2>Header &amp; menu</h2>
+    <p>Two templates: <strong>Content → Templates → Header</strong> (logo, phone, CTA button, sticky) and <strong>Templates → Menu</strong> (the links, written as an HTML list; a nested list makes a dropdown, one level, at most 6–7 items). The site draws the menu itself, so classes in the Menu template have no effect.</p>
+    <ul>
+        <li><strong>Desktop:</strong> one row: logo left, menu in the middle, phone and the one strong CTA on the right. When scrolled the row gets slimmer (<code>.is-scrolled</code>) but the menu stays.</li>
+        <li><strong>Active item:</strong> a gold 2px line under the link. Links to homepage sections (<code>/#potek</code>) are highlighted while that section is on screen (<code>.is-active</code>, <code>aria-current="location"</code>).</li>
+        <li><strong>Short of room</strong> (more items than fit in the row): first the phone number becomes a round call icon (<code>.is-compact</code>), then items move into a <strong>"Več"</strong> dropdown at the end of the menu. Links to homepage sections (<code>/#…</code>) give way first, from the end; standalone pages (Izobraževalno, Novice) stay visible as long as possible.</li>
+        <li><strong>Below 1180px</strong> the phone number is always the call icon; <strong>below 960px</strong> the CTA moves into the menu, and "Meni" opens a full-height panel with large EB Garamond links, the CTA, the phone and the ATVP note. Esc or following a link closes it.</li>
+    </ul>
+    <div class="ds-example"><div class="ds-preview" style="padding:0">
+        <header class="site-header"><div class="site-header-inner"><a href="#" class="site-logo"><img src="/assets/brand/logo-incrementum.png" alt="Incrementum" width="930" height="283"></a>
+            <nav class="site-nav" aria-label="Primer menija"><ul class="nav-list"><li class="nav-item"><a class="nav-link" href="#">Strategije</a></li><li class="nav-item"><a class="nav-link is-active" href="#">Potek</a></li><li class="nav-item"><a class="nav-link" href="#">Ekipa</a></li><li class="nav-item"><a class="nav-link" href="#">Kontakt</a></li></ul></nav>
+            <div class="header-actions"><a class="header-phone" href="#">{icon:phone 20}<span>041 344 973</span></a><a class="btn btn-primary header-cta" href="#">Brezplačen posvet</a></div></div></header>
+    </div></div>
+    <p style="margin-top:8px;font-size:13px;color:var(--inc-grey-dark)">Desktop header with "Potek" as the active section.</p>
+</section>
+
+<section class="ds-block" id="footer">
+    <h2>Footer</h2>
+    <p>Managed in <strong>Content → Templates → Footer</strong>. CGP negative: black <code>#231F20</code>, silver text (9.54:1), white headings and the negative logo. Five columns (brand and address, contact, licence, pages, documents), then the legal disclaimer and the bottom line with the copyright year (<code>{year}</code>) and "Nastavitve piškotkov".</p>
+    <div class="ds-example"><div class="ds-preview" style="padding:0">
+<footer class="site-footer"><div class="site-footer-inner">
+<div class="footer-grid">
+<div class="footer-col"><a class="footer-logo" href="/"><img src="/uploads/2026/12/incrementum-logo-negative.webp" alt="Incrementum – domov" width="1600" height="507"></a><p>Incrementum d.o.o.<br>Špruha 19<br>1236 Trzin, Slovenija</p></div>
+<div class="footer-col"><h4>Kontakt</h4><ul><li><a href="tel:+38641344973">+386 41 344 973</a></li><li><a href="mailto:info@incrementum.si">info@incrementum.si</a></li></ul></div>
+<div class="footer-col"><h4>Dovoljenja in nadzor</h4><p>Reguliran ponudnik storitev v zvezi s kriptosredstvi v EU.</p></div>
+<div class="footer-col"><h4>Strani</h4><ul><li>Licenca</li><li>Strategije</li></ul></div>
+<div class="footer-col"><h4>Dokumenti</h4><ul><li>Cenik</li><li>Splošni pogoji poslovanja</li></ul></div>
+</div>
+<div class="footer-legal"><p><strong>Opozorilo o tveganjih:</strong> Vlaganje v kriptosredstva vključuje visoko stopnjo tveganja.</p>
+<p class="footer-bottom"><span>© 2026 Incrementum d.o.o. Vse pravice pridržane.</span> <span class="cookie-settings">Nastavitve piškotkov</span></p></div>
+</div></footer>
+    </div></div>
+</section>
+
+
+<section class="ds-block" id="c-cookie">
+    <h2>Cookie banner<span class="ds-status ds-status--stable">stable</span></h2>
+    <p>Text, labels, category descriptions, policy page and position (bottom bar, bottom-left box, centred dialog; inc.si uses the compact <strong>bottom-left box</strong>, full width at the bottom on phones) are set in <strong>Content → Templates → Cookie notice</strong>. "Zavrnem" and "Sprejmem" have <em>equal weight in placement</em>, with accept on the right (primary). <strong>"Nastavitve"</strong> opens <code>form.cookie-prefs</code> with one switch per category: <strong>Nujni</strong> (always on), <strong>Analitični</strong> (GA4, GTM) and <strong>Oglaševalski</strong> (Google Ads, Meta Pixel, LinkedIn Insight, Microsoft UET). A category appears only when it has a tracker in Settings → Integrations. Nothing loads before consent; Google receives Consent Mode v2 (defaults "denied", then the visitor's choice). The choice is stored for 180 days in <code>inc_consent</code> (<code>necessary</code> | <code>analytics</code> | <code>marketing</code> | <code>all</code>). "Nastavitve piškotkov" in the footer reopens the banner with the switches open; withdrawing a category deletes its cookies and reloads the page.</p>
+    <div class="ds-example"><div class="ds-preview" style="position:relative;min-height:300px;background:var(--inc-surface)">
+        <div class="cookie-banner cookie-banner--bottom-left" style="position:absolute"><div class="cookie-inner"><div class="cookie-text"><p>Piškotke uporabljamo za statistiko obiska in, z vašim dovoljenjem, za merjenje oglaševanja. Izbiro lahko kadar koli spremenite v nastavitvah piškotkov.</p><p><a href="/piskotki">Več o piškotkih</a></p></div>
+        <div class="cookie-actions"><button type="button" class="btn btn-muted" aria-expanded="true">Nastavitve</button><button type="button" class="btn btn-muted">Zavrnem</button><button type="button" class="btn btn-primary">Sprejmem</button></div></div>
+        <form class="cookie-prefs"><fieldset><legend class="visually-hidden">Vrste piškotkov</legend>
+            <label class="form-check"><input type="checkbox" checked disabled><span><strong>Nujni</strong> Delovanje strani in shranjevanje vaše izbire. Vedno vklopljeni.</span></label>
+            <label class="form-check"><input type="checkbox" checked><span><strong>Analitični</strong> Anonimna statistika obiska (Google Analytics), da vemo, katere vsebine so uporabne.</span></label>
+            <label class="form-check"><input type="checkbox"><span><strong>Oglaševalski</strong> Merjenje uspešnosti oglasov in prikaz oglasov (Google Ads, Meta, LinkedIn, Microsoft).</span></label>
+        </fieldset><div class="cookie-actions"><button type="button" class="btn btn-primary">Shrani izbiro</button></div></form></div>
+    </div></div>
+    <h3>Tracking events</h3>
+    <p>Sent automatically, only to trackers the visitor allowed, and pushed to <code>dataLayer</code> as <code>inc_*</code> for Tag Manager: <strong>lead</strong> (a form was sent: thank-you message or thank-you page), <strong>contact</strong> (<code>tel:</code> / <code>mailto:</code> click), <strong>calculator</strong> (first input in a <code>.calc</code>). To measure an important button, add <code>data-track="posvet-hero"</code> to it (GA4 <code>cta_click</code>, label = the value). Page JavaScript can call <code>Inc.track('name', {…})</code>. Never add tracking scripts or pixels to page HTML or the JS tab.</p>
+</section>
+
+<section class="ds-block" id="c-error">
+    <h2>Error page<span class="ds-status ds-status--stable">stable</span></h2>
+    <p>Automatic for 404 (not found, logged under 404 &amp; Redirects) and 410 (removed on purpose). It shows a large gold code, a plain explanation and one way back.</p>
+    <div class="ds-example"><div class="ds-preview content"><section class="error-page" style="padding:24px 0"><p class="error-code" aria-hidden="true">404</p><h2>Strani ni mogoče najti</h2><p>Povezava je morda zastarela ali pa je naslov napačno vpisan.</p><div class="hero-actions"><a class="btn btn-primary" href="/">Na domačo stran</a></div></section></div></div>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="internal">
+    <h2>Internal apps: CRM &amp; CMS standard</h2>
+    <p>Incrementum's internal tools (the CRM and this CMS admin) share one UI standard, taken from the CRM page "Za razvijalce" (<code>style.css</code>). The public website uses its own components above; these rules are for back-office screens. The CMS admin follows them since 0.4.0.</p>
+
+    <h3>Buttons</h3>
+    <p>First decide the user's primary action. The eye reads left to right and ends on the right, so the primary button goes <strong>rightmost</strong>, where the gaze naturally lands.</p>
+    <div class="ds-example"><div class="ds-preview">
+        <div class="ds-crm"><span class="ds-p">Primarni</span><span class="ds-s">Zapostavljeni</span><span class="ds-d">Neaktivni</span><span class="ds-x">Destruktivni</span></div>
+        <p style="margin:18px 0 6px;font-size:14px">Two buttons: secondary | primary</p>
+        <div class="ds-crm"><span class="ds-s">Nazaj</span><span class="ds-p">Naprej</span></div>
+        <p style="margin:18px 0 6px;font-size:14px">Three buttons (maximum): tertiary | secondary | primary. Only one is strong.</p>
+        <div class="ds-crm"><span class="ds-d">Popravek</span><span class="ds-s">Nazaj</span><span class="ds-p">Potrdi</span></div>
+    </div></div>
+    <table class="ds-table" style="margin-top:14px"><tbody>
+        <tr><th>Primary</th><td><code>#4D6070</code>, the main action on the page ("Shrani spremembe", "Ustvari")</td></tr>
+        <tr><th>De-emphasised</th><td><code>#75828D</code>, a blend between primary and disabled</td></tr>
+        <tr><th>Disabled</th><td><code>#C6C6C6</code></td></tr>
+        <tr><th>Destructive</th><td><code>#CF0000</code>, only for delete, reject or cancel order. Never use the primary colour for these, and place them apart from the other actions if possible.</td></tr>
+        <tr><th>Shape</th><td><code>border-radius: 10px</code>, <code>cursor: pointer</code></td></tr>
+        <tr><th>Hover</th><td>Text grows 1px. No colour change and no shadow.</td></tr>
+        <tr><th>Count</th><td>At most 3 side by side and at most one strong. If you need 3, ask whether the UX is really clean.</td></tr>
+        <tr><th>Variants</th><td><code>.button2</code> (two quieter side-by-side buttons), <code>.button3</code> (full-width), <code>.minibutton</code> (inside table cells)</td></tr>
+    </tbody></table>
+
+    <h3>Button labels</h3>
+    <div class="ds-crm" style="margin-bottom:8px"><span class="ds-bad">OK</span><span class="ds-bad">Da</span><span class="ds-bad">Ne</span><span class="ds-bad">Potrdi</span></div>
+    <div class="ds-crm"><span class="ds-p">Shrani spremembe</span><span class="ds-s">Pošlji obrazec</span><span class="ds-s">Nazaj na pregled</span><span class="ds-s">Sprejmi pogoje</span></div>
+
+    <h3>Tables</h3>
+    <ul>
+        <li><code>table.tabela</code>: interactive (row actions, clicks, inline editing, dropdowns).</li>
+        <li><code>table.tabela2</code>: read-only report.</li>
+        <li>Column classes <code>col-num</code>, <code>col-percent</code> and <code>col-date</code> right-align figures; dates are stored ISO (<code>2026-03-01</code>) and displayed by <code>formatDate()</code> as <code>01.03.2026</code>.</li>
+    </ul>
+
+    <h3>Messages &amp; text classes</h3>
+    <p><code>.label</code>, <code>.fieldexplain</code> (field help), <code>.info-text</code>, <code>.error-message</code>, <code>.success-message</code>, <code>.investment-warning</code>, <code>.no-process-message</code> (empty state), <code>.status-tooltip</code>, <code>.explainer</code> (rare). There's also a small notification window at the bottom right after a reload (<code>.notification-window-small</code>).</p>
+
+    <h3>Session security</h3>
+    <ul>
+        <li><strong>"Si še tukaj?"</strong>: a countdown dialog before the automatic sign-out, with "Še sem tukaj" (primary, right) and "Odjavi me".</li>
+        <li><strong>"Seja je potekla"</strong>: after expiry <em>the page stays open</em> so unsaved data can be copied. The user signs in in a new tab, then clicks "Preveri sejo".</li>
+        <li>CMS admin: implemented, with the warning 2 minutes before the 2-hour idle timeout. After re-login, the page's security tokens are refreshed so unsaved forms still submit.</li>
+    </ul>
+
+    <h3>Other CRM components (reference)</h3>
+    <p>Tabs (<code>.tab</code> + <code>#tab-content</code>, <code>.active</code>), progress (<code>.progress-container</code>, <code>.process-loading-bar</code>), filter dropdown (<code>.filter-dropdown</code>), search (<code>.iskalnikholder</code> / <code>.iskalnik</code>), info cards (<code>.infocontainer</code>) with layout helpers <code>.half</code> / <code>.tretjina</code>, inputs (<code>.input3</code>, <code>.input3-num</code>, <code>.input3-select</code>, <code>.textarea</code>), icons from an SVG sprite (<code>svg_icon()</code> / <code>CrmIcons.render()</code>).</p>
+
+    <p class="ds-note"><strong>Corrections for the CRM page.</strong> Two colour values there differ from the official CGP PDF: slate is listed as <code>C58 M32 <u>Y10</u> K54</code> (the PDF says Y18), and grey dark as <code>R95 <u>G49</u> B94</code> (the PDF says R95 G94 B94; the HEX 5F5E5E is correct). The CRM also writes percentages as <code>12,5%</code>, while Slovenian orthography and the website use <code>12,5 %</code> with a space. Consider aligning the CRM.</p>
+</section>
+
+
+<!-- =================================================================== -->
+<section class="ds-block" id="governance">
+    <h2>Rules for this design system</h2>
+    <ul>
+        <li><strong>One source of truth:</strong> styles live in <code>public/assets/css/site.css</code>, and this page documents them. A new component means adding the CSS and a preview here <em>in the same change</em>, then raising the version and adding a changelog entry.</li>
+        <li><strong>Consistency check:</strong> <code>ddev exec php bin/design-check.php</code> verifies that every colour in the token JSON matches <code>site.css</code> and that every class used in a preview exists in the stylesheet. Run it before publishing changes.</li>
+        <li><strong>Status:</strong> <span class="ds-status ds-status--stable">stable</span> safe to use · <span class="ds-status ds-status--beta">beta</span> usable, details may change · <span class="ds-status ds-status--planned">planned</span> not built yet.</li>
+        <li><strong>Naming:</strong> short English class names for layout and components (<code>.card</code>, <code>.notice--warning</code>), with modifiers as <code>--variant</code> and states as <code>.is-*</code> or ARIA attributes. Visible text is always Slovenian.</li>
+        <li><strong>Brand changes</strong> (logo, CGP colours) need approval from Incrementum management and are mirrored to Grefino Design and the CRM.</li>
+    </ul>
+</section>
+
+<section class="ds-block" id="changelog">
+    <h2>Changelog</h2>
+    <table class="ds-table"><tbody>
+        <tr><th>1.25.0</th><td>7. 12. 2026</td><td>Admin sign-in links: a new user can be invited by e-mail (link valid 3 days, usable several times) and sets the password in My account; afterwards only the password works. No self-service password reset: another administrator resets it (old password stops at once, new 3-day link). Notice on every admin page until the password is set; "No password yet" badge in Users.</td></tr>
+        <tr><th>1.24.0</th><td>7. 12. 2026</td><td>API v1.3: the author is chosen per publication (<code>author_id</code>, <code>GET /api/v1/authors</code>), keys no longer carry one. Page CSS and JavaScript can be sent; CSS is cleaned and applies at once, JavaScript always waits for an administrator (review box in the content editor, "JS to approve" in the content list). Stricter HTML cleaning (foreign iframes and forms, meta tags, data: links, script in style=""), injection payloads refused, PDFs with active content and images carrying code refused at upload.</td></tr>
+        <tr><th>1.23.0</th><td>7. 12. 2026</td><td>E-mail automations are sequences: several e-mails in order, each delay counted from the previous e-mail; steps after the first need marketing consent. A sequence stops for a person on unsubscribe, when the automation is switched off, or when the same address sends a stop form (default: Prijava na posvet). API v1.2: <code>steps</code> and <code>stop_on_forms</code> on <code>/api/v1/automations</code>.</td></tr>
+        <tr><th>1.22.0</th><td>7. 12. 2026</td><td>Page heroes: /kripto-gradiva, /kripto-ideje-2026 and /signali-q4-2026 use <code>hero--split</code> with a stock image from Media instead of an empty right half. E-mail automations send files as download links (<code>{prenos}</code>), never as attachments; the API can read and edit automations (<code>/api/v1/forms</code>, <code>/api/v1/automations</code>).</td></tr>
+        <tr><th>1.21.0</th><td>7. 12. 2026</td><td>Homepage is informative: live market figures, the newest Novice and Izobraževalno articles, tools, e-books, licence and authors; comparison table, process steps and testimonials removed. New placeholder <code>{{posts:novice 3}}</code> (category slug or <code>all</code>, 1-12 items) renders the newest articles as <a href="#c-postcard">post cards</a>. Header menu: Novice, Izobraževalno, Kazalniki, Kalkulatorji, Gradivo, O nas. Cookie banner: compact bottom-left box; "Nastavitve" and "Zavrnem" use the new grey <code>.btn-muted</code>. Footer: negative logo instead of monochrome. New legal pages /pravno-obvestilo and /varstvo-osebnih-podatkov, linked in the footer bottom line.</td></tr>
+        <tr><th>1.20.0</th><td>7. 12. 2026</td><td>Images are made web-ready on upload (Settings → Media): JPG and PNG become WebP, at most 1600 px wide; the original is kept under <code>/uploads/originals/</code> with a random name and linked from the media page ("Open original"). New: API for AI assistants at <code>/api/v1</code> (Admin → API): an assistant first reads the instructions, which are built from this page (the "Rules for AI assistants" section, writing, formats, colour, type, imagery, icons, page types, best practices, articles and charts) plus the site rules in Admin → API → Instructions for AI; components are served from the examples here, so keep them current. /piskotki lists every tracker.</td></tr>
+        <tr><th>1.19.0</th><td>4. 12. 2026</td><td>Card with a picture: <code>&lt;img class="card-media"&gt;</code> as the first child of <code>.card</code> fills the card top (3:2, whole picture visible on a light surface), so covers of different shapes line up. First used for the two e-books on /kripto-gradiva. Second e-book landing page /kam-investirati-2026 (same pattern as 1.17.0).</td></tr>
+        <tr><th>1.18.0</th><td>4. 12. 2026</td><td>New: <a href="#market-data">Live market data</a> placeholders (<code>{{market:value}}</code>, <code>{{market:date}}</code>, <code>{{market:table}}</code>) fed from graf.incrementum.si with fallbacks; derived keys (moving average, Mayer multiple, deviation, change).</td></tr>
+        <tr><th>1.17.0</th><td>4. 12. 2026</td><td>Lead-magnet pattern: e-book landing page <a href="/od-zlata-do-bitcoina">/od-zlata-do-bitcoina</a> = cream <code>.split</code> (cover + form card with Ime, Priimek, E-pošta, Telefon and two consents) + <code>ul.features</code> + <code>.investment-warning</code>. A form with <code>data-success</code> shows its thank-you in place. Forms exception list: /posvet, newsletter, e-books. The footer newsletter is hidden on landing pages (Templates → Newsletter → hide paths). Admin: new Forms section (submissions by form, CSV) and E-mail automations (PDF attachments, delays, unsubscribe at /odjava).</td></tr>
+        <tr><th>1.16.0</th><td>4. 12. 2026</td><td>New: <a href="#c-newsletter">Newsletter sign-up</a>, a global template (Templates → Newsletter) shown in the footer on every page and insertable in content with <code>{{block:newsletter}}</code> (any custom template can be inserted the same way with <code>{{block:key}}</code>). Homepage: "Naša ekipa" split into Ekipa and a new Dogodki section with the sign-up. Forms: the newsletter is the one exception to "the only form is on /posvet".</td></tr>
+        <tr><th>1.15.0</th><td>4. 12. 2026</td><td>Strategy content removed from inc.si: strategy results are published and managed on incrementum.si. The pages from 1.14.0 were deleted; on inc.si, write no strategy names (INC+, CORE), returns or links to strategy results. The components (returns, allocation bar, phases, one-pager, chart scale toggle) stay available for other content. Component examples on this page still use INC+ and CORE as placeholder names; they are samples, not site content.</td></tr>
+        <tr><th>1.14.0</th><td>3. 12. 2026</td><td>New (strategy pages /strategije, /inc-plus-rezultati, /inc-core-rezultati and their /povzetek summaries, from incgrowth.eu): <a href="#c-returns">Returns by period</a>, <a href="#c-alloc">Allocation bar</a>, <a href="#c-phases">Phases (tabs)</a>, <a href="#c-one-pager">One-pager (print, one A4 page)</a>. Chart: <code>data-scale-toggle</code> (linear/log buttons), <code>data-highlight-first</code> (our strategy gold among comparisons); horizontal bar charts now label categories correctly (were "NaN %"). Media accepts PDF documents. Figures: INC+ uses fifteen assets; experience "več kot 30 let"; CORE shows +62,0 % p. a. next to the combined +4.273 % and +59,9 % next to the backtest-only +3.670 %.</td></tr>
+        <tr><th>1.13.0</th><td>3. 12. 2026</td><td>New: <a href="#c-link-list">Link list</a> (<code>ul.link-list</code>, "read next" pointers, from incgrowth.eu/slo/posvet/hvala). <code>.hero-actions</code> (button row) now works in any section, e.g. the homepage contact section. The only form on the site is on /posvet; every "posvet" call to action links there. Header: on desktop the menu row and phone number stay invisible until site.js has fitted them (<code>html.js</code> / <code>.nav-ready</code>), so nothing jumps while the page loads. CMS: /robots.txt and /sitemap.xml follow Settings → SEO. Blog category removed (articles are in Izobraževalno and Novice); parent-child pages (a subpage's URL is the parent's URL + its slug; breadcrumbs follow the parents).</td></tr>
+        <tr><th>1.12.0</th><td>3. 12. 2026</td><td><a href="#c-cookie">Cookie banner</a>: third button "Nastavitve" with per-category switches (<code>form.cookie-prefs</code>: Nujni, Analitični, Oglaševalski). Web tracking: Meta Pixel, Google Ads, LinkedIn Insight and Microsoft UET next to GA4/GTM, Google Consent Mode v2, events lead / contact / calculator / <code>data-track</code>, <code>Inc.track()</code>.</td></tr>
+        <tr><th>1.11.0</th><td>3. 12. 2026</td><td>New (tools and market data, from incgrowth.eu/slo/gradivo): <a href="#c-calc">Calculator</a> (<code>div.calc[data-calc]</code>, built by <code>calc.js</code>), <a href="#c-indicators">Indicator cards and gauges</a>, <a href="#c-signals">Signal list</a>, <a href="#c-ideas">Idea list</a>, <a href="#c-video-grid">Video grid</a>. Chart: <code>data-xformat</code> (tooltip date format) and <code>data-ticks</code> (number of X labels). Tables wider than the column scroll sideways inside themselves on screens up to 900px.</td></tr>
+        <tr><th>1.10.0</th><td>3. 12. 2026</td><td>New: <a href="#c-authors">Authors</a> (profile header, <code>/avtorji</code> grid, author box with photo, title, short description and profile link; initials avatar when there is no photo).</td></tr>
+        <tr><th>1.9.1</th><td>2. 12. 2026</td><td>Testimonials: initials avatar and <code>.testimonials--wall</code> variant (Mnenja page, 26 quotes).</td></tr>
+        <tr><th>1.9.0</th><td>2. 12. 2026</td><td>Colour <code>--inc-cream</code> #FBF8F1 and <a href="#c-cream">Cream section</a>. Dark bands: up to 3 per page (never two in a row), global dark styling for every content component, dark hero. Homepage: dark stats and testimonials, cream process and FAQ. Dovoljenja: dark hero, cream benefits.</td></tr>
+        <tr><th>1.8.0</th><td>2. 12. 2026</td><td>New component: <a href="#c-features">Feature grid</a> (<code>ul.features</code>). Licence table inside a split hero; CTA banner eyebrow centred. First used on the Dovoljenja page.</td></tr>
+        <tr><th>1.7.3</th><td>2. 12. 2026</td><td>Homepage hero: the Incrementum YouTube video (click to load) instead of a photo, as on incgrowth.eu; video variant <code>.video-embed--branded</code>.</td></tr>
+        <tr><th>1.7.2</th><td>2. 12. 2026</td><td>Article page: the featured image uses the text column width (680px) and its natural proportions instead of the full page width cropped to 16:9.</td></tr>
+        <tr><th>1.7.1</th><td>2. 12. 2026</td><td>Menu: "Izobraževalno" and "Novice" sections (article categories); items that don't fit move into "Več" instead of overlapping.</td></tr>
+        <tr><th>1.7.0</th><td>2. 12. 2026</td><td>Header &amp; menu redesign: one row (logo | menu | phone + CTA) that stays when scrolled, active-section highlighting, full-height mobile menu panel. The menu is its own template (Templates → Menu, an HTML list).</td></tr>
+        <tr><th>1.6.0</th><td>2. 12. 2026</td><td>CMS code editor (CodeMirror 6) replaces the visual editor: tabs HTML, CSS (scoped to the page as <code>[data-page="ID"]</code>, served as a cached file) and JS (administrators only, deferred file), preview on demand in a sandboxed frame (desktop / phone). Admin screens send a Content-Security-Policy.</td></tr>
+        <tr><th>1.5.0</th><td>2. 12. 2026</td><td>Icons: Tabler Icons (outline, 1.5px) with <code>{icon:name}</code> placeholders and <code>Icons::svg()</code>; icon browser in Media → Ikone. Typography rule: the em dash is never used (hyphen or vertical bar instead), checked by <code>design-check.php</code>. Page titles use <code>|</code> as the separator. Icons in use: header phone, contact list, footer (contact, social, PDF documents), CMS admin (menu, alerts, buttons). Footer uses the monochrome logo; the negative is no longer used on the website.</td></tr>
+        <tr><th>1.4.1</th><td>1. 12. 2026</td><td>No white gap between a closing full-width band and the footer.</td></tr>
+        <tr><th>1.4.0</th><td>1. 12. 2026</td><td>Logo: the official transparent PNG (<code>logo-incrementum.png</code>) is used everywhere (website header, admin, login, structured data, design page). The monochrome variant is derived from it; the negative stays the original from the CGP PDF (footer).</td></tr>
+        <tr><th>1.3.1</th><td>1. 12. 2026</td><td>Images: the hero and gallery are no longer cropped (natural proportions); round avatars keep the face.</td></tr>
+        <tr><th>1.3.0</th><td>1. 12. 2026</td><td>Typography: EB Garamond (headings, figures) + Inter (text, UI, data) are the official CGP typefaces, applied to the website, charts and CMS admin. They replace Cormorant Garamond and Source Sans 3. Base text 16px.</td></tr>
+        <tr><th>1.2.0</th><td>1. 12. 2026</td><td>Homepage, header and footer rebuilt to the rules. Header: phone, centred logo, CTA, section navigation. Footer: CGP negative with links, licence and documents. New split/contact component; stats in serif with a gold rule; comparison column emphasised; card buttons pinned to the bottom; risk warning white on tinted bands.</td></tr>
+        <tr><th>1.1.0</th><td>1. 12. 2026</td><td>Forms send: <code>POST /obrazec</code>, anti-spam, stored submissions, email via SMTP (Settings → Email &amp; forms), confirmation email, retention. Media categories; stock imagery rules.</td></tr>
+        <tr><th>1.0.0</th><td>1. 12. 2026</td><td>Navigation, breadcrumbs, links, notices, forms, FAQ accordion, hero, dark section, CTA banner, trust strip, downloads, video, article page, post cards, pagination, charts (ApexCharts), badges, tooltip, empty state, skeleton, toast, dialog, stepper, progress, sortable table, cookie banner, error page. Foundations: state colours, layout, voice and tone, imagery, icons, motion, page types. JSON-LD graph. Governance and consistency check.</td></tr>
+        <tr><th>0.4.0</th><td>1. 12. 2026</td><td>CRM standard for internal apps; investment warning; data table; session timeout in the CMS.</td></tr>
+        <tr><th>0.3.0</th><td>1. 12. 2026</td><td>Gold became an official CGP colour; incrementum.si best practices; process steps; avoid list.</td></tr>
+        <tr><th>0.2.0</th><td>1. 12. 2026</td><td>Cormorant Garamond and Source Sans 3; gold accent; centred section header; tinted section; strategy cards; buttons; accessibility fixes.</td></tr>
+        <tr><th>0.1.0</th><td>1. 12. 2026</td><td>First version: logo, CGP colours, typography, homepage components.</td></tr>
+    </tbody></table>
+</section>
+
+<!-- =================================================================== -->
+<section class="ds-block" id="issues">
+    <h2>Known issues &amp; next steps</h2>
+    <table class="ds-table">
+        <thead><tr><th>#</th><th>Issue</th><th>Status / proposal</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>Slate light used for small text (2.95:1).</td><td class="ds-pass">Fixed in 0.2.0: small text uses slate.</td></tr>
+            <tr><td>2</td><td>Footer silver on slate (3.81:1).</td><td class="ds-pass">Fixed in 0.2.0: white on slate (6.52:1).</td></tr>
+            <tr><td>3</td><td>No buttons.</td><td class="ds-pass">Done in 0.2.0: outline and primary buttons. Real links are still to be added in content.</td></tr>
+            <tr><td>4</td><td>Heading font fell back to Georgia.</td><td class="ds-pass">Done: EB Garamond + Inter became the official CGP typefaces in 1.3.0 (Cormorant's tall háček is gone).</td></tr>
+            <tr><td>5</td><td>Logo: the official transparent PNG is used everywhere since 1.4.0; vector originals are still missing.</td><td>Obtain SVG/EPS originals from Grefino Design for print.</td></tr>
+            <tr><td>6</td><td>The hero image had a play button baked into the picture.</td><td class="ds-pass">Resolved in 1.2.0: the homepage hero uses a real photo; the old image stays in Media, unused.</td></tr>
+            <tr><td>13</td><td>Strategy card buttons ("Podrobni rezultati INC+", "Strategija CORE") have no target page yet, and the consent text has no privacy-policy link.</td><td>Create the results pages and the "Politika zasebnosti" page, then add the links.</td></tr>
+            <tr><td>7</td><td>Gold was not part of the 2018 CGP.</td><td class="ds-pass">Done: approved as an official CGP colour (1. 12. 2026). Give it to Grefino Design for the next CGP PDF revision (CMYK/Pantone values still to be defined).</td></tr>
+            <tr><td>9</td><td>CRM "Za razvijalce" page: CMYK/RGB typos and percent spacing (see Internal apps).</td><td>Apply in the CRM (its source isn't in this project): slate <code>C58 M32 Y18 K54</code>, grey dark <code>R95 G94 B94</code>, percentages <code>12,5 %</code>.</td></tr>
+            <tr><td>8</td><td>Structured data, cookie consent, article layout and charts.</td><td class="ds-pass">Done in 1.0.0.</td></tr>
+            <tr><td>10</td><td>Form sending (email, anti-spam, stored submissions).</td><td class="ds-pass">Done in 1.1.0. Still open: sending leads to the CRM automatically.</td></tr>
+            <tr><td>11</td><td>PNG favicons, responsive images (<code>srcset</code>).</td><td>Planned. (Icons done in 1.5.0 with Tabler.)</td></tr>
+            <tr><td>12</td><td>The CMS editor doesn't yet offer components from this page, or check content against these rules.</td><td>Planned: an "Insert component" menu and a content check on save.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+</main>
+</div>
+
+<script src="/assets/js/site.js" defer></script>
+<script>
+/* Adds a collapsible, copyable HTML snippet under every preview (generated from the preview itself,
+   so code and preview can never drift apart). */
+document.querySelectorAll('.ds-preview').forEach((p) => {
+    const html = p.innerHTML.replace(/^\s*\n/, '').replace(/\n\s*$/, '').trim();
+    const d = document.createElement('details');
+    d.className = 'ds-code';
+    d.innerHTML = '<summary><span>HTML</span><button type="button" class="ds-copy">Copy</button></summary><pre></pre>';
+    d.querySelector('pre').textContent = html;
+    d.querySelector('.ds-copy').addEventListener('click', (e) => {
+        e.preventDefault();
+        navigator.clipboard.writeText(html).then(() => { e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy'), 1200); });
+    });
+    p.parentElement.appendChild(d);
+});
+</script>
+</body>
+</html>

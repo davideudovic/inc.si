@@ -1,0 +1,46 @@
+<?php use App\Core\{View, Format};
+$url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']); ?>
+<article class="content">
+    <header class="article-header">
+        <p class="eyebrow"><?= View::e($item['category_name']) ?></p>
+        <h1 class="page-title"><?= View::e($item['title']) ?></h1>
+        <?php if ($item['excerpt']): ?><p class="lead"><?= View::e($item['excerpt']) ?></p><?php endif; ?>
+        <p class="article-meta">
+            <?php if ($item['author_name']): ?><span><?php if (!empty($item['author_url'])): ?><a href="<?= View::e($item['author_url']) ?>" rel="author"><?= View::e($item['author_name']) ?></a><?php else: ?><?= View::e($item['author_name']) ?><?php endif; ?></span><?php endif; ?>
+            <?php if ($item['published_at']): ?><time datetime="<?= View::e(date('c', strtotime($item['published_at'] . ' UTC'))) ?>"><?= View::e(Format::date($item['published_at'])) ?></time><?php endif; ?>
+            <span><?= (int) $readingTime ?> min branja</span>
+        </p>
+    </header>
+    <?php if ($featured): ?>
+        <figure class="article-hero"><img src="<?= View::e($featured['path']) ?>" alt="<?= View::e($featured['alt']) ?>" width="<?= (int) $featured['width'] ?>" height="<?= (int) $featured['height'] ?>" fetchpriority="high"></figure>
+    <?php endif; ?>
+    <?php if ($toc): ?>
+        <nav class="toc" aria-label="Vsebina članka"><p>Vsebina</p><ol><?php foreach ($toc as $h): ?><li><a href="#<?= View::e($h['id']) ?>"><?= View::e($h['text']) ?></a></li><?php endforeach; ?></ol></nav>
+    <?php endif; ?>
+    <div class="prose"><?= $body ?></div>
+    <div class="share">
+        <span>Deli:</span>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= $enc ?>" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=<?= $enc ?>" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://twitter.com/intent/tweet?url=<?= $enc ?>&amp;text=<?= $t ?>" target="_blank" rel="noopener">X</a>
+        <a href="mailto:?subject=<?= $t ?>&amp;body=<?= $enc ?>">E-pošta</a>
+        <button type="button" data-copy-link>Kopiraj povezavo</button>
+    </div>
+    <?php if ($item['author_name']): $av = ['name' => $item['author_name'], 'image' => $item['author_image'] ?? null]; $avSize = 'sm'; ?>
+    <aside class="author-box" aria-label="Avtor">
+        <?php include __DIR__ . '/partials/author-avatar.php'; ?>
+        <div>
+            <strong><?php if (!empty($item['author_url'])): ?><a href="<?= View::e($item['author_url']) ?>" rel="author"><?= View::e($item['author_name']) ?></a><?php else: ?><?= View::e($item['author_name']) ?><?php endif; ?></strong>
+            <span><?= View::e(($item['author_title'] ?? '') ?: $s['org_name']) ?></span>
+            <?php if (!empty($item['author_bio'])): ?><p><?= View::e($item['author_bio']) ?></p><?php endif; ?>
+            <?php if (!empty($item['author_url'])): ?><a class="more" href="<?= View::e($item['author_url']) ?>">Vsi članki avtorja</a><?php endif; ?>
+        </div>
+    </aside>
+    <?php endif; ?>
+</article>
+<?php if ($related): ?>
+<section class="related" aria-labelledby="related-title">
+    <div class="content"><p class="eyebrow">Preberite še</p><h2 id="related-title">Sorodni članki</h2></div>
+    <div class="post-grid"><?php foreach ($related as $p) include __DIR__ . '/partials/post-card.php'; ?></div>
+</section>
+<?php endif; ?>

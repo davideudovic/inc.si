@@ -1,0 +1,11 @@
+# Uploaded files are data, never programs (defence in depth: uploads are already checked by type and content).
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php\d?|phtml|phar|pht|pl|py|cgi|asp|aspx|jsp|sh|shtml|htaccess|svg|html?)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

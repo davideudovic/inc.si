@@ -1,0 +1,182 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Cms\ApiGuide;
+use App\Cms\ApiKeys;
+use App\Cms\ContentRepo;
+use App\Cms\PageAssets;
+use App\Core\Database;
+use App\Core\Redirects;
+use App\Core\Session;
+use App\Core\Settings;
+
+/** Admin → API: access keys for AI assistants, request log (with restore), instructions. Administrators only. */
+final class ApiAdminController extends AdminController
+{
+    public const SECTION = 'api';
+    protected ?string $requiredRole = 'admin';
+
+    public function index(): void
+    {
+        $keys = Database::connection()->query(
+            "SELECT k.*, (SELECT COUNT(*) FROM api_log l WHERE l.key_id = k.id) AS requests
+             FROM api_keys k ORDER BY k.revoked_at IS NOT NULL, k.created_at DESC"
+        )->fetchAll();
+        $new = Session::flash('api_new');
+        $this->render('api/index', [
+            'title' => 'API', 'subActive' => 'list', 'keys' => $keys,
+            'new' => $new ? json_decode($new, true) : null,
+            'baseUrl' => rtrim((string) Settings::get('site_url'), '/'),
+        ]);
+    }
+
+    public function create(): void
+    {
+        $this->requireCsrf();
+        $name = trim($this->input('name'));
+        if ($name === '') {
+            $this->redirect('api/', null, 'Give the key a name, e.g. "Claude - David".');
+        }
+        $publish = $this->input('can_publish') === '1';
+        [$id, $public, $secret] = ApiKeys::create($name, $publish, (int) $this->user['id']);
+        Session::flash('api_new', json_encode(['id' => $id, 'name' => $name, 'public' => $public, 'secret' => $secret, 'can_publish' => $publish]));
+        $this->redirect('api/', "Key \"{$name}\" created. It works for 1 hour.");
+    }
+
+    public function confirmPermanent(int $id): void
+    {
+        $k = ApiKeys::find($id) ?? $this->redirect('api/', null, 'Key not found.');
+        $this->render('api/permanent', ['title' => 'Permanent access', 'subActive' => 'list', 'k' => $k]);
+    }
+
+    public function keyAction(int $id, string $action): void
+    {
+        $this->requireCsrf();
+        $k = ApiKeys::find($id) ?? $this->redirect('api/', null, 'Key not found.');
+        $name = $k['name'];
+        switch ($action) {
+            case 'extend':
+                ApiKeys::extend($id);
+                $this->redirect('api/', "\"{$name}\" extended by 1 hour.");
+            case 'permanent':
+                if ($this->input('understand') !== '1' || $this->input('confirm_name') !== $name) {
+                    $this->redirect("api/keys/{$id}/permanent/", null, 'Tick the box and type the key name exactly to confirm.');
+                }
+                ApiKeys::makePermanent($id);
+                $this->redirect('api/', "\"{$name}\" now has permanent access until you revoke it.");
+            case 'limit':
+                ApiKeys::limit($id);
+                $this->redirect('api/', "\"{$name}\" is limited again: access ends in 1 hour.");
+            case 'revoke':
+                ApiKeys::revoke($id);
+                $this->redirect('api/', "\"{$name}\" revoked. It can no longer connect.");
+            case 'publish-on':
+                ApiKeys::setPublish($id, true);
+                $this->redirect('api/', "\"{$name}\" may now publish and edit published content.");
+            case 'publish-off':
+                ApiKeys::setPublish($id, false);
+                $this->redirect('api/', "\"{$name}\" may now only work on drafts.");
+        }
+        $this->redirect('api/');
+    }
+
+    public function log(): void
+    {
+        $key = (int) $this->input('key') ?: null;
+        $s = Database::connection()->prepare(
+            'SELECT l.id, l.key_id, l.method, l.path, l.status, l.content_id, l.media_id, l.automation_id, l.summary, l.before_json IS NOT NULL AS has_before,
+                    l.restored_at, l.ip, l.created_at, k.name AS key_name, c.title AS content_title, a.name AS automation_name
+             FROM api_log l LEFT JOIN api_keys k ON k.id = l.key_id LEFT JOIN content c ON c.id = l.content_id
+             LEFT JOIN email_automations a ON a.id = l.automation_id
+             WHERE (? IS NULL OR l.key_id = ?) ORDER BY l.id DESC LIMIT 300'
+        );
+        $s->execute([$key, $key]);
+        $this->render('api/log', [
+            'title' => 'API log', 'subActive' => 'log', 'rows' => $s->fetchAll(), 'keyFilter' => $key,
+            'keys' => Database::connection()->query('SELECT id, name FROM api_keys ORDER BY name')->fetchAll(),
+        ]);
+    }
+
+    /** Put back the content as it was before one API update. The current version is logged too, so this can be undone. */
+    public function restore(int $logId): void
+    {
+        $this->requireCsrf();
+        $q = Database::connection()->prepare('SELECT * FROM api_log WHERE id = ?');
+        $q->execute([$logId]);
+        $row = $q->fetch();
+        $before = $row && $row['before_json'] ? json_decode((string) $row['before_json'], true) : null;
+        if ($before && ($before['_type'] ?? '') === 'automation') {
+            $this->restoreAutomation($logId, $before);
+        }
+        $current = $before ? ContentRepo::find((int) $before['id']) : null;
+        if (!$before || !$current) {
+            $this->redirect('api/log/', null, 'Nothing to restore (the item no longer exists).');
+        }
+        $db = Database::connection();
+        $cols = ['category_id', 'parent_id', 'title', 'slug', 'path', 'excerpt', 'body', 'css', 'js', 'author_id', 'status', 'meta_title', 'meta_description',
+                 'focus_keyword', 'featured_media_id', 'published_at', 'pending_js', 'pending_publish', 'pending_key_id', 'pending_at'];
+        $defaults = ['css' => '', 'js' => '', 'author_id' => $current['author_id'], 'pending_js' => null, 'pending_publish' => 0, 'pending_key_id' => null, 'pending_at' => null];
+        $db->prepare('UPDATE content SET ' . implode(', ', array_map(fn($c) => "{$c} = ?", $cols)) . ' WHERE id = ?')
+           ->execute([...array_map(fn($c) => array_key_exists($c, $before) ? $before[$c] : $defaults[$c], $cols), $current['id']]);
+        if ($current['status'] === 'published' && $current['path'] !== $before['path']) {
+            Redirects::auto($current['path'], $before['path']);
+        }
+        if ($current['path'] !== $before['path']) {
+            ContentRepo::rebuildChildPaths((int) $current['id']);
+        }
+        ContentRepo::syncMediaUsage((int) $current['id'], $before['featured_media_id'] ? (int) $before['featured_media_id'] : null, (string) $before['body']);
+        PageAssets::purge((int) $current['id']);
+        $db->prepare('INSERT INTO api_log (key_id, method, path, status, content_id, summary, before_json, ip, created_at) VALUES (NULL, ?, ?, 200, ?, ?, ?, ?, UTC_TIMESTAMP())')
+           ->execute(['ADMIN', 'restore', $current['id'], mb_substr("Restored \"{$before['title']}\" to the version before log #{$logId} (by {$this->user['email']})", 0, 255),
+                      json_encode($current, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $_SERVER['REMOTE_ADDR'] ?? null]);
+        $db->prepare('UPDATE api_log SET restored_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$logId]);
+        $this->redirect('api/log/', "Restored \"{$before['title']}\". The replaced version is in the log, so you can undo this.");
+    }
+
+    /** Same as restore() for an e-mail automation changed through the API. */
+    private function restoreAutomation(int $logId, array $before): never
+    {
+        $db = Database::connection();
+        $q = $db->prepare('SELECT * FROM email_automations WHERE id = ?');
+        $q->execute([(int) $before['id']]);
+        $current = $q->fetch();
+        if (!$current) {
+            $this->redirect('api/log/', null, 'Nothing to restore (the automation no longer exists).');
+        }
+        $db->prepare('UPDATE email_automations SET name = ?, form_key = ?, is_active = ?, stop_on_forms = ? WHERE id = ?')
+           ->execute([$before['name'], $before['form_key'], $before['is_active'], (string) ($before['stop_on_forms'] ?? ''), $current['id']]);
+        [$steps] = \App\Cms\Automations::normalizeSteps((array) ($before['steps'] ?? []));
+        $current['steps'] = \App\Cms\Automations::steps((int) $current['id']);
+        if ($steps) {
+            \App\Cms\Automations::saveSteps((int) $current['id'], $steps);
+        }
+        $db->prepare('INSERT INTO api_log (key_id, method, path, status, automation_id, summary, before_json, ip, created_at) VALUES (NULL, ?, ?, 200, ?, ?, ?, ?, UTC_TIMESTAMP())')
+           ->execute(['ADMIN', 'restore', $current['id'], mb_substr("Restored automation \"{$before['name']}\" to the version before log #{$logId} (by {$this->user['email']})", 0, 255),
+                      json_encode(['_type' => 'automation'] + $current, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $_SERVER['REMOTE_ADDR'] ?? null]);
+        $db->prepare('UPDATE api_log SET restored_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$logId]);
+        $this->redirect('api/log/', "Restored automation \"{$before['name']}\". The replaced version is in the log, so you can undo this.");
+    }
+
+    public function instructions(): void
+    {
+        $sample = ['name' => 'Example key', 'public_id' => 'inc_pk_…', 'can_publish' => 0, 'expires_at' => gmdate('Y-m-d H:i:s', time() + 3600), 'revoked_at' => null];
+        $this->render('api/instructions', [
+            'title' => 'API instructions', 'subActive' => 'instructions',
+            'rules' => ApiGuide::rules(), 'custom' => trim((string) Settings::get('api_rules')) !== '',
+            'preview' => ApiGuide::instructions($sample, rtrim((string) Settings::get('site_url'), '/')),
+        ]);
+    }
+
+    public function saveInstructions(): void
+    {
+        $this->requireCsrf();
+        $rules = str_replace("\u{2014}", '-', trim((string) ($_POST['api_rules'] ?? '')));
+        if ($this->input('reset') === '1' || $rules === trim(ApiGuide::DEFAULT_RULES)) {
+            $rules = '';
+        }
+        Settings::save(['api_rules' => mb_substr($rules, 0, 20000)]);
+        $this->redirect('api/instructions/', $rules === '' ? 'Site rules reset to the default.' : 'Site rules saved. Assistants get them with the next GET /api/v1/instructions.');
+    }
+}

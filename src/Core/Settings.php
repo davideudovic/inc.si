@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+/** Key/value site settings with defaults. */
+final class Settings
+{
+    public const DEFAULTS = [
+        // General
+        'site_name'            => 'Incrementum',
+        'site_tagline'         => '',
+        'site_url'             => 'https://inc.si',
+        'homepage_content_id'  => '',
+        'posts_per_page'       => '10',
+        'contact_email'        => '',
+        // Localization
+        'site_language'        => 'sl',
+        'timezone'             => 'Europe/Ljubljana',
+        'date_format'          => 'j. n. Y',
+        'time_format'          => 'H:i',
+        'decimal_separator'    => ',',
+        'thousands_separator'  => '.',
+        'currency'             => 'EUR',
+        // SEO
+        'title_template'       => '{title} | {site}',
+        'default_meta_description' => '',
+        'default_og_media_id'  => '',
+        'discourage_indexing'  => '0',
+        'sitemap_enabled'      => '1',
+        'robots_txt_extra'     => '',
+        'org_name'             => 'Incrementum',
+        'org_logo_media_id'    => '',
+        'org_street'           => 'Špruha 19',
+        'org_postcode'         => '1236',
+        'org_city'             => 'Trzin',
+        'org_country'          => 'SI',
+        'org_phone'            => '+386 41 344 973',
+        'org_email'            => 'info@incrementum.si',
+        'org_license'          => 'ATVP 4092-1/2025-20 (MiCA)',
+        'org_founded'          => '2018',
+        'social_profiles'      => '',
+        // Integrations
+        'google_site_verification' => '',
+        'bing_site_verification'   => '',
+        'ga4_measurement_id'   => '',
+        'gtm_container_id'     => '',
+        'meta_pixel_id'        => '',
+        'google_ads_id'        => '',
+        'google_ads_lead_label' => '',
+        'linkedin_partner_id'  => '',
+        'linkedin_lead_conversion_id' => '',
+        'uet_tag_id'           => '',
+        'api_rules'            => '',   // Admin → API → Instructions: site rules for AI assistants ('' = ApiGuide::DEFAULT_RULES)
+        'image_optimize'       => '1',  // Settings → Media: JPG/PNG → WebP on upload (ImageOptimizer)
+        'image_max_width'      => '1600',
+        'image_quality'        => '82',
+        'fred_api_key'         => '',   // optional: S&P 500 fallback for live market data (MarketData)
+        // Email (outgoing) + forms
+        'mail_transport'       => 'smtp',          // smtp | mail
+        'mail_from_email'      => 'info@incrementum.si',
+        'mail_from_name'       => 'Incrementum',
+        'mail_reply_to'        => '',
+        'smtp_host'            => '127.0.0.1',     // local default: DDEV Mailpit
+        'smtp_port'            => '1025',
+        'smtp_encryption'      => 'none',          // none | tls | ssl
+        'smtp_username'        => '',
+        'smtp_password'        => '',              // stored encrypted (Crypto)
+        'form_recipients'      => 'info@incrementum.si',
+        'form_success_content_id' => '',
+        'form_send_confirmation'  => '0',
+        'form_confirmation_text'  => "Spoštovani,\n\nhvala za vaše sporočilo. Odgovorili vam bomo v enem delovnem dnevu.\n\nLep pozdrav,\nekipa Incrementum",
+        'form_retention_days'  => '365',
+        'market_last_run'      => '',   // MarketData::update (UTC)
+        'market_log'           => '',
+        'cron_last_run'        => '',   // bin/cron.php (UTC); Forms → Automations warns when it is stale
+        // 404
+        'log_404'              => '1',
+        'log_404_ignore'       => "/wp-*\n*.php\n/.env\n/.git*",
+    ];
+
+    private static ?array $cache = null;
+
+    public static function all(): array
+    {
+        if (self::$cache === null) {
+            $rows = Database::connection()->query('SELECT name, value FROM settings')->fetchAll(\PDO::FETCH_KEY_PAIR);
+            self::$cache = array_merge(self::DEFAULTS, $rows);
+        }
+        return self::$cache;
+    }
+
+    public static function get(string $key, ?string $default = null): ?string
+    {
+        return self::all()[$key] ?? $default;
+    }
+
+    public static function save(array $values): void
+    {
+        $stmt = Database::connection()->prepare(
+            'INSERT INTO settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)'
+        );
+        foreach ($values as $k => $v) {
+            if (array_key_exists($k, self::DEFAULTS)) {
+                $stmt->execute([$k, (string) $v]);
+            }
+        }
+        self::$cache = null;
+    }
+}

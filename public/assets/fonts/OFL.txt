@@ -1,0 +1,6 @@
+Official CGP typefaces of Incrementum (approved 1. 12. 2026):
+  EB Garamond (Georg Duffner, Octavio Pardo) — headings, figures
+  Inter (Rasmus Andersson)                   — text, UI, data
+Both licensed under the SIL Open Font License, Version 1.1 — https://openfontlicense.org
+Self-hosted (no requests to Google) for GDPR compliance. Variable fonts, Latin + Latin Extended subset, upright + italic.
+Source: github.com/google/fonts (ofl/ebgaramond, ofl/inter).

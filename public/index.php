@@ -1,0 +1,153 @@
+<?php
+declare(strict_types=1);
+
+define('BASE_PATH', dirname(__DIR__));
+require BASE_PATH . '/vendor/autoload.php';
+
+use App\Core\Config;
+use App\Core\Router;
+use App\Core\Session;
+use App\Http\Controllers as C;
+
+Config::load(BASE_PATH . '/config/config.php');
+ini_set('display_errors', Config::get('app.debug') ? '1' : '0');
+error_reporting(E_ALL);
+
+// Baseline security headers for every response (admin screens add a strict CSP on top). HSTS belongs in the HTTPS server config.
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Frame-Options: SAMEORIGIN');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+
+$a = Config::get('app.admin_path');
+$r = new Router();
+
+// ---- Admin: auth ------------------------------------------------------------
+$r->get("{$a}/",        fn() => (new C\AdminAuthController())->index());
+$r->post("{$a}/login",  fn() => (new C\AdminAuthController())->login());
+$r->post("{$a}/logout", fn() => (new C\AdminAuthController())->logout());
+$r->get("{$a}/link",                    fn() => (new C\AdminAuthController())->link());
+$r->get("{$a}/session",         fn() => (new C\SessionController())->status());
+$r->post("{$a}/session/extend", fn() => (new C\SessionController())->extend());
+
+// ---- Admin: sections (GET pages end with "/", POST actions don't) -----------
+$r->post("{$a}/market/refresh", fn() => (new C\DashboardController())->refreshMarket());
+$r->get("{$a}/content/",              fn() => (new C\ContentController())->index());
+$r->get("{$a}/content/new/",          fn() => (new C\ContentController())->create());
+$r->get("{$a}/content/{id}/edit/",    fn($id) => (new C\ContentController())->edit($id));
+$r->post("{$a}/content/preview",     fn() => (new C\ContentController())->preview());
+$r->post("{$a}/content/save",         fn() => (new C\ContentController())->save());
+$r->post("{$a}/content/{id}/delete",  fn($id) => (new C\ContentController())->delete($id));
+$r->post("{$a}/content/{id}/js-approve", fn($id) => (new C\ContentController())->reviewJs((int) $id, true));
+$r->post("{$a}/content/{id}/js-reject",  fn($id) => (new C\ContentController())->reviewJs((int) $id, false));
+
+$r->get("{$a}/templates/",             fn() => (new C\TemplateController())->index());
+$r->get("{$a}/templates/new/",         fn() => (new C\TemplateController())->create());
+$r->get("{$a}/templates/{id}/edit/",   fn($id) => (new C\TemplateController())->edit($id));
+$r->post("{$a}/templates/save",        fn() => (new C\TemplateController())->save());
+$r->post("{$a}/templates/{id}/delete", fn($id) => (new C\TemplateController())->delete($id));
+
+$r->get("{$a}/categories/",             fn() => (new C\CategoryController())->index());
+$r->get("{$a}/categories/new/",         fn() => (new C\CategoryController())->create());
+$r->get("{$a}/categories/{id}/edit/",   fn($id) => (new C\CategoryController())->edit($id));
+$r->post("{$a}/categories/save",        fn() => (new C\CategoryController())->save());
+$r->post("{$a}/categories/{id}/delete", fn($id) => (new C\CategoryController())->delete($id));
+
+$r->get("{$a}/media/",              fn() => (new C\MediaController())->index());
+$r->get("{$a}/media/picker.json",   fn() => (new C\MediaController())->picker());
+$r->get("{$a}/media/icons/",        fn() => (new C\MediaController())->icons());
+$r->get("{$a}/media/icons.json",    fn() => (new C\MediaController())->iconsData());
+$r->get("{$a}/media/{id}/",         fn($id) => (new C\MediaController())->show($id));
+$r->post("{$a}/media/upload",       fn() => (new C\MediaController())->upload());
+$r->post("{$a}/media/bulk",         fn() => (new C\MediaController())->bulk());
+$r->get("{$a}/media/categories/",   fn() => (new C\MediaController())->categories());
+$r->post("{$a}/media/categories/save", fn() => (new C\MediaController())->saveCategory());
+$r->post("{$a}/media/categories/{id}/delete", fn($id) => (new C\MediaController())->deleteCategory($id));
+$r->post("{$a}/media/{id}/update",  fn($id) => (new C\MediaController())->update($id));
+$r->post("{$a}/media/{id}/delete",  fn($id) => (new C\MediaController())->delete($id));
+
+$r->get("{$a}/404/",                         fn() => (new C\NotFoundController())->index());
+$r->post("{$a}/404/log",                     fn() => (new C\NotFoundController())->logAction());
+$r->post("{$a}/404/redirects/save",          fn() => (new C\NotFoundController())->saveRedirect());
+$r->post("{$a}/404/redirects/{id}/delete",   fn($id) => (new C\NotFoundController())->deleteRedirect($id));
+
+$r->get("{$a}/forms/",                       fn() => (new C\FormsController())->index());
+$r->get("{$a}/forms/export.csv",             fn() => (new C\FormsController())->export());
+$r->post("{$a}/forms/bulk",                  fn() => (new C\FormsController())->bulk());
+$r->post("{$a}/forms/type",                  fn() => (new C\FormsController())->saveType());
+$r->get("{$a}/forms/automations/",           fn() => (new C\FormsController())->automations());
+$r->get("{$a}/forms/automations/new/",       fn() => (new C\FormsController())->createAutomation());
+$r->get("{$a}/forms/automations/{id}/edit/", fn($id) => (new C\FormsController())->editAutomation((int) $id));
+$r->post("{$a}/forms/automations/save",      fn() => (new C\FormsController())->saveAutomation());
+$r->post("{$a}/forms/automations/run",       fn() => (new C\FormsController())->runQueue());
+$r->post("{$a}/forms/automations/{id}/delete", fn($id) => (new C\FormsController())->deleteAutomation((int) $id));
+$r->post("{$a}/forms/queue/{id}/retry",      fn($id) => (new C\FormsController())->retry((int) $id));
+$r->get("{$a}/forms/{id}/",                  fn($id) => (new C\FormsController())->show((int) $id));
+$r->post("{$a}/forms/{id}/delete",           fn($id) => (new C\FormsController())->delete((int) $id));
+
+$r->get("{$a}/api/",                     fn() => (new C\ApiAdminController())->index());
+$r->post("{$a}/api/keys/create",         fn() => (new C\ApiAdminController())->create());
+$r->get("{$a}/api/keys/{id}/permanent/", fn($id) => (new C\ApiAdminController())->confirmPermanent((int) $id));
+foreach (['extend', 'permanent', 'limit', 'revoke', 'publish-on', 'publish-off'] as $act) {
+    $r->post("{$a}/api/keys/{id}/{$act}", fn($id) => (new C\ApiAdminController())->keyAction((int) $id, $act));
+}
+$r->get("{$a}/api/log/",                 fn() => (new C\ApiAdminController())->log());
+$r->post("{$a}/api/log/{id}/restore",    fn($id) => (new C\ApiAdminController())->restore((int) $id));
+$r->get("{$a}/api/instructions/",        fn() => (new C\ApiAdminController())->instructions());
+$r->post("{$a}/api/instructions/save",   fn() => (new C\ApiAdminController())->saveInstructions());
+$r->get("{$a}/design/",            fn() => (new C\DesignController())->index());
+$r->get("{$a}/design/system.html", fn() => (new C\DesignController())->raw());
+$r->get("{$a}/design/download",    fn() => (new C\DesignController())->download());
+
+$r->get("{$a}/account/",                fn() => (new C\AccountController())->index());
+$r->post("{$a}/account/profile",        fn() => (new C\AccountController())->saveProfile());
+$r->post("{$a}/account/password",       fn() => (new C\AccountController())->changePassword());
+$r->post("{$a}/account/sign-out-others", fn() => (new C\AccountController())->signOutOthers());
+$r->get("{$a}/users/",             fn() => (new C\UserController())->index());
+$r->get("{$a}/users/new/",         fn() => (new C\UserController())->create());
+$r->get("{$a}/users/{id}/edit/",   fn($id) => (new C\UserController())->edit($id));
+$r->post("{$a}/users/save",        fn() => (new C\UserController())->save());
+$r->post("{$a}/users/{id}/login-link", fn($id) => (new C\UserController())->loginLink((int) $id));
+$r->get("{$a}/users/{id}/delete/",  fn($id) => (new C\UserController())->confirmDelete($id));
+$r->post("{$a}/users/{id}/delete", fn($id) => (new C\UserController())->delete($id));
+
+$r->get("{$a}/settings/",      fn() => (new C\SettingsController())->index());
+$r->post("{$a}/settings/save", fn() => (new C\SettingsController())->save());
+$r->post("{$a}/settings/test-email", fn() => (new C\SettingsController())->testEmail());
+
+// ---- API for AI assistants (keys: Admin → API; docs: GET /api/v1/instructions) ----
+$api = fn(string $action) => fn($id = null) => (new C\ApiController())->handle($action, $id);
+$r->get('/api/v1',                 $api('index'));
+$r->get('/api/v1/openapi.json',    $api('openapi'));
+$r->get('/api/v1/instructions',    $api('instructions'));
+$r->get('/api/v1/categories',      $api('categories'));
+$r->get('/api/v1/authors',         $api('authors'));
+$r->get('/api/v1/elements',        $api('elements'));
+$r->get('/api/v1/icons',           $api('icons'));
+$r->get('/api/v1/content',         $api('content'));
+$r->post('/api/v1/content',        $api('content'));
+$r->get('/api/v1/content/{id}',    $api('content.one'));
+$r->patch('/api/v1/content/{id}',  $api('content.one'));
+$r->post('/api/v1/content/{id}',   $api('content.one'));
+$r->get('/api/v1/media',           $api('media'));
+$r->post('/api/v1/media',          $api('media'));
+$r->get('/api/v1/media/{id}',      $api('media.one'));
+$r->patch('/api/v1/media/{id}',    $api('media.one'));
+$r->post('/api/v1/media/{id}',     $api('media.one'));
+$r->get('/api/v1/forms',           $api('forms'));
+$r->get('/api/v1/automations',     $api('automations'));
+$r->post('/api/v1/automations',    $api('automations'));
+$r->get('/api/v1/automations/{id}',   $api('automations.one'));
+$r->patch('/api/v1/automations/{id}', $api('automations.one'));
+$r->post('/api/v1/automations/{id}',  $api('automations.one'));
+
+// ---- Public site -------------------------------------------------------------
+$r->post('/obrazec', fn() => (new C\FormController())->submit());
+$r->get('/odjava',   fn() => (new C\FormController())->unsubscribe());   // marketing e-mail unsubscribe (Automations)
+$r->post('/odjava',  fn() => (new C\FormController())->unsubscribe());
+$r->get('/robots.txt',  fn() => (new C\SeoController())->robots());   // Settings → SEO
+$r->get('/sitemap.xml', fn() => (new C\SeoController())->sitemap());
+// Everything else: published content -> redirects -> logged 404.
+$r->fallback(fn(string $method, string $path) => (new C\SiteController())->handle($method, $path));
+
+$r->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');

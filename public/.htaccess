@@ -1,0 +1,49 @@
+# Apache (production). The document root must be this public/ folder; everything else stays outside the web root.
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # API keys travel in the Authorization header; PHP-FPM drops it unless it is passed on.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    # cPanel layout (project in public_html): someone typing /public/... gets the clean address.
+    RewriteCond %{THE_REQUEST} \s/public(/[^\s?]*)?[\s?] [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%1 [R=301,L,NE]
+    # Hidden files (.htaccess, .git ...) are never served, except /.well-known (certificates).
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    # Real files are served directly; everything else goes to the CMS (pages, 404s, missing image sizes).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<FilesMatch "\.(bak|conf|dist|inc|ini|log|sh|sql|sw[op])$|~$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    # Self-hosted fonts are also used by the sandboxed page preview in the admin (origin "null").
+    <FilesMatch "\.(woff2?|ttf|otf)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType application/pdf "access plus 7 days"
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType text/javascript "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>

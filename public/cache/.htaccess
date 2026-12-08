@@ -1,0 +1,10 @@
+# Per-page CSS/JS written by the CMS (App\Cms\PageAssets); the file name changes with the content.
+Options -Indexes
+<FilesMatch "\.(php\d?|phtml|phar)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,35 @@
+# cPanel hosting: the whole project lives in public_html, the website itself is the public/ folder.
+# Every request is passed to public/ internally (URLs stay https://inc.si/...); all other folders are never served.
+# cPanel may add its own blocks to this file (e.g. "php -- BEGIN cPanel-generated handler"): leave them in place.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # API keys travel in the Authorization header; PHP-FPM/LSAPI drop it unless it is passed on.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Certificate checks (AutoSSL / Let's Encrypt) use public_html/.well-known directly.
+    RewriteRule ^\.well-known/ - [L]
+
+    # One address only: https://inc.si
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://inc.si%{REQUEST_URI} [R=301,L]
+    RewriteCond %{HTTP_HOST} ^www\. [NC]
+    RewriteRule ^ https://inc.si%{REQUEST_URI} [R=301,L]
+
+    # Everything else is served from public/.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# If mod_rewrite were ever off: nothing outside public/ may be read.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+<FilesMatch "^(composer\.(json|lock)|\.gitignore|.*\.(md|sql|example|key|lock))$">
+    Require all denied
+</FilesMatch>

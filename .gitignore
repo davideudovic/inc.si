@@ -1,0 +1,41 @@
+# Dependencies: installed by Composer (locally) and by the deploy workflow (production).
+/vendor/
+
+# Server-only and secret: never in the repository.
+/config/env.php
+.env
+.env.*
+
+# Runtime data written by the CMS. Production keeps its own; deploys never touch it.
+/storage/*
+!/storage/.gitkeep
+!/storage/.htaccess
+/public/uploads/*
+!/public/uploads/.gitkeep
+!/public/uploads/.htaccess
+!/public/uploads/originals/
+/public/uploads/originals/*
+!/public/uploads/originals/.htaccess
+/public/cache/*
+!/public/cache/.htaccess
+
+# Local release packages and database exports.
+/dist/
+/*.sql
+/*.sql.gz
+/*.zip
+
+# DDEV: only the shared project configuration is versioned (no database snapshots, no local overrides).
+/.ddev/*
+!/.ddev/config.yaml
+!/.ddev/nginx/
+!/.ddev/nginx_full/
+/.ddev/nginx_full/*
+!/.ddev/nginx_full/nginx-site.conf
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

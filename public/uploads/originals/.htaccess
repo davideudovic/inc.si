@@ -1,0 +1,5 @@
+# Originals of web-ready images (Admin → Media → Open original). No listing, not for search engines.
+Options -Indexes
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
