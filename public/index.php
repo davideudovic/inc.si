@@ -12,6 +12,7 @@ use App\Http\Controllers as C;
 Config::load(BASE_PATH . '/config/config.php');
 ini_set('display_errors', Config::get('app.debug') ? '1' : '0');
 error_reporting(E_ALL);
+App\Core\ClientIp::fromCloudflare(); // real visitor IP behind Cloudflare (before anything reads REMOTE_ADDR)
 
 // Baseline security headers for every response (admin screens add a strict CSP on top). HSTS belongs in the HTTPS server config.
 header('X-Content-Type-Options: nosniff');

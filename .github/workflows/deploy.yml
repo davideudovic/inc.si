@@ -8,7 +8,7 @@
 #   SSH_KNOWN_HOSTS   output of: ssh-keyscan -p <port> <host>
 # Repository variables (same page → Variables):
 #   DEPLOY_PATH       e.g. /home/<user>/public_html
-#   PHP_BIN           PHP 8.4 CLI on the server, e.g. /opt/cpanel/ea-php84/root/usr/bin/php (default /usr/local/bin/php)
+#   PHP_BIN           PHP CLI on the server, same version as the website: /opt/alt/php85/usr/bin/php (CloudLinux)
 #
 # Never touched on the server: config/env.php, storage/ (app.key, backups), public/uploads/, public/cache/,
 # .well-known, cgi-bin, PHP settings files (.user.ini, php.ini) and anything else in public_html that is not part of the project.
@@ -39,7 +39,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: mbstring, intl, pdo_mysql, dom, sodium
           tools: composer:v2
           coverage: none

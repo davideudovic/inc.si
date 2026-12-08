@@ -7,8 +7,8 @@ neopazno pošlje v mapo `public/`; naslovi ostanejo `https://inc.si/...`, vse os
 
 ## A. Namestitev (enkrat)
 
-### 1. PHP 8.4
-- *MultiPHP Manager*: za inc.si izberite **PHP 8.4**. Starejši PHP ne deluje (čiščenje HTML uporablja `Dom\HTMLDocument`, ki obstaja šele v 8.4).
+### 1. PHP 8.4 ali novejši (strežnik: 8.5)
+- *Select PHP Version*: PHP **8.5** (preizkušeno; velja za cel račun). Starejši od 8.4 ne deluje (čiščenje HTML uporablja `Dom\HTMLDocument`).
 - *Select PHP Version* (CloudLinux) ali *EasyApache* razširitve:
   - obvezne: `pdo_mysql`, `mbstring`, `intl`, `gd`, `sodium`, `curl`, `dom`/`xml`, `zip`, `fileinfo`;
   - priporočena: `imagick`.
@@ -42,7 +42,7 @@ neopazno pošlje v mapo `public/`; naslovi ostanejo `https://inc.si/...`, vse os
      - `SSH_KNOWN_HOSTS`: izpis iz koraka 3.
    - *Variables*:
      - `DEPLOY_PATH`: `/home/UPORABNIK/public_html`;
-     - `PHP_BIN`: pot do PHP 8.4, običajno `/opt/cpanel/ea-php84/root/usr/bin/php`.
+     - `PHP_BIN`: `/opt/alt/php85/usr/bin/php` (ista različica kot spletna stran).
 5. Po uspešnem prvem nalaganju zasebni ključ `~/inc-si-deploy` lokalno izbrišite (ostane samo v GitHub Secrets).
 6. **GitHub → Actions → Deploy → Run workflow**.
    - Prvič se samo naložijo datoteke; baza še ni nastavljena, zato delovni tok javi opozorilo o manjkajočem `config/env.php`. To je pričakovano.
@@ -70,9 +70,9 @@ V *File Manager*:
 ### 7. Cron (pošiljanje avtomatskih e-mailov, tržni podatki)
 *Cron Jobs* → nov opravilo, **vsakih 5 minut** (`*/5 * * * *`):
 ```
-/usr/local/bin/php /home/UPORABNIK/public_html/bin/cron.php >/dev/null 2>&1
+/opt/alt/php85/usr/bin/php /home/UPORABNIK/public_html/bin/cron.php >/dev/null 2>&1
 ```
-`UPORABNIK` je vaše cPanel uporabniško ime. Če cron ne teče, poskusite PHP pot `/opt/cpanel/ea-php84/root/usr/bin/php`. Pot mora biti PHP 8.4.
+`UPORABNIK` je vaše cPanel uporabniško ime. PHP mora biti ista različica kot spletna stran.
 
 ### 8. Hiter preizkus
 - `https://inc.si` se odpre s pravim videzom (pisave, slike).
