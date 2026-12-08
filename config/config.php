@@ -8,7 +8,7 @@ $env = static fn(string $k, string $d = ''): string => ($v = getenv($k)) !== fal
 
 return [
     'app' => [
-        'name'  => 'Incrementum',
+        'name'  => 'Inc.si',
         'env'   => $env('APP_ENV', 'local'),
         'debug' => $env('APP_DEBUG', '0') === '1', // off unless APP_DEBUG=1 (DDEV sets it in .ddev/config.yaml)
         'admin_path' => '/humanadminportal',

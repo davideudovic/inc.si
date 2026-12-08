@@ -8,7 +8,7 @@ final class Settings
 {
     public const DEFAULTS = [
         // General
-        'site_name'            => 'Incrementum',
+        'site_name'            => 'Inc.si',
         'site_tagline'         => '',
         'site_url'             => 'https://inc.si',
         'homepage_content_id'  => '',
@@ -59,7 +59,7 @@ final class Settings
         // Email (outgoing) + forms
         'mail_transport'       => 'smtp',          // smtp | mail
         'mail_from_email'      => 'info@incrementum.si',
-        'mail_from_name'       => 'Incrementum',
+        'mail_from_name'       => 'Inc.si',
         'mail_reply_to'        => '',
         'smtp_host'            => '127.0.0.1',     // local default: DDEV Mailpit
         'smtp_port'            => '1025',
@@ -69,7 +69,7 @@ final class Settings
         'form_recipients'      => 'info@incrementum.si',
         'form_success_content_id' => '',
         'form_send_confirmation'  => '0',
-        'form_confirmation_text'  => "Spoštovani,\n\nhvala za vaše sporočilo. Odgovorili vam bomo v enem delovnem dnevu.\n\nLep pozdrav,\nekipa Incrementum",
+        'form_confirmation_text'  => "Spoštovani,\n\nhvala za vaše sporočilo. Odgovorili vam bomo v enem delovnem dnevu.\n\nLep pozdrav,\nekipa Inc.si",
         'form_retention_days'  => '365',
         'market_last_run'      => '',   // MarketData::update (UTC)
         'market_log'           => '',

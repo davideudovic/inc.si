@@ -1,7 +1,7 @@
 <?php use App\Core\{View, Csrf, Icons}; ?>
 <main class="auth-wrap">
     <div class="auth-card">
-        <img class="auth-logo" src="/assets/brand/logo-incrementum.png" alt="Incrementum" width="930" height="283">
+        <img class="auth-logo" src="/assets/brand/logo-inc-si.png" alt="Inc.si" width="960" height="272">
         <p class="eyebrow">Admin portal</p>
 
         <?php if ($error): ?>
@@ -23,5 +23,5 @@
             <button type="submit" class="btn btn-primary btn-block">Sign in</button>
         </form>
     </div>
-    <p class="auth-foot">&copy; <?= date('Y') ?> Incrementum</p>
+    <p class="auth-foot">&copy; <?= date('Y') ?> Inc.si</p>
 </main>

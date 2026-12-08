@@ -58,7 +58,7 @@ final class AccountController extends AdminController
         $db->prepare('UPDATE users SET name = ?, email = ? WHERE id = ?')->execute([$name ?: null, $email, $id]);
         if ($emailChanged) {
             $this->notify($this->user['email'], 'Your sign-in email was changed',
-                "The sign-in email of your Incrementum CMS account was changed to {$email}.");
+                "The sign-in email of your Inc.si CMS account was changed to {$email}.");
         }
         $this->redirect('account/', $emailChanged ? "Profile saved. Sign in with {$email} from now on." : 'Profile saved.');
     }
@@ -92,7 +92,7 @@ final class AccountController extends AdminController
             $this->redirect('account/', 'Password set. From now on you sign in with your e-mail and this password; the link no longer works.');
         }
         $this->notify($this->user['email'], 'Your password was changed',
-            'The password of your Incrementum CMS account was changed. Any other signed-in devices were signed out.');
+            'The password of your Inc.si CMS account was changed. Any other signed-in devices were signed out.');
         $this->redirect('account/', 'Password changed. Other devices were signed out.');
     }
 
@@ -131,7 +131,7 @@ final class AccountController extends AdminController
     private function notify(string $to, string $subject, string $body): void
     {
         try {
-            $site = (string) (Settings::get('site_name') ?: 'Incrementum');
+            $site = (string) (Settings::get('site_name') ?: 'Inc.si');
             $when = date('j. n. Y \o\b H:i');
             $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
             Mailer::send([$to], "{$subject} | {$site}", "{$body}\n\nTime: {$when}\nIP address: {$ip}\n\nIf this wasn't you, contact the administrator right away.");

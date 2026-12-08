@@ -25,7 +25,7 @@ $active = in_array($section, ['templates'], true) ? 'content' : $section;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= View::e($title) ?> | Incrementum Admin</title>
+    <title><?= View::e($title) ?> | Inc.si Admin</title>
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/css/admin.css?v=19">
     <meta name="csrf-token" content="<?= View::e(Csrf::token()) ?>">
@@ -33,7 +33,7 @@ $active = in_array($section, ['templates'], true) ? 'content' : $section;
 <body class="admin" data-admin-base="<?= View::e($base) ?>" data-session-remaining="<?= (int) \App\Core\Auth::remaining() ?>">
 <aside class="sidebar">
     <a class="sidebar-brand" href="<?= View::e($base) ?>">
-        <img src="/assets/brand/logo-incrementum.png" alt="Incrementum" width="930" height="283">
+        <img src="/assets/brand/logo-inc-si.png" alt="Inc.si" width="960" height="272">
     </a>
     <nav class="sidebar-nav" aria-label="Admin">
         <?php foreach ($nav as $key => [$label, $href, $role, $icon]):

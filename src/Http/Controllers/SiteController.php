@@ -603,7 +603,7 @@ final class SiteController
             '@id' => $home . '#organization',
             'name' => $s['org_name'] ?: $s['site_name'],
             'url' => $home,
-            'logo' => ['@type' => 'ImageObject', 'url' => $this->url($logo['path'] ?? '/assets/brand/logo-incrementum.png')],
+            'logo' => ['@type' => 'ImageObject', 'url' => $this->url($logo['path'] ?? '/assets/brand/logo-inc-si.png')],
             'email' => $s['org_email'] ?: null,
             'telephone' => $s['org_phone'] ?: null,
             'foundingDate' => $s['org_founded'] ?: null,

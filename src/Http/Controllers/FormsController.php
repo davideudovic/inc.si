@@ -168,7 +168,7 @@ final class FormsController extends AdminController
     public function createAutomation(): void
     {
         $this->automationForm(['id' => null, 'name' => '', 'form_key' => $this->input('form'), 'is_active' => 1, 'stop_on_forms' => 'posvet'], [
-            ['id' => null, 'delay_minutes' => 0, 'requires_marketing' => 0, 'subject' => '', 'body' => "Pozdravljeni, {ime}!\n\n\n\nLep pozdrav,\nekipa Incrementum", 'attachment_media_ids' => ''],
+            ['id' => null, 'delay_minutes' => 0, 'requires_marketing' => 0, 'subject' => '', 'body' => "Pozdravljeni, {ime}!\n\n\n\nLep pozdrav,\nekipa Inc.si", 'attachment_media_ids' => ''],
         ]);
     }
 
@@ -179,7 +179,7 @@ final class FormsController extends AdminController
         if ($this->input('add') === '1' && count($steps) < Automations::MAX_STEPS) {
             // New e-mail at the end of the sequence; it is stored when the form is saved.
             $steps[] = ['id' => null, 'delay_minutes' => 3 * 1440, 'requires_marketing' => 1, 'subject' => '', 'attachment_media_ids' => '',
-                        'body' => "Pozdravljeni, {ime}!\n\n\n\nLep pozdrav,\nekipa Incrementum\n\nOdjava od obveščanja: {odjava}"];
+                        'body' => "Pozdravljeni, {ime}!\n\n\n\nLep pozdrav,\nekipa Inc.si\n\nOdjava od obveščanja: {odjava}"];
         }
         $this->automationForm($a, $steps);
     }

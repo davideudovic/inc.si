@@ -63,8 +63,8 @@ $cta = trim((string) ($hd['cta_label'] ?? '')) !== '' ? ['label' => $hd['cta_lab
 ?>
 <header class="site-header<?= ($hd['sticky'] ?? '1') === '1' ? ' is-sticky' : '' ?>" data-site-header>
     <div class="site-header-inner">
-        <a href="/" class="site-logo"><img src="<?= View::e($logoMedia['path'] ?? '/assets/brand/logo-incrementum.png') ?>" alt="<?= View::e($s['site_name']) ?> – domov"
-            width="<?= (int) ($logoMedia['width'] ?? 930) ?>" height="<?= (int) ($logoMedia['height'] ?? 283) ?>"></a>
+        <a href="/" class="site-logo"><img src="<?= View::e($logoMedia['path'] ?? '/assets/brand/logo-inc-si.png') ?>" alt="<?= View::e($s['site_name']) ?> – domov"
+            width="<?= (int) ($logoMedia['width'] ?? 960) ?>" height="<?= (int) ($logoMedia['height'] ?? 272) ?>"></a>
 
         <?php if ($nav): ?>
         <nav class="site-nav" id="site-nav" aria-label="Glavni meni">
