@@ -18,7 +18,7 @@
                 <div class="muted small"><?= View::e($u['job_title'] ?: ($u['email'] ?? '')) ?></div></div>
             </div></td>
             <td><?= View::e(ucfirst($u['role'])) ?></td>
-            <td><span class="badge <?= $u['is_active'] ? 'badge-success' : '' ?>"><?= $u['is_active'] ? 'Active' : 'Disabled' ?></span></td>
+            <td><span class="badge <?= $u['is_active'] ? 'badge-success' : '' ?>"><?= $u['is_active'] ? 'Active' : 'Disabled' ?></span><?php if ($u['locked_at']): ?> <span class="badge badge-danger" title="Locked after too many failed sign-ins">Locked</span><?php endif; ?></td>
             <td><?= (int) $u['items'] ?></td>
             <td class="small"><?php if ($u['profile_path']): ?><a href="<?= View::e($u['profile_path']) ?>" target="_blank" rel="noopener"><?= View::e($u['profile_path']) ?></a><?php if ($u['profile_status'] !== 'published'): ?> <span class="badge badge-warn">Draft</span><?php endif; ?><?php else: ?><span class="muted">none</span><?php endif; ?></td>
             <td class="small"><?= $author ? '<span class="muted">cannot sign in</span>' : (View::e(Format::date($u['last_login_at'], true)) ?: '<span class="muted">never</span>') . ($u['needs_password'] ? '<br><span class="badge badge-warn">No password yet</span>' : '') ?></td>

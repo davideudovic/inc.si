@@ -157,6 +157,7 @@ final class UserController extends AdminController
             $this->redirect("users/{$id}/edit/", null, 'Only active users who can sign in (with an e-mail address) can get a sign-in link.');
         }
         $reset = !$u['needs_password'];
+        \App\Core\AccountLock::unlock($id); // a new link from an administrator also lifts a lock
         Database::connection()->prepare('UPDATE users SET password_hash = ?, needs_password = 1, session_version = session_version + 1 WHERE id = ?')
             ->execute([password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), $id]);
         [$ok, $msg] = $this->sendLink($id, $reset ? 'reset' : 'invite');
@@ -165,6 +166,15 @@ final class UserController extends AdminController
         }
         $this->redirect("users/{$id}/edit/#signin", ($reset ? 'Password reset: the old password no longer works and the user was signed out. ' : '')
             . "A sign-in link was sent to {$u['email']}; it works for " . LoginLinks::DAYS . ' days.');
+    }
+
+    /** Lift the lock after too many failed sign-ins (the password stays as it is). */
+    public function unlock(int $id): void
+    {
+        $this->requireCsrf();
+        $u = $this->find($id) ?? $this->redirect('users/', null, 'User not found.');
+        \App\Core\AccountLock::unlock($id);
+        $this->redirect("users/{$id}/edit/#signin", "{$u['email']} is unlocked and can sign in with the password again.");
     }
 
     /** @return array{0: bool, 1: string} */

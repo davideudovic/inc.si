@@ -59,6 +59,11 @@ $hasPassword = ($item['password_hash'] ?? '') !== '' && !($item['needs_password'
 <?php if ($item['id'] && !$isAuthor): $self = (int) $item['id'] === (int) $user['id']; $open = $link && !$link['closed_at'] && strtotime($link['expires_at'] . ' UTC') > time(); ?>
 <div class="card narrow" id="signin">
     <h2>Sign-in link and password</h2>
+    <?php if ($item['locked_at']): ?>
+        <div class="alert alert-error"><strong>Locked</strong> since <?= View::e(\App\Core\Format::date($item['locked_at'], true)) ?> after <?= \App\Core\AccountLock::MAX ?> failed sign-ins in a row.
+            The user got an e-mail with an unlock link. If the failed attempts were not theirs, someone is guessing the password: consider a reset below.
+            <form method="post" action="<?= View::e($base) ?>users/<?= (int) $item['id'] ?>/unlock" class="form-actions"><?= Csrf::field() ?><button class="btn btn-primary">Unlock account</button></form></div>
+    <?php endif; ?>
     <?php if ($item['needs_password']): ?>
         <p class="small"><?php if ($open): ?>Has not set a password yet. The <?= $link['purpose'] === 'reset' ? 'reset' : 'invitation' ?> link works until <strong><?= View::e(\App\Core\Format::date($link['expires_at'], true)) ?></strong>
             (used <?= (int) $link['uses'] ?>×<?= $link['last_used_at'] ? ', last ' . View::e(\App\Core\Format::date($link['last_used_at'], true)) : '' ?>).

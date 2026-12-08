@@ -59,9 +59,12 @@ final class AdminAuthController
 
         if ($result !== Auth::OK) {
             Session::flash('old_email', $email);
-            Session::flash('error', $result === Auth::LOCKED
-                ? 'Too many failed attempts. Please wait 15 minutes and try again.'
-                : 'Incorrect email or password.');
+            Session::flash('error', match ($result) {
+                Auth::LOCKED => 'Too many failed attempts. Please wait 15 minutes and try again.',
+                Auth::ACCOUNT_LOCKED => 'Too many failed sign-ins: the account is locked, even the right password is refused for now. '
+                    . 'If an account exists for this address, we e-mailed it a link to unlock it. An administrator can also unlock it in Users.',
+                default => 'Incorrect email or password.',
+            });
         }
         Response::redirect($this->base, 303);
     }
@@ -75,6 +78,17 @@ final class AdminAuthController
             Response::redirect($this->base, 303);
         }
         Response::redirect($this->base . 'account/#password', 303);
+    }
+
+    /** GET /humanadminportal/unlock?t=… - unlock a locked account with the e-mailed link (does not sign in). */
+    public function unlock(): void
+    {
+        if (\App\Core\AccountLock::unlockWithToken((string) ($_GET['t'] ?? ''))) {
+            Session::flash('info', 'Your account is unlocked. Sign in with your password.');
+        } else {
+            Session::flash('error', 'This unlock link is not valid any more (it was used, it expired, or the account is not locked). Try to sign in: a locked account gets a new link by e-mail.');
+        }
+        Response::redirect($this->base, 303);
     }
 
     /** POST /humanadminportal/logout */

@@ -8,6 +8,7 @@ final class Auth
     public const OK = 'ok';
     public const INVALID = 'invalid';
     public const LOCKED = 'locked';
+    public const ACCOUNT_LOCKED = 'account_locked';
 
     public static function attempt(string $email, string $password, string $ip): string
     {
@@ -18,21 +19,32 @@ final class Auth
             return self::LOCKED;
         }
 
-        $stmt = $db->prepare('SELECT id, password_hash, is_active, session_version, role FROM users WHERE email = ? LIMIT 1');
+        $stmt = $db->prepare('SELECT id, email, name, password_hash, is_active, session_version, role, failed_logins, locked_at, unlock_expires_at FROM users WHERE email = ? LIMIT 1');
         $stmt->execute([$email]);
         $user = $stmt->fetch();
+        $canSignIn = $user && (int) $user['is_active'] === 1 && $user['role'] !== 'author';
 
         // Verify against a dummy hash when the user doesn't exist, so timing doesn't reveal valid emails.
         $hash = $user['password_hash'] ?? '$2y$12$KGcuIxp3tjvdU8vOCnyhyuZjYyqqUGDlzyaHCmV23AKn46BYQ.weK';
         // Authors are profile-only: they never sign in (their password_hash is '').
-        $valid = password_verify($password, $hash) && $user && (int) $user['is_active'] === 1 && $user['role'] !== 'author';
+        $valid = password_verify($password, $hash) && $canSignIn;
+        $locked = $canSignIn && $user['locked_at'] !== null;
 
         $db->prepare('INSERT INTO login_attempts (email, ip, success) VALUES (?, ?, ?)')
-           ->execute([$email, $ip, $valid ? 1 : 0]);
+           ->execute([$email, $ip, $valid && !$locked ? 1 : 0]);
 
-        if (!$valid) {
-            return self::INVALID;
+        if ($locked) {
+            AccountLock::attemptWhileLocked($user);
+            return self::ACCOUNT_LOCKED;
         }
+        if (!$valid) {
+            if ($canSignIn) {
+                return AccountLock::fail($user) ? self::ACCOUNT_LOCKED : self::INVALID;
+            }
+            // unknown e-mail: answer the same way as for a real account, so the message does not reveal which addresses exist
+            return self::failedRecently($email) >= AccountLock::MAX ? self::ACCOUNT_LOCKED : self::INVALID;
+        }
+        AccountLock::success((int) $user['id']);
 
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
             $db->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
@@ -46,6 +58,13 @@ final class Auth
         Session::set('auth_at', time());
         Session::forget('_csrf');
         return self::OK;
+    }
+
+    private static function failedRecently(string $email): int
+    {
+        $s = Database::connection()->prepare('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND success = 0 AND attempted_at > (NOW() - INTERVAL 1 DAY)');
+        $s->execute([$email]);
+        return (int) $s->fetchColumn();
     }
 
     private static function isLockedOut(string $email, string $ip): bool

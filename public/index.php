@@ -14,7 +14,11 @@ ini_set('display_errors', Config::get('app.debug') ? '1' : '0');
 error_reporting(E_ALL);
 App\Core\ClientIp::fromCloudflare(); // real visitor IP behind Cloudflare (before anything reads REMOTE_ADDR)
 
-// Baseline security headers for every response (admin screens add a strict CSP on top). HSTS belongs in the HTTPS server config.
+// Baseline security headers for every response (admin screens add a strict CSP on top).
+// HSTS: browsers use only HTTPS for a year (not for subdomains: webinar.inc.si is a separate service).
+if (($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') {
+    header('Strict-Transport-Security: max-age=31536000');
+}
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
@@ -28,6 +32,8 @@ $r->get("{$a}/",        fn() => (new C\AdminAuthController())->index());
 $r->post("{$a}/login",  fn() => (new C\AdminAuthController())->login());
 $r->post("{$a}/logout", fn() => (new C\AdminAuthController())->logout());
 $r->get("{$a}/link",                    fn() => (new C\AdminAuthController())->link());
+$r->get("{$a}/unlock",                  fn() => (new C\AdminAuthController())->unlock());
+$r->post("{$a}/users/{id}/unlock",      fn($id) => (new C\UserController())->unlock((int) $id));
 $r->get("{$a}/session",         fn() => (new C\SessionController())->status());
 $r->post("{$a}/session/extend", fn() => (new C\SessionController())->extend());
 
