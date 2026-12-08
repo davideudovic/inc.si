@@ -1,0 +1,34 @@
+# Checks every push: PHP syntax (with the server's PHP version) and Composer files.
+# Deploying is done by the server itself (bin/deploy-pull.sh, cron every 2 minutes): the host's firewall does not
+# allow GitHub to connect in. A red check here means the server will refuse to deploy that commit too.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, pdo_mysql, dom
+          tools: composer:v2
+          coverage: none
+      - name: Composer files are valid
+        run: composer validate --no-check-publish --no-interaction
+      - name: Install dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress
+      - name: PHP syntax
+        run: find bin config public src templates database -name '*.php' -print0 | xargs -0 -n 50 -P 4 php -l > /dev/null
+      - name: Deploy script syntax
+        run: bash -n bin/deploy-pull.sh

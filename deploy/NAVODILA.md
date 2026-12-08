@@ -1,6 +1,7 @@
 # inc.si | namestitev na cPanel in opravila po nalaganju
 
-Koda: repozitorij na GitHubu; vsak push na `main` jo z GitHub Actions namesti na strežnik (`.github/workflows/deploy.yml`).
+Koda: repozitorij na GitHubu. Strežnik vsaki 2 minuti preveri `main` in nov commit namesti sam (`bin/deploy-pull.sh`);
+GitHub Actions (`.github/workflows/check.yml`) samo preveri kodo. GitHub se na strežnik ne more povezati (požarni zid gostitelja).
 Enkrat ročno: `inc-si-uploads-<datum>.zip` (slike in PDF-ji, niso v repozitoriju) in `inc-si-baza-<datum>.sql` (baza).
 Gostovanje: cPanel, celoten projekt v `public_html`. Datoteka `.htaccess` v `public_html` vse zahteve
 neopazno pošlje v mapo `public/`; naslovi ostanejo `https://inc.si/...`, vse ostale mape (config, src, storage ...) pa so zaklenjene.
@@ -24,32 +25,33 @@ neopazno pošlje v mapo `public/`; naslovi ostanejo `https://inc.si/...`, vse os
   - mapo `.well-known` in morebitni `cgi-bin` pustite v `public_html`.
 - Stare baze WordPress ne brišite, dokler nova stran ne deluje.
 
-### 3. Prva namestitev kode z GitHuba
-1. **Ključ SSH za GitHub** (lokalno, v terminalu WSL):
+### 3. Nalaganje kode z GitHuba (strežnik vleče)
+1. **Ključ strežnika za branje repozitorija** (Terminal na strežniku):
    ```bash
-   ssh-keygen -t ed25519 -N "" -C "github-deploy-inc.si" -f ~/inc-si-deploy
+   ssh-keygen -t ed25519 -N "" -C "incsi-server-pull" -f ~/.ssh/inc_si_github
+   cat ~/.ssh/inc_si_github.pub
    ```
-   Nastaneta `~/inc-si-deploy` (zasebni) in `~/inc-si-deploy.pub` (javni).
-2. **cPanel → SSH Access → Manage SSH Keys → Import Key**: ime `github-deploy`, prilepite vsebino `inc-si-deploy.pub`.
-   Nato pri ključu kliknite **Manage → Authorize**.
-3. **Prstni odtis strežnika** (lokalno): `ssh-keyscan -p PORT STREŽNIK`. `PORT` in `STREŽNIK` najdete v cPanel → SSH Access (ali pri ponudniku).
-4. **GitHub → repozitorij → Settings → Secrets and variables → Actions**:
-   - *Secrets*:
-     - `SSH_HOST`: strežnik;
-     - `SSH_PORT`: port SSH;
-     - `SSH_USER`: cPanel uporabniško ime;
-     - `SSH_PRIVATE_KEY`: celotna vsebina datoteke `~/inc-si-deploy`;
-     - `SSH_KNOWN_HOSTS`: izpis iz koraka 3.
-   - *Variables*:
-     - `DEPLOY_PATH`: `/home/UPORABNIK/public_html`;
-     - `PHP_BIN`: `/opt/alt/php85/usr/bin/php` (ista različica kot spletna stran).
-5. Po uspešnem prvem nalaganju zasebni ključ `~/inc-si-deploy` lokalno izbrišite (ostane samo v GitHub Secrets).
-6. **GitHub → Actions → Deploy → Run workflow**.
-   - Prvič se samo naložijo datoteke; baza še ni nastavljena, zato delovni tok javi opozorilo o manjkajočem `config/env.php`. To je pričakovano.
-   - Nato `public_html` vsebuje mape `bin`, `config`, `public`, `src` ... in datoteko `.htaccess`.
-7. **Slike in PDF-ji**: v *File Manager* naložite `inc-si-uploads-<datum>.zip` v `public_html` in ga razširite (*Extract*). Napolni `public_html/public/uploads/`.
-8. V *File Manager* vklopite *Settings → Show Hidden Files* in preverite, da je `public_html/.htaccess` tam.
-   Če cPanel vanj doda svoj blok (`# php -- BEGIN cPanel-generated handler`), ga pustite: delovni tok ga ohrani.
+   Na GitHubu: repozitorij → *Settings → Deploy keys → Add deploy key*, ime `cPanel strežnik`, prilepite javni ključ, **brez** »Allow write access«.
+2. V `~/.ssh/config` na strežniku:
+   ```
+   Host github-incsi
+       HostName github.com
+       User git
+       IdentityFile ~/.ssh/inc_si_github
+       IdentitiesOnly yes
+   ```
+3. Klon in Composer (enkrat):
+   ```bash
+   mkdir -p ~/inc-si-deploy && cd ~/inc-si-deploy
+   git clone -q git@github-incsi:davideudovic/inc.si.git repo
+   curl -sSL -o composer.phar https://getcomposer.org/download/latest-stable/composer.phar
+   ```
+4. Prva namestitev: `bash ~/inc-si-deploy/repo/bin/deploy-pull.sh --force` in `tail ~/inc-si-deploy/deploy.log`.
+5. **Slike in PDF-ji** niso v repozitoriju: `inc-si-uploads-<datum>.zip` enkrat naložite v `public_html` in razširite.
+6. *Cron Jobs*, vsaki 2 minuti (`*/2 * * * *`):
+   ```
+   bash /home/UPORABNIK/inc-si-deploy/repo/bin/deploy-pull.sh
+   ```
 
 ### 4. Baza
 1. *Manage My Databases*: ustvarite bazo (npr. `UPORABNIK_incsi`) in uporabnika z močnim geslom, ga dodajte k bazi z **ALL PRIVILEGES**.
@@ -149,16 +151,20 @@ Do tega trenutka je vklopljeno »Hide the whole site from search engines« (Sett
 
 ## D. Kasnejše posodobitve
 
-- Spremembe gredo na strežnik same: **push na vejo `main`**. Potek vidite v GitHub → *Actions*.
-- Delovni tok:
-  - preveri sintakso PHP;
+- **Push na vejo `main`**. V največ 2 minutah strežnik namesti nov commit.
+- Dnevnik: `~/inc-si-deploy/deploy.log` (Terminal: `tail -20 ~/inc-si-deploy/deploy.log`).
+- Strežnik ob vsakem novem commitu:
   - namesti knjižnice (`vendor/`);
-  - naloži kodo;
-  - pred morebitnimi migracijami baze naredi varnostno kopijo v `storage/backups/` (zadnjih 10);
-  - zažene migracije in preveri, ali se `https://inc.si` odpre.
+  - preveri sintakso PHP s strežniškim PHP-jem (ob napaki ne spremeni ničesar);
+  - prekopira kodo v `public_html`;
+  - ohrani blok cPanel v `.htaccess`;
+  - pred čakajočimi migracijami naredi kopijo baze v `storage/backups/` (zadnjih 10) in jih zažene;
+  - preveri, da se `https://inc.si` odpre.
+- GitHub → *Actions → Check* pokaže, ali je koda v redu (rdeče = strežnik tega commita ne bo namestil).
 - Nikoli ne povozi: `config/env.php`, `storage/`, `public/uploads/`, `public/cache/`, `.well-known`, nastavitev PHP (`.user.ini`) in drugih datotek v `public_html`, ki niso del projekta.
+- Takojšnja ponovna namestitev: `bash ~/inc-si-deploy/repo/bin/deploy-pull.sh --force`.
 - **Če gre kaj narobe:**
   - kodo vrnete z `git revert <commit>` in push;
-  - bazo obnovite iz `storage/backups/` (Terminal):
+  - bazo obnovite iz `storage/backups/`:
     `gunzip < ~/public_html/storage/backups/<datoteka>.sql.gz | mysql -u UPORABNIK_incsi -p UPORABNIK_incsi`.
-- Ročna varnostna kopija baze kadarkoli: `php ~/public_html/bin/db-backup.php rocno`.
+- Ročna varnostna kopija baze: `php ~/public_html/bin/db-backup.php rocno`.
