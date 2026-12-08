@@ -27,13 +27,13 @@ $active = in_array($section, ['templates'], true) ? 'content' : $section;
     <meta name="robots" content="noindex, nofollow">
     <title><?= View::e($title) ?> | Inc.si Admin</title>
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=19">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=20">
     <meta name="csrf-token" content="<?= View::e(Csrf::token()) ?>">
 </head>
 <body class="admin" data-admin-base="<?= View::e($base) ?>" data-session-remaining="<?= (int) \App\Core\Auth::remaining() ?>">
 <aside class="sidebar">
     <a class="sidebar-brand" href="<?= View::e($base) ?>">
-        <img src="/assets/brand/logo-inc-si.png" alt="Inc.si" width="960" height="272">
+        <img src="/assets/brand/inc-si-icon.svg" alt="Inc.si" width="554" height="434">
     </a>
     <nav class="sidebar-nav" aria-label="Admin">
         <?php foreach ($nav as $key => [$label, $href, $role, $icon]):

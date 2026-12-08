@@ -1,7 +1,7 @@
 <?php use App\Core\{View, Csrf, Icons}; ?>
 <main class="auth-wrap">
     <div class="auth-card">
-        <img class="auth-logo" src="/assets/brand/logo-inc-si.png" alt="Inc.si" width="960" height="272">
+        <img class="auth-logo" src="/assets/brand/inc-si-icon.svg" alt="Inc.si" width="554" height="434">
         <p class="eyebrow">Admin portal</p>
 
         <?php if ($error): ?>

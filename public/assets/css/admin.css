@@ -44,7 +44,7 @@ body.auth {
     box-shadow: 0 20px 50px rgba(20, 28, 36, .35);
     border-top: 4px solid var(--brand-2);
 }
-.auth-logo { display: block; width: 220px; height: auto; margin: 0 auto 4px; }
+.auth-logo { display: block; width: 72px; height: auto; margin: 0 auto 8px; }
 .eyebrow {
     text-align: center; margin: 0 0 24px;
     font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--brand-2);
@@ -81,7 +81,7 @@ body.auth {
 body.admin { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
 .sidebar { background: var(--brand); color: var(--white); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
 .sidebar-brand { display: block; background: var(--white); padding: 14px 20px; border-bottom: 3px solid var(--brand-2); }
-.sidebar-brand img { display: block; width: 100%; max-width: 170px; height: auto; margin: 0 auto; }
+.sidebar-brand img { display: block; width: 100%; max-width: 56px; height: auto; margin: 0 auto; }
 .sidebar-nav { flex: 1; padding: 14px 0; overflow-y: auto; }
 .sidebar-nav > a { display: block; padding: 9px 22px; color: rgba(255,255,255,.82); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; }
 .sidebar-nav > a:hover { background: rgba(255,255,255,.06); color: var(--white); }

@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title><?= \App\Core\View::e($title) ?> | Inc.si Admin</title>
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=12">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=20">
 </head>
 <body class="auth">
 <?= $content ?>

@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.27.0",
+  "version": "1.28.0",
   "updated": "2026-12-04",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -426,7 +426,7 @@ body.ds { background: var(--inc-surface); }
 <div class="ds-layout">
 
 <nav class="ds-nav" aria-label="Design system">
-    <img src="/assets/brand/logo-inc-si.png" alt="Inc.si" width="960" height="272">
+    <img src="/assets/brand/inc-si-icon.svg" alt="Inc.si" width="554" height="434" style="width:52px">
     <a href="#ai-rules"><strong>Rules for AI &amp; editors</strong></a>
     <a href="#page-types"><strong>Page types</strong></a>
     <div class="ds-nav-group">Foundations</div>
@@ -518,7 +518,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.27.0 · 8. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.28.0 · 8. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -551,27 +551,23 @@ body.ds { background: var(--inc-surface); }
 <!-- =================================================================== -->
 <section class="ds-block" id="logo">
     <h2>Logo</h2>
-    <p>The site brand is <strong>Inc.si</strong>: the three rising columns (a symbol of growth) followed by the wordmark "Inc.si" in EB Garamond 500, in slate <code>#4D6070</code>. The Incrementum logo (INCREMENTUM in Roman capitals) belongs to the company Incrementum d.o.o. and its own website; on inc.si the company appears only by name (legal texts, imprint, schema.org organization).</p>
+    <p>The site brand is <strong>Inc.si</strong>. The logo is the icon alone, three rising columns (a symbol of growth), with no wordmark. It is a vector (SVG) built from the official files, so it stays sharp at any size. The Incrementum logo belongs to the company Incrementum d.o.o. and its own website; on inc.si the company appears only by name (legal texts, imprint, schema.org organization).</p>
     <div class="ds-grid">
         <figure class="ds-logo" style="margin:0">
-            <div class="ds-logo-stage"><img src="/assets/brand/logo-inc-si.png" alt="Inc.si primary logo" width="960" height="272"></div>
-            <figcaption class="ds-logo-cap"><strong>Primary</strong><br>Header, admin and on white, light and tinted backgrounds (transparent PNG, 960 × 272). <code>/assets/brand/logo-inc-si.png</code>; on the site the header uses the same file from Media.</figcaption>
+            <div class="ds-logo-stage"><img src="/assets/brand/inc-si-icon.svg" alt="Inc.si logo" width="554" height="434" style="width:140px"></div>
+            <figcaption class="ds-logo-cap"><strong>Primary</strong><br>Header, admin, favicon; white and light backgrounds. Slate <code>#4D6070</code> over <code>#8799A5</code>. <code>/assets/brand/inc-si-icon.svg</code> (PNG: <code>inc-si-icon.png</code>)</figcaption>
         </figure>
         <figure class="ds-logo" style="margin:0">
-            <div class="ds-logo-stage" style="background:var(--inc-black);padding:44px"><img src="/assets/brand/logo-inc-si-negative.png" alt="Inc.si negative logo" width="964" height="272"></div>
-            <figcaption class="ds-logo-cap"><strong>Negative</strong><br>Footer and dark backgrounds (grey #BDBBBC). <code>/assets/brand/logo-inc-si-negative.png</code></figcaption>
-        </figure>
-        <figure class="ds-logo" style="margin:0">
-            <div class="ds-logo-stage" style="display:flex;gap:40px;align-items:center;justify-content:center"><img src="/assets/brand/inc-si-icon.png" alt="Inc.si icon" width="218" height="172" style="width:110px"><span style="background:var(--inc-black);padding:16px;display:inline-block"><img src="/assets/brand/inc-si-icon-negative.png" alt="Inc.si negative icon" width="554" height="434" style="width:100px;display:block"></span></div>
-            <figcaption class="ds-logo-cap"><strong>Icon alone</strong><br>Where the wordmark does not fit (avatars, app icon). <code>/assets/brand/inc-si-icon.png</code>, <code>/assets/brand/inc-si-icon-negative.png</code></figcaption>
+            <div class="ds-logo-stage" style="background:var(--inc-black);padding:44px"><img src="/assets/brand/inc-si-icon-negative.svg" alt="Inc.si negative logo" width="554" height="434" style="width:140px"></div>
+            <figcaption class="ds-logo-cap"><strong>Negative</strong><br>Footer and dark backgrounds: <code>#BDBBBC</code> over white. <code>/assets/brand/inc-si-icon-negative.svg</code> (PNG: <code>inc-si-icon-negative.png</code>)</figcaption>
         </figure>
     </div>
     <h3>Rules</h3>
     <ul>
-        <li>Don't recolour, stretch, rotate, add effects to or rebuild the logo. Use the files only.</li>
-        <li>The icons are the official files; the logos are composed from them with the wordmark (re-render with <code>storage/shots/logo-render.js</code> if they ever change). The old Incrementum files (<code>logo-incrementum*.png</code>) stay in <code>/assets/brand/</code> only for reference; don't use them on inc.si.</li>
+        <li>Don't recolour, stretch, rotate, add effects to or rebuild the logo. Use the files only. Don't add a wordmark next to it.</li>
+        <li>Sizes on the website: header 52 px wide (44 px on scroll; 44/40 px on mobile), footer 64 px, admin sidebar 56 px, sign-in 72 px.</li>
+        <li>The old Incrementum files (<code>logo-incrementum*.png</code>) and the icon + wordmark versions (<code>logo-inc-si*.png</code>) stay in <code>/assets/brand/</code> only for reference; don't use them on inc.si.</li>
         <li>Clear space: keep at least the height of the tallest column free around the logo, as shown in the CGP PDF.</li>
-        <li>On the website the header logo is 200 px wide (140 px when the header shrinks on scroll; 160/110 px on mobile).</li>
         <li>Favicon / app icon: the column symbol alone, <code>/assets/img/favicon.svg</code> <img src="/assets/img/favicon.svg" alt="" width="20" height="20" style="vertical-align:middle">.</li>
     </ul>
     <p class="ds-note">The files are high-resolution PNGs (930px wide, sharp up to about 300px display width on retina screens). For print and very large display, vector originals (SVG/AI/EPS) are still needed.</p>
@@ -1026,7 +1022,7 @@ body.ds { background: var(--inc-surface); }
         <p><span class="ds-tag">nav.site-nav</span><span class="ds-tag">.nav-item.has-children</span><span class="ds-tag">.nav-sub</span> Generated from <strong>Templates → Menu</strong>, an HTML list: one <code>&lt;li&gt;&lt;a&gt;</code> per item, a nested <code>&lt;ul&gt;</code> becomes a dropdown (one level). The current page is marked with <code>aria-current</code>, the homepage section on screen with <code>.is-active</code> (gold underline). Dropdowns open on hover, keyboard focus or click; Esc closes them. Keep it to at most 6–7 top-level items. See <a href="#header">Header &amp; menu</a> for the layout.</p>
         <div class="ds-example"><div class="ds-preview">
 <header class="site-header"><div class="site-header-inner">
-<a href="#" class="site-logo"><img src="/assets/brand/logo-inc-si.png" alt="Inc.si – domov" width="960" height="272"></a>
+<a href="#" class="site-logo"><img src="/assets/brand/inc-si-icon.svg" alt="Inc.si – domov" width="554" height="434"></a>
 <nav class="site-nav" aria-label="Glavni meni (primer)"><ul class="nav-list">
 <li class="nav-item"><a class="nav-link" href="#c-nav" aria-current="page">Domov</a></li>
 <li class="nav-item has-children"><button type="button" class="nav-link" aria-expanded="false">Strategije{icon:chevron-down 16}</button>
@@ -1711,7 +1707,7 @@ body.ds { background: var(--inc-surface); }
         <li><strong>Below 1180px</strong> the phone number is always the call icon; <strong>below 960px</strong> the CTA moves into the menu, and "Meni" opens a full-height panel with large EB Garamond links, the CTA, the phone and the ATVP note. Esc or following a link closes it.</li>
     </ul>
     <div class="ds-example"><div class="ds-preview" style="padding:0">
-        <header class="site-header"><div class="site-header-inner"><a href="#" class="site-logo"><img src="/assets/brand/logo-inc-si.png" alt="Inc.si" width="960" height="272"></a>
+        <header class="site-header"><div class="site-header-inner"><a href="#" class="site-logo"><img src="/assets/brand/inc-si-icon.svg" alt="Inc.si" width="554" height="434" style="width:52px"></a>
             <nav class="site-nav" aria-label="Primer menija"><ul class="nav-list"><li class="nav-item"><a class="nav-link" href="#">Strategije</a></li><li class="nav-item"><a class="nav-link is-active" href="#">Potek</a></li><li class="nav-item"><a class="nav-link" href="#">Ekipa</a></li><li class="nav-item"><a class="nav-link" href="#">Kontakt</a></li></ul></nav>
             <div class="header-actions"><a class="header-phone" href="#">{icon:phone 20}<span>041 344 973</span></a><a class="btn btn-primary header-cta" href="#">Brezplačen posvet</a></div></div></header>
     </div></div>
@@ -1827,6 +1823,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.28.0</th><td>8. 12. 2026</td><td>Logo is the icon alone (vector SVG, primary and negative), smaller on the site (header 52 px, footer 64 px). Favicon uses the same shape. Post grid: each card is as tall as its text (no empty space under short excerpts).</td></tr>
         <tr><th>1.27.0</th><td>8. 12. 2026</td><td>Brand: Inc.si. New logos (icon + wordmark "Inc.si" in EB Garamond) for header, footer and admin, and the icon alone. Colours unchanged. Incrementum d.o.o. remains the company in legal texts and schema.org.</td></tr>
         <tr><th>1.26.0</th><td>8. 12. 2026</td><td>Responsive images on the whole public site: every image from the media library gets smaller WebP sizes (160 to 1280 px, made on upload and after each deploy), and pages get <code>srcset</code>, <code>sizes</code> per component and <code>width/height</code> in the real proportions automatically (App\Cms\ResponsiveImages). Nothing to add in content HTML: keep using plain <code>&lt;img src="/uploads/..."&gt;</code>.</td></tr>
         <tr><th>1.25.0</th><td>7. 12. 2026</td><td>Admin sign-in links: a new user can be invited by e-mail (link valid 3 days, usable several times) and sets the password in My account; afterwards only the password works. No self-service password reset: another administrator resets it (old password stops at once, new 3-day link). Notice on every admin page until the password is set; "No password yet" badge in Users.</td></tr>
