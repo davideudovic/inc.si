@@ -44,7 +44,9 @@ $logoMedia = !empty($hd['logo_media_id']) ? MediaLibrary::find((int) $hd['logo_m
     <?php if ($og['alt'] !== ''): ?><meta property="og:image:alt" content="<?= View::e($og['alt']) ?>"><?php endif; ?>
     <?php endif; ?>
     <meta name="twitter:card" content="<?= $og ? 'summary_large_image' : 'summary' ?>">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/inter.woff2">
     <link rel="stylesheet" href="<?= $asset('/assets/css/site.css') ?>">
