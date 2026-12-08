@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "updated": "2026-12-04",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -267,6 +267,7 @@
     "navigation",
     "notice",
     "pagination",
+    "photo-band",
     "post-card",
     "process-steps",
     "progress",
@@ -449,6 +450,7 @@ body.ds { background: var(--inc-surface); }
     <a href="#c-cream">Cream section</a>
     <a href="#c-tinted">Tinted section</a>
     <a href="#c-dark">Dark section</a>
+    <a href="#c-photo-band">Photo band</a>
     <a href="#c-cta-banner">CTA banner</a>
     <div class="ds-nav-group">Navigation &amp; actions</div>
     <a href="#c-nav">Main navigation</a>
@@ -518,7 +520,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.28.0 · 8. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.29.0 · 8. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -949,6 +951,19 @@ body.ds { background: var(--inc-surface); }
 <p class="eyebrow">Varnost</p>
 <h2>≈ 80 % sredstev na hladnih napravah</h2>
 <p>Ključi so razdeljeni v multi-signature shemi in shranjeni na napravah brez povezave z internetom.</p>
+</section>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-photo-band">
+        <h3>Photo band<span class="ds-status ds-status--beta">beta</span></h3>
+        <p><span class="ds-tag">section.is-dark.is-photo</span> <span class="ds-tag">img.section-photo</span> A dark section with a photo across the full width and a colour layer over it (black, gradient from 90 % on the left, where the text is, to 55 % on the right). Always together with <code>.is-dark</code>: all dark-band styling applies, text stays readable. The photo is the first element of the section, with <code>alt=""</code> (decoration) and from the Media library (srcset is added automatically). <code>.is-photo--slate</code> uses a slate layer instead. Best for the hero of a tool or landing page: <code>&lt;section class="hero is-dark is-photo"&gt;</code>; as the first section it starts right under the header. Same limits as dark sections: up to 3 per page, never two in a row. Stock photos: CC0 only (StockSnap, Rawpixel public domain), file names start with <code>stock-</code>.</p>
+        <div class="ds-example"><div class="ds-preview content" style="overflow:hidden">
+<section class="hero is-dark is-photo">
+<img class="section-photo" src="/uploads/2026/12/stock-inflacija-evrski-kovanec.webp" alt="" width="1024" height="683">
+<p class="eyebrow">Brezplačen kalkulator</p>
+<h1>Kalkulator inflacije za Slovenijo</h1>
+<p class="lead">Izračunajte, koliko je znesek iz preteklega leta vreden danes.</p>
 </section>
         </div></div>
     </div>
@@ -1823,6 +1838,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.29.0</th><td>8. 12. 2026</td><td>New component: Photo band (<code>section.is-dark.is-photo</code> + <code>img.section-photo</code>), a dark band with a full-width stock photo and a colour layer. Used for the heroes of the calculators, the market traffic light and Signals Q3. Home "Orodja": list with a photo beside it (<code>.split</code>).</td></tr>
         <tr><th>1.28.0</th><td>8. 12. 2026</td><td>Logo is the icon alone (vector SVG, primary and negative), smaller on the site (header 52 px, footer 64 px). Favicon uses the same shape. Post grid: each card is as tall as its text (no empty space under short excerpts).</td></tr>
         <tr><th>1.27.0</th><td>8. 12. 2026</td><td>Brand: Inc.si. New logos (icon + wordmark "Inc.si" in EB Garamond) for header, footer and admin, and the icon alone. Colours unchanged. Incrementum d.o.o. remains the company in legal texts and schema.org.</td></tr>
         <tr><th>1.26.0</th><td>8. 12. 2026</td><td>Responsive images on the whole public site: every image from the media library gets smaller WebP sizes (160 to 1280 px, made on upload and after each deploy), and pages get <code>srcset</code>, <code>sizes</code> per component and <code>width/height</code> in the real proportions automatically (App\Cms\ResponsiveImages). Nothing to add in content HTML: keep using plain <code>&lt;img src="/uploads/..."&gt;</code>.</td></tr>

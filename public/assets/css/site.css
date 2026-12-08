@@ -448,6 +448,18 @@ a.btn:not([href]) { cursor: default; }
 .content section.is-dark .testimonials figure { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .16); }
 .content section.is-dark .investment-warning { background: rgba(255, 255, 255, .06); }
 .content section.is-dark .investment-warning strong:first-child { color: var(--inc-white); }
+/* Photo band: a dark band (always together with .is-dark) with a stock photo across the full width and a colour layer
+   over it, so text keeps the dark-band contrast. Markup: <section class="is-dark is-photo"><img class="section-photo" src="/uploads/..." alt=""> ...
+   .is-photo--slate: slate layer instead of black. As the first section of a page it starts right under the header. */
+body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling */
+.content section.is-photo { position: relative; isolation: isolate; }
+.content section.is-photo > .section-photo { position: absolute; z-index: -2; top: 0; left: 50%; width: 100vw; max-width: none; height: 100%; transform: translateX(-50%); object-fit: cover; margin: 0; border: 0; }
+.content section.is-photo::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: linear-gradient(90deg, rgb(35 31 32 / .9) 0%, rgb(35 31 32 / .78) 55%, rgb(35 31 32 / .55) 100%); }
+.content section.is-photo--slate::before { background: linear-gradient(90deg, rgb(42 53 64 / .92) 0%, rgb(42 53 64 / .8) 55%, rgb(42 53 64 / .6) 100%); }
+.content section.is-photo.hero { padding: var(--inc-space-8) 0; }
+.content section.is-photo.hero h1 { color: var(--inc-white); }
+.content section.is-photo :is(p, li, .lead) { color: #E4E7EA; } /* a little brighter than silver: photo layers are not fully opaque */
+.site-main:has(> .content > section.is-photo:first-child) { padding-top: 0; }
 /* Dark hero (e.g. Dovoljenja): white H1, silver lead, licence table as a dark card */
 .content section.hero.is-dark { padding: var(--inc-space-8) 0; }
 .content section.hero.is-dark h1 { color: var(--inc-white); }

@@ -25,8 +25,9 @@ final class ResponsiveImages
 
     /** Closest matching class (on the image or an ancestor) => sizes. Order matters: first match wins per element. */
     private const SIZES = [
-        'site-logo' => '(max-width: 760px) 140px, 168px',
-        'footer-logo' => '200px',
+        'section-photo' => '100vw',
+        'site-logo' => '52px',
+        'footer-logo' => '64px',
         'author-avatar--lg' => '128px',
         'author-avatar' => '64px',
         'testimonials' => '48px',
