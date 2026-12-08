@@ -11,7 +11,7 @@ App\Core\Config::load(BASE_PATH . '/config/config.php');
 $db = App\Core\Database::connection();
 $db->exec('CREATE TABLE IF NOT EXISTS migrations (
     name VARCHAR(190) PRIMARY KEY, ran_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
 
 $done = $db->query('SELECT name FROM migrations')->fetchAll(PDO::FETCH_COLUMN);
 $files = glob(BASE_PATH . '/database/migrations/*.sql');

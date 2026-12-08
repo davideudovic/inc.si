@@ -38,6 +38,40 @@ final class ImageOptimizer
         return $mime !== 'image/webp' || ($width ?? 0) > self::maxWidth();
     }
 
+    /** Smaller WebP copy of $src, $width pixels wide (responsive variants, see ResponsiveImages). */
+    public static function resizeToWebp(string $src, string $dest, int $width): bool
+    {
+        try {
+            if (class_exists(\Imagick::class)) {
+                $im = new \Imagick($src);
+                $im = $im->coalesceImages()->getImage();
+                $im->autoOrient();
+                $im->thumbnailImage($width, 0);
+                $im->stripImage();
+                $im->setImageFormat('webp');
+                $im->setImageCompressionQuality(self::quality());
+                $im->setOption('webp:method', '6');
+                $ok = $im->writeImage($dest . '.tmp');
+                $im->clear();
+            } else {
+                $img = imagecreatefromstring((string) file_get_contents($src));
+                if (!$img) {
+                    return false;
+                }
+                $h = max(1, (int) round(imagesy($img) * $width / imagesx($img)));
+                $dst = imagecreatetruecolor($width, $h);
+                imagealphablending($dst, false);
+                imagesavealpha($dst, true);
+                imagecopyresampled($dst, $img, 0, 0, 0, 0, $width, $h, imagesx($img), imagesy($img));
+                $ok = imagewebp($dst, $dest . '.tmp', self::quality());
+            }
+            return $ok && rename($dest . '.tmp', $dest);
+        } catch (\Throwable) {
+            @unlink($dest . '.tmp');
+            return false;
+        }
+    }
+
     /**
      * Write an optimized WebP of $src to $dest.
      * @return array{0: bool, 1: int, 2: int, 3: string} [ok, width, height, error]

@@ -363,7 +363,7 @@ final class SiteController
         }
         $data += ['s' => $this->s, 'parts' => $this->templates(), 'currentPath' => Redirects::normalize(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/')];
         $data['newsletter'] = $view === 'site/error' ? '' : $this->newsletterBand($data['parts'], $data['currentPath']);
-        echo View::render($view, $data, 'site/layout');
+        echo \App\Cms\ResponsiveImages::filter(View::render($view, $data, 'site/layout'));
     }
 
     // ------------------------------------------------------------------ helpers

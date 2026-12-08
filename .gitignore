@@ -39,3 +39,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Market data written by cron on each server (bin/cron.php)
+/public/assets/data/market/*.json

@@ -125,7 +125,11 @@ final class MediaLibrary
         $db = Database::connection();
         $db->prepare('INSERT INTO media (path, original_path, original_size, original_name, mime, kind, category_id, size, width, height, uploaded_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
            ->execute(["{$dir}/{$target}", $origPath, $origSize, mb_substr($file['name'], 0, 255), $mime, $kind, self::validCategory($categoryId), $file['size'], $width, $height, $userId]);
-        return [(int) $db->lastInsertId(), null];
+        $newId = (int) $db->lastInsertId();
+        if ($kind === 'image' && $width) {
+            ResponsiveImages::generate("{$dir}/{$target}", (int) $width); // smaller copies for srcset
+        }
+        return [$newId, null];
     }
 
     /**
@@ -192,6 +196,7 @@ final class MediaLibrary
             return;
         }
         Database::connection()->prepare('DELETE FROM media WHERE id = ?')->execute([$id]);
+        ResponsiveImages::deleteVariants((string) $m['path']);
         $root = realpath(BASE_PATH . '/public/uploads');
         foreach (array_filter([$m['path'], $m['original_path'] ?? null]) as $p) {
             $file = realpath(BASE_PATH . '/public' . $p);

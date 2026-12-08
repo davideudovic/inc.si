@@ -5,7 +5,8 @@
 # When origin/main has a new commit it: checks out the commit, installs Composer packages, lints PHP with the server's
 # PHP, copies the project into public_html (never touching config/env.php, storage/, public/uploads/, public/cache/,
 # .well-known, PHP settings files or anything that is not part of the project), keeps cPanel's PHP handler block in
-# .htaccess, backs up the database when migrations are pending, runs them and checks https://inc.si/.
+# .htaccess, backs up the database when migrations are pending, runs them, makes missing image sizes for srcset
+# (bin/image-variants.php) and checks https://inc.si/.
 # Log: ~/inc-si-deploy/deploy.log. Deploy again by hand: bash ~/inc-si-deploy/repo/bin/deploy-pull.sh --force
 #
 # Everything runs inside main(): bash reads the whole function before running it, so updating this file during a
@@ -60,6 +61,7 @@ main() {
         --include='/public/uploads/originals/' --include='/public/uploads/originals/.htaccess' \
         --exclude='/public/uploads/originals/*' --exclude='/public/uploads/*' \
         --include='/public/cache/' --include='/public/cache/.htaccess' --exclude='/public/cache/*' \
+        --exclude='/public/assets/data/market/*.json' \
         --exclude='error_log' --exclude='.user.ini' --exclude='php.ini' \
         "$repo/" "$deploy_path/"
 
@@ -78,6 +80,10 @@ main() {
         fi
     else
         log "config/env.php missing: database not touched"
+    fi
+
+    if [ -f "$deploy_path/config/env.php" ]; then
+        (cd "$deploy_path" && "$php" bin/image-variants.php --quiet) | while read -r l; do log "$l"; done || log "image variants failed (the site still works)"
     fi
 
     echo "$new" > "$base/deployed"

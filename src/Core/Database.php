@@ -20,6 +20,9 @@ final class Database
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ]);
             self::$pdo->exec("SET time_zone = '+00:00'"); // store everything in UTC; Format converts
+            // Same collation as every table: servers differ in their default (MariaDB 10.11: utf8mb4_general_ci), and
+            // comparing a column with a CAST()/CONCAT() result in another collation fails ("Illegal mix of collations").
+            self::$pdo->exec('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci');
         }
         return self::$pdo;
     }

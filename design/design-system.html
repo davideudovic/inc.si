@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "updated": "2026-12-04",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -518,7 +518,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.25.0 · 7. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.26.0 · 8. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1827,6 +1827,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.26.0</th><td>8. 12. 2026</td><td>Responsive images on the whole public site: every image from the media library gets smaller WebP sizes (160 to 1280 px, made on upload and after each deploy), and pages get <code>srcset</code>, <code>sizes</code> per component and <code>width/height</code> in the real proportions automatically (App\Cms\ResponsiveImages). Nothing to add in content HTML: keep using plain <code>&lt;img src="/uploads/..."&gt;</code>.</td></tr>
         <tr><th>1.25.0</th><td>7. 12. 2026</td><td>Admin sign-in links: a new user can be invited by e-mail (link valid 3 days, usable several times) and sets the password in My account; afterwards only the password works. No self-service password reset: another administrator resets it (old password stops at once, new 3-day link). Notice on every admin page until the password is set; "No password yet" badge in Users.</td></tr>
         <tr><th>1.24.0</th><td>7. 12. 2026</td><td>API v1.3: the author is chosen per publication (<code>author_id</code>, <code>GET /api/v1/authors</code>), keys no longer carry one. Page CSS and JavaScript can be sent; CSS is cleaned and applies at once, JavaScript always waits for an administrator (review box in the content editor, "JS to approve" in the content list). Stricter HTML cleaning (foreign iframes and forms, meta tags, data: links, script in style=""), injection payloads refused, PDFs with active content and images carrying code refused at upload.</td></tr>
         <tr><th>1.23.0</th><td>7. 12. 2026</td><td>E-mail automations are sequences: several e-mails in order, each delay counted from the previous e-mail; steps after the first need marketing consent. A sequence stops for a person on unsubscribe, when the automation is switched off, or when the same address sends a stop form (default: Prijava na posvet). API v1.2: <code>steps</code> and <code>stop_on_forms</code> on <code>/api/v1/automations</code>.</td></tr>
