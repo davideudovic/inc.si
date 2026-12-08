@@ -401,3 +401,6 @@ form.inline { display: inline; margin: 0; }
 .diff-del { background: #FBE9E9; color: #8A1F1F; }
 .diff-add { background: #E7F4EA; color: #1E5B2C; }
 .diff-gap { color: var(--muted); }
+/* Dashboard: content waiting for approval */
+.approvals { border-left: 4px solid var(--warn, #B7791F); margin-bottom: 24px; }
+.approvals h2 { display: flex; align-items: center; gap: 8px; }

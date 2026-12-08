@@ -107,6 +107,8 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
             <p class="help">Must be allowed by your mail server (SPF/DKIM for the domain).</p></label>
         <label class="field"><span>Sender name</span><input type="text" name="mail_from_name" value="<?= View::e($s['mail_from_name']) ?>"></label>
         <label class="field"><span>Reply-to <small class="muted">(optional)</small></span><input type="email" name="mail_reply_to" value="<?= View::e($s['mail_reply_to']) ?>"></label>
+        <label class="field"><span>Approval notifications</span><input type="text" name="approval_email" value="<?= View::e($s['approval_email']) ?>" placeholder="spletnastran@inc.si">
+            <p class="help">Gets an e-mail whenever content from the API waits for approval (changes to published content, page JavaScript, new drafts from keys that may not publish). Several addresses: separate with commas. Empty = no e-mail (the dashboard still lists them).</p></label>
     </div>
 
     <h2>Sending server</h2>

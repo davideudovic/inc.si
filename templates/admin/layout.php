@@ -27,7 +27,7 @@ $active = in_array($section, ['templates'], true) ? 'content' : $section;
     <meta name="robots" content="noindex, nofollow">
     <title><?= View::e($title) ?> | Inc.si Admin</title>
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=21">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=22">
     <meta name="csrf-token" content="<?= View::e(Csrf::token()) ?>">
 </head>
 <body class="admin" data-admin-base="<?= View::e($base) ?>" data-session-remaining="<?= (int) \App\Core\Auth::remaining() ?>">

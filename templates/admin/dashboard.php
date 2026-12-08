@@ -8,6 +8,24 @@
     <div class="alert alert-error"><?= Icons::svg('alert-triangle', 20) ?><span>The whole site is hidden from search engines. <a href="<?= View::e($base) ?>settings/?tab=seo">Change in Settings → SEO</a></span></div>
 <?php endif; ?>
 
+<?php if ($approvals): ?>
+    <div class="card approvals" id="approvals">
+        <h2><?= Icons::svg('alert-triangle', 20) ?>Waiting for approval <span class="badge badge-warn"><?= count($approvals) ?></span></h2>
+        <ul class="plain-list">
+            <?php foreach ($approvals as $ap): ?>
+                <li><a href="<?= View::e($base) ?>content/<?= (int) $ap['id'] ?>/edit/<?= $ap['changes'] ? '#review-changes' : ($ap['js'] ? '#review-js' : '') ?>"><?= View::e($ap['title']) ?></a>
+                    <span class="muted small"><?= View::e(implode(' · ', array_filter([
+                        $ap['changes'] ? 'changes to published content' : null,
+                        $ap['js'] ? 'page JavaScript' : null,
+                        $ap['draft'] ? 'new draft to publish' : null,
+                        $ap['key_name'] ? 'from ' . $ap['key_name'] : null,
+                        Format::date($ap['since'], true),
+                    ]))) ?></span></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
 <div class="stats-row">
     <a class="stat" href="<?= View::e($base) ?>content/?status=published"><strong><?= Format::number((int) $stats['published']) ?></strong><span>Published</span></a>
     <a class="stat" href="<?= View::e($base) ?>content/?status=draft"><strong><?= Format::number((int) $stats['drafts']) ?></strong><span>Drafts</span></a>

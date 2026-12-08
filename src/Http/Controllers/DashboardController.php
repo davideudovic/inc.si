@@ -29,6 +29,7 @@ final class DashboardController extends AdminController
                  JOIN categories cat ON cat.id = c.category_id ORDER BY c.updated_at DESC LIMIT 6'
             )->fetchAll(),
             'top404' => $db->query('SELECT path, hits FROM not_found_log WHERE ignored = 0 ORDER BY hits DESC LIMIT 6')->fetchAll(),
+            'approvals' => \App\Cms\Approvals::pending(),
             'noindexSite' => Settings::get('discourage_indexing') === '1',
             'noHomepage' => Settings::get('homepage_content_id') === '',
             'market' => MarketData::load(),

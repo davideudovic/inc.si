@@ -205,6 +205,11 @@ final class ApiController
         $this->logContent = $id;
         $this->logSummary = "Created {$fields['status']}" . ($fields['pending_js'] !== null ? ' (JavaScript awaits approval)' : '') . ' "' . mb_substr($fields['title'], 0, 110) . '"';
         $this->notifyAdmins('ustvaril', $id, $fields['title'], $fields['status']);
+        if ($fields['pending_js'] !== null) {
+            $this->notifyApproval($id, $fields['title'], 'je ustvaril vsebino z JavaScriptom, ki ga mora odobriti administrator');
+        } elseif ($fields['status'] === 'draft' && !$this->key['can_publish']) {
+            $this->notifyApproval($id, $fields['title'], 'je ustvaril nov osnutek; ključ ne sme objavljati, zato ga objavi oseba');
+        }
         $this->out(['item' => $this->contentOut(ContentRepo::find($id)), 'warnings' => $warnings], 201);
     }
 
@@ -259,6 +264,12 @@ final class ApiController
                 ? 'This item is published: your changes were saved as a proposal and go live when an administrator approves them (awaiting_approval.changes).'
                 : 'Your proposal now matches the live version, so nothing waits for approval.';
             if ($changes) $this->notifyAdmins('predlagal spremembe objavljene vsebine', $id, $old['title'], 'čaka na odobritev');
+            if ($changes && empty($old['pending_changes'])) {
+                $this->notifyApproval($id, $old['title'], 'predlaga spremembe objavljene vsebine (' . implode(', ', array_keys($changes)) . ')');
+            }
+            if ($js['pending_js'] !== null && $js['pending_js'] !== ($old['pending_js'] ?? null)) {
+                $this->notifyApproval($id, $old['title'], 'je dodal ali spremenil JavaScript strani, ki ga mora odobriti administrator');
+            }
             $this->out(['item' => $this->contentOut(ContentRepo::find($id)), 'changed' => array_keys($changes), 'warnings' => $warnings]);
         }
 
@@ -271,6 +282,9 @@ final class ApiController
             $warnings[] = "URL changed: a 301 redirect from {$old['path']} was created.";
         }
         if ($changed) $this->notifyAdmins('spremenil', $id, $fields['title'], $fields['status']);
+        if ($fields['pending_js'] !== null && $fields['pending_js'] !== ($old['pending_js'] ?? null)) {
+            $this->notifyApproval($id, $fields['title'], 'je dodal ali spremenil JavaScript strani, ki ga mora odobriti administrator');
+        }
         $this->out(['item' => $this->contentOut(ContentRepo::find($id)), 'changed' => $changed, 'warnings' => $warnings]);
     }
 
@@ -304,6 +318,12 @@ final class ApiController
     }
 
     /** E-mail to the administrators when the key has "notify_admins" on. Never stops the request. */
+    /** Something now waits for a person: always e-mailed to the approval address (independent of notify_admins). */
+    private function notifyApproval(int $id, string $title, string $what): void
+    {
+        \App\Cms\Approvals::notify($id, $title, $what, (string) $this->key['name'], $this->baseUrl());
+    }
+
     private function notifyAdmins(string $did, int $id, string $title, string $status): void
     {
         if (!$this->key['notify_admins']) {

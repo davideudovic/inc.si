@@ -61,6 +61,7 @@ final class Settings
         'mail_from_email'      => 'info@incrementum.si',
         'mail_from_name'       => 'Inc.si',
         'mail_reply_to'        => '',
+        'approval_email'       => 'spletnastran@inc.si', // content from the API that waits for approval
         'smtp_host'            => '127.0.0.1',     // local default: DDEV Mailpit
         'smtp_port'            => '1025',
         'smtp_encryption'      => 'none',          // none | tls | ssl

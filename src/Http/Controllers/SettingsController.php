@@ -25,7 +25,7 @@ final class SettingsController extends AdminController
         'localization' => ['site_language', 'timezone', 'date_format', 'time_format', 'decimal_separator', 'thousands_separator', 'currency'],
         'seo' => ['title_template', 'default_meta_description', 'default_og_media_id', 'org_name', 'org_logo_media_id', 'social_profiles', 'robots_txt_extra',
                   'org_street', 'org_postcode', 'org_city', 'org_country', 'org_phone', 'org_email', 'org_license', 'org_founded'],
-        'email' => ['mail_transport', 'mail_from_email', 'mail_from_name', 'mail_reply_to', 'smtp_host', 'smtp_port', 'smtp_encryption',
+        'email' => ['mail_transport', 'mail_from_email', 'mail_from_name', 'mail_reply_to', 'approval_email', 'smtp_host', 'smtp_port', 'smtp_encryption',
                     'smtp_username', 'form_recipients', 'form_success_content_id', 'form_confirmation_text', 'form_retention_days'],
         'integrations' => ['google_site_verification', 'bing_site_verification', 'ga4_measurement_id', 'gtm_container_id',
                            'meta_pixel_id', 'google_ads_id', 'google_ads_lead_label', 'linkedin_partner_id', 'linkedin_lead_conversion_id', 'uet_tag_id', 'fred_api_key'],
@@ -124,6 +124,7 @@ final class SettingsController extends AdminController
             if (!in_array($v['mail_transport'], ['smtp', 'mail'], true)) $e[] = 'Unknown sending method.';
             if (!filter_var($v['mail_from_email'], FILTER_VALIDATE_EMAIL)) $e[] = 'Sender email is not valid.';
             if ($v['mail_reply_to'] !== '' && !filter_var($v['mail_reply_to'], FILTER_VALIDATE_EMAIL)) $e[] = 'Reply-to email is not valid.';
+            if (trim($v['approval_email']) !== '' && count(\App\Core\Mailer::parseList($v['approval_email'])) !== count(array_filter(preg_split('/[,;\s]+/', $v['approval_email'])))) $e[] = 'Approval notifications: one or more addresses are not valid.';
             if (!in_array($v['smtp_encryption'], ['none', 'tls', 'ssl'], true)) $e[] = 'Unknown encryption.';
             if ($v['mail_transport'] === 'smtp' && $v['smtp_host'] === '') $e[] = 'SMTP server is required.';
             $v['smtp_port'] = (string) max(1, min(65535, (int) $v['smtp_port']));
