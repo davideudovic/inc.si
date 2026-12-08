@@ -95,6 +95,8 @@ Vrstni red je pomemben: točke 1 do 3 opravite takoj.
 2. **Pošiljanje e-pošte.**
    - V bazi so lokalne nastavitve (Mailpit, `127.0.0.1:1025`). Dokler jih ne zamenjate, se ne pošlje noben e-mail: e-knjige, potrditve in obvestila o obrazcih.
    - *Settings → Email & forms*: vnesite SMTP strežnik, port, šifriranje, uporabnika in geslo ter pošljite testni e-mail.
+   - Na tem strežniku: SMTP strežnik **`vps-incrementum2.controlpanel.si`** (ne IP in ne `localhost`: certifikat velja samo za `*.controlpanel.si`), port 465, SSL/TLS.
+   - DNS v Cloudflare: SPF vključuje `ip4:212.44.106.132`, DKIM iz cPanel → *Email Deliverability*, zapis `mail` → `212.44.106.132` (DNS only).
    - Pošiljatelj je `info@incrementum.si`. Domena incrementum.si mora zato v **SPF/DKIM** dovoliti ta SMTP strežnik, sicer bodo sporočila v neželeni pošti. Preverite tudi DMARC.
 3. **Ključ za šifriranje.**
    - `storage/app.key` se na strežniku ustvari sam ob prvem shranjevanju gesla SMTP.
