@@ -40,7 +40,8 @@
             <td class="content-author"><?php if ($i['author_id']): ?><div class="user-cell"><?php if ($i['author_avatar']): ?><img class="user-avatar user-avatar--sm" src="<?= View::e($i['author_avatar']) ?>" alt=""><?php else: ?><span class="user-avatar user-avatar--sm" aria-hidden="true"><?= View::e(\App\Cms\Authors::initials((string) $i['author'])) ?></span><?php endif; ?><a href="<?= View::e($base) ?>users/<?= (int) $i['author_id'] ?>/edit/"><?= View::e($i['author']) ?></a></div><?php else: ?><span class="muted">-</span><?php endif; ?></td>
             <?php if (!$filters['category']): ?><td><?= View::e($i['category']) ?></td><?php endif; ?>
             <td><span class="badge <?= $i['status'] === 'published' ? 'badge-success' : '' ?>"><?= ucfirst($i['status']) ?></span>
-                <?php if ($i['awaiting_js']): ?><br><a class="badge badge-warn" href="<?= View::e($base) ?>content/<?= (int) $i['id'] ?>/edit/#review-js" title="JavaScript from the API waits for approval"><?= $i['pending_publish'] ? 'Approve to publish' : 'JS to approve' ?></a><?php endif; ?></td>
+                <?php if ($i['awaiting_js']): ?><br><a class="badge badge-warn" href="<?= View::e($base) ?>content/<?= (int) $i['id'] ?>/edit/#review-js" title="JavaScript from the API waits for approval"><?= $i['pending_publish'] ? 'Approve to publish' : 'JS to approve' ?></a><?php endif; ?>
+                <?php if ($i['awaiting_changes']): ?><br><a class="badge badge-warn" href="<?= View::e($base) ?>content/<?= (int) $i['id'] ?>/edit/#review-changes" title="Changes from the API wait for approval">Changes to approve</a><?php endif; ?></td>
             <td>
                 <?php if ($noindex): ?><span class="badge badge-muted" title="Hidden from search engines">noindex</span>
                 <?php elseif ($seoMissing): ?><span class="badge badge-warn" title="Missing: <?= View::e(implode(', ', $seoMissing)) ?>">Needs work</span>

@@ -386,3 +386,18 @@ form.inline { display: inline; margin: 0; }
 .review-code pre { max-height: 360px; overflow: auto; background: #F6F7F8; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; font-size: 12px; white-space: pre-wrap; margin: 4px 0 0; }
 .review-js .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
 @media (max-width: 900px) { .review-code { grid-template-columns: 1fr; } }
+
+/* API key permissions (Admin → API) */
+.api-perms { border: 0; border-top: 1px solid var(--line); margin: 18px 0 0; padding: 14px 0 0; }
+.api-perms legend { font-weight: 600; padding: 0 8px 0 0; }
+.api-perms .check { display: block; margin: 6px 0; }
+.api-perm-list { margin: 0; padding-left: 16px; }
+.api-perm-list li { margin: 0 0 2px; }
+/* Review of API changes (content form) */
+.review-changes th[scope="row"] { white-space: nowrap; width: 1%; }
+.review-changes td { vertical-align: top; overflow-wrap: anywhere; }
+.diff { margin: 0; max-height: 420px; overflow: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.diff span { display: block; }
+.diff-del { background: #FBE9E9; color: #8A1F1F; }
+.diff-add { background: #E7F4EA; color: #1E5B2C; }
+.diff-gap { color: var(--muted); }

@@ -525,4 +525,18 @@ $$('[data-role-select]').forEach((sel) => {
         setTimeout(() => { e.target.textContent = 'Check session'; }, 2000);
     });
 
+    // API key permissions: "only content of the fixed author" needs an author.
+    document.querySelectorAll('[data-api-author]').forEach(sel => {
+        const form = sel.closest('form');
+        const sync = () => form.querySelectorAll('[data-needs-author]').forEach(r => {
+            r.disabled = sel.value === '';
+            if (r.disabled && r.checked) {
+                const own = form.querySelector('input[name="edit_scope"][value="own"]');
+                if (own) own.checked = true;
+            }
+        });
+        sel.addEventListener('change', sync);
+        sync();
+    });
+
 })();

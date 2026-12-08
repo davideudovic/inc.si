@@ -27,6 +27,7 @@ final class ApiAdminController extends AdminController
         $new = Session::flash('api_new');
         $this->render('api/index', [
             'title' => 'API', 'subActive' => 'list', 'keys' => $keys,
+            'authors' => \App\Cms\Authors::options(), 'categories' => ApiGuide::categories(),
             'new' => $new ? json_decode($new, true) : null,
             'baseUrl' => rtrim((string) Settings::get('site_url'), '/'),
         ]);
@@ -39,10 +40,45 @@ final class ApiAdminController extends AdminController
         if ($name === '') {
             $this->redirect('api/', null, 'Give the key a name, e.g. "Claude - David".');
         }
-        $publish = $this->input('can_publish') === '1';
-        [$id, $public, $secret] = ApiKeys::create($name, $publish, (int) $this->user['id']);
-        Session::flash('api_new', json_encode(['id' => $id, 'name' => $name, 'public' => $public, 'secret' => $secret, 'can_publish' => $publish]));
+        $perms = $this->permsFromForm();
+        if (empty($_POST['categories'])) {
+            $this->redirect('api/', null, 'Choose at least one section the key may work in.');
+        }
+        [$id, $public, $secret] = ApiKeys::create($name, $perms, (int) $this->user['id']);
+        Session::flash('api_new', json_encode(['id' => $id, 'name' => $name, 'public' => $public, 'secret' => $secret]));
         $this->redirect('api/', "Key \"{$name}\" created. It works for 1 hour.");
+    }
+
+    public function permissions(int $id): void
+    {
+        $k = ApiKeys::find($id) ?? $this->redirect('api/', null, 'Key not found.');
+        $this->render('api/permissions', ['title' => 'Key permissions', 'subActive' => 'list', 'k' => $k,
+            'authors' => \App\Cms\Authors::options(), 'categories' => ApiGuide::categories()]);
+    }
+
+    public function savePermissions(int $id): void
+    {
+        $this->requireCsrf();
+        $k = ApiKeys::find($id) ?? $this->redirect('api/', null, 'Key not found.');
+        if (empty($_POST['categories'])) {
+            $this->redirect("api/keys/{$id}/permissions/", null, 'Choose at least one section the key may work in.');
+        }
+        ApiKeys::savePerms($id, $this->permsFromForm());
+        $this->redirect('api/', "Permissions of \"{$k['name']}\" saved. They apply to its next request.");
+    }
+
+    /** Permission fields from the form; an unticked box is not sent, so every box is read explicitly. */
+    private function permsFromForm(): array
+    {
+        $cats = $_POST['categories'] ?? [];
+        return [
+            'author_id' => (int) $this->input('author_id') ?: null,
+            'can_create' => $this->input('can_create') === '1', 'can_publish' => $this->input('can_publish') === '1',
+            'edit_scope' => $this->input('edit_scope'), 'categories' => is_array($cats) ? array_map('strval', $cats) : [],
+            'can_automations' => $this->input('can_automations') === '1', 'review_live' => $this->input('review_live') === '1',
+            'lock_seo' => $this->input('lock_seo') === '1', 'notify_admins' => $this->input('notify_admins') === '1',
+            'daily_limit' => (int) $this->input('daily_limit') ?: null,
+        ];
     }
 
     public function confirmPermanent(int $id): void

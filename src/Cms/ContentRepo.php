@@ -146,6 +146,27 @@ final class ContentRepo
     }
 
     /** Re-index which media items a content item uses (featured image + <img>/<video> in body). */
+    /**
+     * Follow-up after content changed outside the editor form (API, approving API changes): redirect from the old URL,
+     * child paths, clean redirects/404 log for a published URL, media usage, page asset cache.
+     */
+    public static function afterChange(int $id, array $f, ?array $old): void
+    {
+        $db = Database::connection();
+        if ($old && $old['status'] === 'published' && $old['path'] !== $f['path']) {
+            \App\Core\Redirects::auto($old['path'], $f['path']);
+        }
+        if ($old && $old['path'] !== $f['path']) {
+            self::rebuildChildPaths($id);
+        }
+        if ($f['status'] === 'published') {
+            $db->prepare('DELETE FROM redirects WHERE source_path = ?')->execute([$f['path']]);
+            $db->prepare('DELETE FROM not_found_log WHERE path = ?')->execute([$f['path']]);
+        }
+        self::syncMediaUsage($id, $f['featured_media_id'] ? (int) $f['featured_media_id'] : null, (string) $f['body']);
+        PageAssets::purge($id);
+    }
+
     public static function syncMediaUsage(int $contentId, ?int $featuredId, string $body): void
     {
         $db = Database::connection();

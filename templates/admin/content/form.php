@@ -34,6 +34,36 @@ if ($item['published_at']) {
 </div>
 <?php endif; ?>
 
+<?php if (!empty($proposal)): ?>
+<div class="card review-js" id="review-changes">
+    <h2>Changes wait for approval</h2>
+    <p class="small">Proposed by <strong><?= View::e($proposal['key']) ?></strong> through the API<?= $proposal['at'] ? ' on ' . View::e(Format::date($proposal['at'], true)) : '' ?>.
+        The page is live without them until you approve. Approving replaces these fields; the current version stays in the API log, so it can be restored.</p>
+    <table class="table review-changes">
+        <thead><tr><th>Field</th><th>Now</th><th>Proposed</th></tr></thead>
+        <tbody>
+        <?php foreach ($proposal['rows'] as $r): ?>
+            <tr>
+                <th scope="row"><?= View::e($r['label']) ?></th>
+                <?php if ($r['diff'] !== null): ?>
+                    <td colspan="2"><pre class="mono diff"><?php foreach ($r['diff'] as [$op, $line]): ?><span class="diff-<?= ['=' => 'same', '-' => 'del', '+' => 'add', '…' => 'gap'][$op] ?>"><?= $op === '…' ? View::e($line !== '' ? $line : '…') : View::e(($op === '=' ? '  ' : $op . ' ') . $line) ?></span><?php endforeach; ?></pre></td>
+                <?php else: ?>
+                    <td><?= $r['old'] !== '' ? View::e($r['old']) : '<span class="muted">empty</span>' ?></td>
+                    <td><?= $r['new'] !== '' ? View::e($r['new']) : '<span class="muted">empty</span>' ?></td>
+                <?php endif; ?>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <?php if ($canEditJs): ?>
+    <div class="form-actions">
+        <form method="post" action="<?= View::e($base) ?>content/<?= (int) $item['id'] ?>/changes-reject"><?= Csrf::field() ?><button class="btn btn-danger" data-confirm-click="Reject these changes? The assistant's proposal is discarded.">Reject changes</button></form>
+        <form method="post" action="<?= View::e($base) ?>content/<?= (int) $item['id'] ?>/changes-approve"><?= Csrf::field() ?><button class="btn btn-primary">Approve and publish changes</button></form>
+    </div>
+    <?php else: ?><p class="small"><strong>An administrator must approve them.</strong></p><?php endif; ?>
+</div>
+<?php endif; ?>
+
 <form method="post" action="<?= View::e($base) ?>content/save" class="content-form" id="content-form"
       data-site-url="<?= View::e($siteUrl) ?>" data-site-name="<?= View::e($siteName) ?>" data-title-template="<?= View::e($titleTemplate) ?>">
     <?= Csrf::field() ?>

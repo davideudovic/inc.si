@@ -38,7 +38,7 @@ final class ContentController extends AdminController
 
         $s = $db->prepare(
             "SELECT c.id, c.title, c.path, c.status, c.created_at, c.updated_at, c.published_at, c.meta_title, c.meta_description, c.robots,
-                    c.pending_js IS NOT NULL AS awaiting_js, c.pending_publish,
+                    c.pending_js IS NOT NULL AS awaiting_js, c.pending_publish, c.pending_changes IS NOT NULL AS awaiting_changes,
                     cat.name AS category, cat.noindex AS cat_noindex, par.id AS parent_id, par.title AS parent_title,
                     IF(fm.kind = 'image', fm.path, NULL) AS thumb, fm.alt AS thumb_alt,
                     u.id AS author_id, u.name AS author, am.path AS author_avatar
@@ -98,6 +98,7 @@ final class ContentController extends AdminController
             'authors' => \App\Cms\Authors::options(),
             'profileOf' => $item['id'] ? \App\Cms\Authors::forProfile((int) $item['id']) : null,
             'review' => $this->review($item),
+            'proposal' => $this->proposal($item),
         ]);
     }
 
@@ -111,6 +112,56 @@ final class ContentController extends AdminController
         $k->execute([(int) $item['pending_key_id']]);
         return ['js' => (string) $item['pending_js'], 'current' => (string) $item['js'], 'publish' => (bool) $item['pending_publish'],
                 'at' => $item['pending_at'], 'key' => $k->fetchColumn() ?: 'an API key', 'flags' => \App\Cms\CodeGuard::jsFlags((string) $item['pending_js'])];
+    }
+
+    /** Changes to a published item proposed through the API (key with "changes to published content wait for approval"). */
+    private function proposal(array $item): ?array
+    {
+        $p = ($item['pending_changes'] ?? null) !== null ? json_decode((string) $item['pending_changes'], true) : null;
+        if (!$p || empty($p['fields'])) {
+            return null;
+        }
+        $k = Database::connection()->prepare('SELECT name FROM api_keys WHERE id = ?');
+        $k->execute([(int) $p['key_id']]);
+        $labels = ['title' => 'Title', 'slug' => 'Slug', 'path' => 'URL', 'parent_id' => 'Parent page', 'category_id' => 'Section', 'excerpt' => 'Excerpt',
+                   'body' => 'Content', 'css' => 'Page CSS', 'author_id' => 'Author', 'status' => 'Status', 'meta_title' => 'Meta title',
+                   'meta_description' => 'Meta description', 'focus_keyword' => 'Focus keyword', 'featured_media_id' => 'Featured image', 'published_at' => 'Published at'];
+        $rows = [];
+        foreach ($p['fields'] as $f => $v) {
+            $rows[] = ['label' => $labels[$f] ?? $f, 'field' => $f, 'old' => (string) ($item[$f] ?? ''), 'new' => (string) $v,
+                       'diff' => in_array($f, ['body', 'css'], true) ? \App\Cms\TextDiff::lines((string) ($item[$f] ?? ''), (string) $v) : null];
+        }
+        return ['key' => $k->fetchColumn() ?: 'an API key', 'at' => $p['at'] ?? null, 'rows' => $rows];
+    }
+
+    /** Apply (or discard) the proposed changes. Logged in the API log with the replaced version, so it can be undone there. */
+    public function reviewChanges(int $id, bool $approve): void
+    {
+        $this->requireCsrf();
+        if (!$this->canEditJs()) {
+            $this->redirect("content/{$id}/edit/", null, 'Only administrators may approve changes from the API.');
+        }
+        $item = ContentRepo::find($id) ?? $this->redirect('content/', null, 'Content not found.');
+        $p = $item['pending_changes'] !== null ? json_decode((string) $item['pending_changes'], true) : null;
+        if (!$p || empty($p['fields'])) {
+            $this->redirect("content/{$id}/edit/", null, 'No changes wait for approval.');
+        }
+        $db = Database::connection();
+        $cols = ['category_id', 'parent_id', 'title', 'slug', 'path', 'excerpt', 'body', 'css', 'author_id', 'status', 'meta_title',
+                 'meta_description', 'focus_keyword', 'featured_media_id', 'published_at'];
+        $fields = array_intersect_key((array) $p['fields'], array_flip($cols));
+        if ($approve && $fields) {
+            $db->prepare('UPDATE content SET ' . implode(', ', array_map(fn($c) => "{$c} = ?", array_keys($fields))) . ', pending_changes = NULL WHERE id = ?')
+               ->execute([...array_values($fields), $id]);
+            ContentRepo::afterChange($id, array_merge($item, $fields), $item);
+        } else {
+            $db->prepare('UPDATE content SET pending_changes = NULL WHERE id = ?')->execute([$id]);
+        }
+        $what = $approve ? 'Approved API changes (' . implode(', ', array_keys($fields)) . ')' : 'Rejected API changes';
+        $db->prepare('INSERT INTO api_log (key_id, method, path, status, content_id, summary, before_json, ip, created_at) VALUES (NULL, ?, ?, 200, ?, ?, ?, ?, UTC_TIMESTAMP())')
+           ->execute(['ADMIN', $approve ? 'approve-changes' : 'reject-changes', $id, mb_substr("{$what} of \"{$item['title']}\" (by {$this->user['email']})", 0, 255),
+                      $approve ? json_encode($item, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null, $_SERVER['REMOTE_ADDR'] ?? null]);
+        $this->redirect("content/{$id}/edit/", $approve ? 'Changes approved: they are live now. The previous version is in the API log (Restore).' : 'Changes rejected. The page stays as it was.');
     }
 
     /** Approve (or reject) the pending JavaScript; approving also publishes when the assistant asked for it. Logged in the API log, so it can be undone. */

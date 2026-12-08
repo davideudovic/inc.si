@@ -33,10 +33,8 @@ $apiBase = ($baseUrl ?: 'https://inc.si') . '/api/v1';
         . "2. Nato pokliči GET {$apiBase}/elements in uporabljaj samo komponente od tam.\n"
         . "3. Pri vsakem odgovoru preveri polje \"warnings\" in popravi, kar je navedeno.\n"
         . "4. Ko končaš, mi sporoči naslov, status in povezavo edit_url za pregled v adminu.\n"
-        . "Urejaš lahko tudi samodejna zaporedja e-poštnih sporočil po oddaji obrazcev (GET {$apiBase}/automations), npr. povezavo do e-knjige in nadaljevanja.\n\n"
-        . (!empty($new['can_publish'])
-            ? "Tvoj ključ sme objavljati, a nove vsebine shrani kot osnutek (draft), razen če te izrecno prosim za objavo.\n"
-            : "Tvoj ključ sme ustvarjati in urejati samo osnutke (draft). Objavim jih jaz.\n")
+        . "Tvoje pravice so v navodilih in v GET {$apiBase} (polje key.permissions). Zahteve izven njih API zavrne (403); v tem primeru mi to sporoči.\n"
+        . "Nove vsebine shrani kot osnutek (draft), razen če te izrecno prosim za objavo in ti ključ to dovoli.\n"
         . "Dostop velja 1 uro, nato ga lahko podaljšam. Ničesar ne moreš izbrisati.\n"
         . "Žetona ne zapisuj v vsebino, datoteke ali kodo in ga ne deli naprej.\n\n"
         . "Ko si pripravljen, potrdi, da si prebral navodila, in počakaj na mojo nalogo.";
@@ -50,7 +48,7 @@ $apiBase = ($baseUrl ?: 'https://inc.si') . '/api/v1';
 
 <?php $keyTable = function (array $rows) use ($base, $left) { ob_start(); ?>
 <table class="table">
-    <thead><tr><th>Assistant</th><th>Access</th><th>May publish</th><th>Last used</th><th>Requests</th><th></th></tr></thead>
+    <thead><tr><th>Assistant</th><th>Access</th><th>Permissions</th><th>Last used</th><th>Requests</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $k): $st = ApiKeys::state($k); $act = $base . 'api/keys/' . (int) $k['id'] . '/'; ?>
         <tr>
@@ -62,16 +60,12 @@ $apiBase = ($baseUrl ?: 'https://inc.si') . '/api/v1';
                 'expired' => '<span class="badge badge-muted">Expired</span><br>' . View::e($left($k['expires_at'])),
                 default => '<span class="badge badge-danger">Revoked</span><br>' . View::e(Format::date($k['revoked_at'], true)),
             } ?></td>
-            <td class="small"><?= $k['can_publish'] ? '<span class="badge badge-warn">Yes</span>' : 'Drafts only' ?></td>
+            <td class="small"><ul class="api-perm-list"><?php foreach (ApiKeys::describe($k) as $line): ?><li><?= View::e($line) ?></li><?php endforeach; ?></ul></td>
             <td class="small"><?= $k['last_used_at'] ? View::e(Format::date($k['last_used_at'], true)) . '<br><span class="muted mono">' . View::e((string) $k['last_ip']) . '</span>' : '<span class="muted">Never</span>' ?></td>
             <td><a href="<?= View::e($base) ?>api/log/?key=<?= (int) $k['id'] ?>"><?= Format::number((int) $k['requests']) ?></a></td>
             <td class="actions"><div class="api-actions">
             <?php if ($st !== 'revoked'): ?>
-                <?php if ($k['can_publish']): ?>
-                    <form method="post" action="<?= View::e($act) ?>publish-off"><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Allow drafts only</button></form>
-                <?php else: ?>
-                    <form method="post" action="<?= View::e($act) ?>publish-on" data-confirm="Let &quot;<?= View::e($k['name']) ?>&quot; publish content and change published pages without review?"><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Allow publishing</button></form>
-                <?php endif; ?>
+                <a class="btn btn-sm btn-secondary" href="<?= View::e($act) ?>permissions/">Edit permissions</a>
                 <?php if ($st === 'permanent'): ?>
                     <form method="post" action="<?= View::e($act) ?>limit"><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Limit to 1 hour</button></form>
                 <?php else: ?>
@@ -102,8 +96,8 @@ $previous = array_values(array_filter($keys, fn($k) => !in_array(ApiKeys::state(
             <?= Csrf::field() ?>
             <h2>Create a key</h2>
             <label class="field"><span>Name</span><input type="text" name="name" maxlength="120" required placeholder="Claude - David"><p class="help">Which assistant and who uses it. Shown in the log.</p></label>
-            <label class="check"><input type="checkbox" name="can_publish" value="1"> May publish and change published content (without it: drafts only, a person publishes)</label>
-            <p class="help">The assistant names the author for each publication itself. Page JavaScript from any key always waits for an administrator's approval; HTML and CSS are published directly by keys with this permission.</p>
+            <?php $p = []; include __DIR__ . '/_perms.php'; ?>
+            <p class="help">The defaults suit an outside author: own drafts only, changes to live content reviewed, no e-mail automations. Change them any time with "Edit permissions".</p>
             <div class="form-actions"><button class="btn btn-primary">Create key for 1 hour</button></div>
         </form>
     </div>

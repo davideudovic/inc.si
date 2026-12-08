@@ -15,16 +15,109 @@ final class ApiKeys
 {
     public const TRIAL_MINUTES = 60;
 
+    /** Permission columns and their defaults for a new key (safe for an outside author). */
+    public const DEFAULTS = ['can_publish' => 0, 'author_id' => null, 'can_create' => 1, 'edit_scope' => 'own', 'categories' => '',
+                             'can_automations' => 0, 'review_live' => 1, 'lock_seo' => 1, 'notify_admins' => 0, 'daily_limit' => null];
+    public const EDIT_SCOPES = ['none' => 'Nothing (not even its own drafts)', 'own' => 'Only what this key created',
+                                'author' => 'Only content of the fixed author', 'all' => 'All content'];
+
     /** @return array{0:int,1:string,2:string} [id, public id, secret] */
-    public static function create(string $name, bool $canPublish, ?int $createdBy): array
+    public static function create(string $name, array $perms, ?int $createdBy): array
     {
+        $perms = self::cleanPerms($perms);
         $public = 'inc_pk_' . bin2hex(random_bytes(8));
         $secret = 'inc_sk_' . bin2hex(random_bytes(24));
+        $cols = array_keys($perms);
         Database::connection()->prepare(
-            'INSERT INTO api_keys (name, public_id, secret_hash, secret_hint, can_publish, expires_at, created_by)
-             VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP() + INTERVAL ' . self::TRIAL_MINUTES . ' MINUTE, ?)'
-        )->execute([mb_substr($name, 0, 120), $public, hash('sha256', $secret), substr($secret, -4), (int) $canPublish, $createdBy]);
+            'INSERT INTO api_keys (name, public_id, secret_hash, secret_hint, ' . implode(', ', $cols) . ', expires_at, created_by)
+             VALUES (?, ?, ?, ?, ' . implode(', ', array_fill(0, count($cols), '?')) . ', UTC_TIMESTAMP() + INTERVAL ' . self::TRIAL_MINUTES . ' MINUTE, ?)'
+        )->execute([mb_substr($name, 0, 120), $public, hash('sha256', $secret), substr($secret, -4), ...array_values($perms), $createdBy]);
         return [(int) Database::connection()->lastInsertId(), $public, $secret];
+    }
+
+    public static function savePerms(int $id, array $perms): void
+    {
+        $perms = self::cleanPerms($perms);
+        Database::connection()->prepare('UPDATE api_keys SET ' . implode(', ', array_map(fn($c) => "{$c} = ?", array_keys($perms))) . ' WHERE id = ?')
+            ->execute([...array_values($perms), $id]);
+    }
+
+    /** Validated permission columns from form input (or a key row). */
+    public static function cleanPerms(array $in): array
+    {
+        $p = [];
+        foreach (self::DEFAULTS as $k => $def) {
+            $p[$k] = array_key_exists($k, $in) ? $in[$k] : $def;
+        }
+        foreach (['can_publish', 'can_create', 'can_automations', 'review_live', 'lock_seo', 'notify_admins'] as $k) {
+            $p[$k] = (int) (bool) $p[$k];
+        }
+        $p['author_id'] = (int) $p['author_id'] ?: null;
+        if ($p['author_id']) {
+            $q = Database::connection()->prepare('SELECT COUNT(*) FROM users WHERE id = ?');
+            $q->execute([$p['author_id']]);
+            $p['author_id'] = $q->fetchColumn() ? $p['author_id'] : null;
+        }
+        $p['edit_scope'] = array_key_exists((string) $p['edit_scope'], self::EDIT_SCOPES) ? (string) $p['edit_scope'] : 'own';
+        if ($p['edit_scope'] === 'author' && !$p['author_id']) {
+            $p['edit_scope'] = 'own'; // "the fixed author" needs one
+        }
+        $cats = is_array($p['categories']) ? $p['categories'] : explode(',', (string) $p['categories']);
+        $cats = array_values(array_intersect(ApiGuide::CATEGORY_SLUGS, array_map('trim', $cats)));
+        $p['categories'] = count($cats) === count(ApiGuide::CATEGORY_SLUGS) ? '' : implode(',', $cats);
+        $p['daily_limit'] = (int) $p['daily_limit'] > 0 ? min(1000, (int) $p['daily_limit']) : null;
+        return $p;
+    }
+
+    /** Category slugs the key may work in. */
+    public static function categories(array $k): array
+    {
+        return ($k['categories'] ?? '') === '' ? ApiGuide::CATEGORY_SLUGS : array_values(array_filter(explode(',', (string) $k['categories'])));
+    }
+
+    /** May this key change this existing item (ignoring publish/approval rules)? */
+    public static function mayEdit(array $k, array $item, ?string $categorySlug): bool
+    {
+        if (!$categorySlug || !in_array($categorySlug, self::categories($k), true)) {
+            return false;
+        }
+        return match ($k['edit_scope'] ?? 'own') {
+            'all' => true,
+            'author' => $k['author_id'] && (int) $item['author_id'] === (int) $k['author_id'],
+            'own' => (int) ($item['created_by_key_id'] ?? 0) === (int) $k['id'],
+            default => false,
+        };
+    }
+
+    /** New items in the last 24 hours (daily limit). */
+    public static function createdToday(int $id): int
+    {
+        $q = Database::connection()->prepare('SELECT COUNT(*) FROM content WHERE created_by_key_id = ? AND created_at > UTC_TIMESTAMP() - INTERVAL 24 HOUR');
+        $q->execute([$id]);
+        return (int) $q->fetchColumn();
+    }
+
+    /** Plain-English list of what the key may do (admin, API instructions, GET /api/v1). @return list<string> */
+    public static function describe(array $k): array
+    {
+        $author = null;
+        if ($k['author_id']) {
+            $q = Database::connection()->prepare('SELECT name FROM users WHERE id = ?');
+            $q->execute([(int) $k['author_id']]);
+            $author = $q->fetchColumn() ?: null;
+        }
+        $cats = self::categories($k);
+        return array_values(array_filter([
+            $author ? "Author: always {$author} (fixed)" : 'Author: chosen for each publication',
+            $k['can_create'] ? 'May create new content' . ($k['daily_limit'] ? " (at most {$k['daily_limit']} per 24 hours)" : '') : 'May not create new content',
+            'May edit: ' . mb_strtolower(self::EDIT_SCOPES[$k['edit_scope']] ?? 'nothing'),
+            'Sections: ' . (count($cats) === count(ApiGuide::CATEGORY_SLUGS) ? 'all' : implode(', ', $cats)),
+            $k['can_publish'] ? 'May publish' : 'Drafts only (a person publishes)',
+            $k['review_live'] ? 'Changes to published content wait for approval' : null,
+            $k['lock_seo'] ? 'URL of existing content locked' : null,
+            $k['can_automations'] ? 'May edit e-mail automations and read forms' : 'No access to forms and e-mail automations',
+            $k['notify_admins'] ? 'Administrators get an e-mail on every change' : null,
+        ]));
     }
 
     public static function find(int $id): ?array

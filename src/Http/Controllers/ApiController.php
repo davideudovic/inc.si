@@ -10,17 +10,16 @@ use App\Cms\CodeGuard;
 use App\Cms\ContentRepo;
 use App\Cms\HtmlGuard;
 use App\Cms\MediaLibrary;
-use App\Cms\PageAssets;
 use App\Core\Config;
 use App\Core\Database;
 use App\Core\Icons;
-use App\Core\Redirects;
 use App\Core\Settings;
 use App\Core\Slug;
 
 /**
  * REST API for AI assistants: /api/v1/… (keys in Admin → API). JSON in, JSON out.
- * Articles and pages: list, read, create, update (never delete). Media: list, read, upload, alt text.
+ * Articles and pages: list, read, create, update (never delete), within the key's permissions (ApiKeys: author, create, edit scope,
+ * sections, publish, approval of changes to live content, URL lock, daily limit, automations, e-mail to admins). Media: list, read, upload, alt text.
  * E-mail automations (the e-mails sent after a form): list, read, create, update (never delete).
  * Every request is logged in api_log; updates keep the previous content row there (Restore in the admin).
  */
@@ -61,10 +60,14 @@ final class ApiController
             $this->fail(428, 'read_instructions_first', 'Read the instructions first: GET /api/v1/instructions. They explain how to publish and the site\'s graphic identity.');
         }
         $m = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if (in_array($action, ['forms', 'automations', 'automations.one'], true) && !$key['can_automations']) {
+            $this->fail(403, 'forbidden', 'Your key has no access to forms and e-mail automations.');
+        }
         match ($action) {
             'index' => $this->index(),
             'instructions' => $this->instructions(),
-            'categories' => $this->out(['categories' => array_map(fn($c) => $this->categoryOut($c), ApiGuide::categories())]),
+            'categories' => $this->out(['categories' => array_values(array_map(fn($c) => $this->categoryOut($c),
+                array_filter(ApiGuide::categories(), fn($c) => in_array($c['slug'], ApiKeys::categories($this->key), true))))]),
             'authors' => $this->listAuthors(),
             'elements' => $this->elements(),
             'icons' => $this->icons(),
@@ -137,8 +140,10 @@ final class ApiController
 
     private function listContent(): void
     {
-        $where = ['cat.slug IN (' . implode(',', array_fill(0, count(ApiGuide::CATEGORY_SLUGS), '?')) . ')'];
-        $args = ApiGuide::CATEGORY_SLUGS;
+        $cats = ApiKeys::categories($this->key);
+        [$editSql, $editArgs] = $this->editScopeSql();
+        $where = ['cat.slug IN (' . implode(',', array_fill(0, count($cats), '?')) . ')', "(c.status = 'published' OR {$editSql})"];
+        $args = [...$cats, ...$editArgs];
         if (($cat = (string) ($_GET['category'] ?? '')) !== '') { $where[] = '(cat.slug = ? OR cat.id = ?)'; $args[] = $cat; $args[] = (int) $cat; }
         if (in_array($st = (string) ($_GET['status'] ?? ''), ['draft', 'published'], true)) { $where[] = 'c.status = ?'; $args[] = $st; }
         if (($q = trim((string) ($_GET['q'] ?? ''))) !== '') { $where[] = '(c.title LIKE ? OR c.path LIKE ? OR c.excerpt LIKE ?)'; array_push($args, "%{$q}%", "%{$q}%", "%{$q}%"); }
@@ -148,11 +153,13 @@ final class ApiController
         $db = Database::connection();
         $cnt = $db->prepare("SELECT COUNT(*) FROM content c JOIN categories cat ON cat.id = c.category_id WHERE {$w}");
         $cnt->execute($args);
-        $s = $db->prepare("SELECT c.id, c.title, c.path, c.status, c.excerpt, c.parent_id, c.featured_media_id, c.published_at, c.updated_at, cat.slug AS category
+        $s = $db->prepare("SELECT c.id, c.title, c.path, c.status, c.excerpt, c.parent_id, c.featured_media_id, c.author_id, c.published_at, c.updated_at,
+                                  c.created_by_key_id, c.pending_changes IS NOT NULL AS awaiting_approval, cat.slug AS category
                            FROM content c JOIN categories cat ON cat.id = c.category_id WHERE {$w}
                            ORDER BY c.updated_at DESC LIMIT {$per} OFFSET " . (($page - 1) * $per));
         $s->execute($args);
-        $items = array_map(fn($r) => $r + ['url' => $this->baseUrl() . $r['path']], $s->fetchAll());
+        $items = array_map(fn($r) => ['awaiting_approval' => (bool) $r['awaiting_approval'], 'you_may_edit' => ApiKeys::mayEdit($this->key, $r, $r['category'])] + $r
+            + ['url' => $this->baseUrl() . $r['path']], $s->fetchAll());
         $this->out(['total' => (int) $cnt->fetchColumn(), 'page' => $page, 'per_page' => $per, 'items' => $items]);
     }
 
@@ -164,13 +171,20 @@ final class ApiController
     private function createContent(): void
     {
         $in = $this->body();
+        if (!$this->key['can_create']) {
+            $this->fail(403, 'forbidden', 'Your key may not create new content, only edit what it is allowed to.');
+        }
+        if ($this->key['daily_limit'] && ApiKeys::createdToday((int) $this->key['id']) >= (int) $this->key['daily_limit']) {
+            $this->fail(429, 'daily_limit', "Your key may create at most {$this->key['daily_limit']} new items in 24 hours. Try again later or ask a person to raise the limit.");
+        }
         $cat = $this->category($in['category'] ?? null);
         if (!$cat) {
-            $this->fail(422, 'invalid', 'category is required: one of ' . implode(', ', ApiGuide::CATEGORY_SLUGS) . '.');
+            $this->fail(422, 'invalid', 'category is required: one of ' . implode(', ', ApiKeys::categories($this->key)) . '.');
         }
         if (trim((string) ($in['title'] ?? '')) === '') {
             $this->fail(422, 'invalid', 'title is required.');
         }
+        $fixedWarn = $this->fixedAuthor($in);
         if (empty($in['author_id'])) {
             $this->fail(422, 'invalid', 'author_id is required: choose the author of this publication from GET /api/v1/authors (the company itself is one of them).');
         }
@@ -179,44 +193,136 @@ final class ApiController
                  'published_at' => null, 'path' => '', 'robots' => 'inherit', 'canonical_url' => '', 'css' => '', 'js' => '', 'author_id' => null,
                  'pending_js' => null, 'pending_publish' => 0, 'pending_key_id' => null, 'pending_at' => null];
         [$fields, $warnings] = $this->prepare($in, $base, $cat);
+        $warnings = [...$fixedWarn, ...$warnings];
+        $fields['created_by_key_id'] = (int) $this->key['id'];
         $db = Database::connection();
         $cols = array_keys($fields);
         $db->prepare('INSERT INTO content (' . implode(', ', $cols) . ", robots, canonical_url) VALUES (" . implode(', ', array_fill(0, count($cols), '?')) . ", 'inherit', '')")
            ->execute(array_values($fields));
         $id = (int) $db->lastInsertId();
-        $this->after($id, $fields, null);
+        unset($fields['created_by_key_id']);
+        ContentRepo::afterChange($id, $fields, null);
         $this->logContent = $id;
         $this->logSummary = "Created {$fields['status']}" . ($fields['pending_js'] !== null ? ' (JavaScript awaits approval)' : '') . ' "' . mb_substr($fields['title'], 0, 110) . '"';
+        $this->notifyAdmins('ustvaril', $id, $fields['title'], $fields['status']);
         $this->out(['item' => $this->contentOut(ContentRepo::find($id)), 'warnings' => $warnings], 201);
     }
 
     private function updateContent(int $id): void
     {
         $old = $this->ownContent($id);
+        $oldCat = ContentRepo::category((int) $old['category_id']);
+        if (!ApiKeys::mayEdit($this->key, $old, $oldCat['slug'] ?? null)) {
+            $this->fail(403, 'forbidden', 'Your key may not change this item. It may edit: ' . mb_strtolower(ApiKeys::EDIT_SCOPES[$this->key['edit_scope']] ?? 'nothing') . '.');
+        }
         $in = $this->body();
         if (!array_intersect(array_keys($in), self::WRITABLE)) {
             $this->fail(422, 'invalid', 'Nothing to change. Writable fields: ' . implode(', ', self::WRITABLE) . '.');
         }
-        if ($old['status'] === 'published' && !$this->key['can_publish']) {
+        $live = $old['status'] === 'published';
+        $review = $live && $this->key['review_live'];
+        if ($live && !$review && !$this->key['can_publish']) {
             $this->fail(403, 'forbidden', 'This item is published and your key may only work on drafts. Ask a person to edit it, or to give your key publish permission.');
         }
-        $cat = isset($in['category']) ? $this->category($in['category']) : ContentRepo::category((int) $old['category_id']);
-        if (!$cat || !in_array($cat['slug'], ApiGuide::CATEGORY_SLUGS, true)) {
-            $this->fail(422, 'invalid', 'category must be one of ' . implode(', ', ApiGuide::CATEGORY_SLUGS) . '.');
+        $warnings = $this->fixedAuthor($in, $old);
+        if ($this->key['lock_seo']) {
+            $locked = [];
+            if (array_key_exists('slug', $in) && Slug::make((string) $in['slug']) !== $old['slug']) $locked[] = 'slug';
+            if (array_key_exists('parent_id', $in) && ((int) $in['parent_id'] ?: null) !== ($old['parent_id'] ? (int) $old['parent_id'] : null)) $locked[] = 'parent_id';
+            if (array_key_exists('category', $in) && ($c = $this->category($in['category'])) && (int) $c['id'] !== (int) $old['category_id']) $locked[] = 'category';
+            foreach (['slug', 'parent_id', 'category'] as $k) unset($in[$k]);
+            if ($locked) $warnings[] = 'The URL of existing content is locked for your key: ignored ' . implode(', ', $locked) . '.';
         }
-        [$fields, $warnings] = $this->prepare($in, $old, $cat);
+        // A proposal for a published item builds on the earlier proposal, so several PATCHes add up.
+        $pending = $review ? (json_decode((string) ($old['pending_changes'] ?? ''), true) ?: null) : null;
+        $base = $pending ? array_merge($old, (array) $pending['fields']) : $old;
+        $cat = isset($in['category']) ? $this->category($in['category']) : ContentRepo::category((int) $base['category_id']);
+        if (!$cat) {
+            $this->fail(422, 'invalid', 'category must be one of ' . implode(', ', ApiKeys::categories($this->key)) . '.');
+        }
+        [$fields, $w] = $this->prepare($in, $base, $cat);
+        $warnings = [...$warnings, ...$w];
         $db = Database::connection();
-        $db->prepare('UPDATE content SET ' . implode(', ', array_map(fn($k) => "{$k} = ?", array_keys($fields))) . ' WHERE id = ?')
-           ->execute([...array_values($fields), $id]);
-        $this->after($id, $fields, $old);
         $this->logContent = $id;
         $this->logBefore = json_encode($old, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        if ($review) {
+            // JavaScript keeps its own approval (pending_js); everything else waits in pending_changes.
+            $jsCols = ['js', 'pending_js', 'pending_publish', 'pending_key_id', 'pending_at'];
+            $changes = array_filter(array_diff_key($fields, array_flip($jsCols)), fn($v, $k) => (string) $v !== (string) ($old[$k] ?? ''), ARRAY_FILTER_USE_BOTH);
+            $proposal = $changes ? json_encode(['key_id' => (int) $this->key['id'], 'at' => gmdate('Y-m-d H:i:s'), 'fields' => $changes], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+            $js = array_intersect_key($fields, array_flip($jsCols));
+            $db->prepare('UPDATE content SET pending_changes = ?, ' . implode(', ', array_map(fn($k) => "{$k} = ?", array_keys($js))) . ' WHERE id = ?')
+               ->execute([$proposal, ...array_values($js), $id]);
+            $this->logSummary = 'Proposed changes to published "' . mb_substr($old['title'], 0, 90) . '": ' . ($changes ? implode(', ', array_keys($changes)) : 'none (proposal withdrawn)');
+            $warnings[] = $changes
+                ? 'This item is published: your changes were saved as a proposal and go live when an administrator approves them (awaiting_approval.changes).'
+                : 'Your proposal now matches the live version, so nothing waits for approval.';
+            if ($changes) $this->notifyAdmins('predlagal spremembe objavljene vsebine', $id, $old['title'], 'čaka na odobritev');
+            $this->out(['item' => $this->contentOut(ContentRepo::find($id)), 'changed' => array_keys($changes), 'warnings' => $warnings]);
+        }
+
+        $db->prepare('UPDATE content SET ' . implode(', ', array_map(fn($k) => "{$k} = ?", array_keys($fields))) . ' WHERE id = ?')
+           ->execute([...array_values($fields), $id]);
+        ContentRepo::afterChange($id, $fields, $old);
         $changed = array_keys(array_filter($fields, fn($v, $k) => (string) $v !== (string) ($old[$k] ?? ''), ARRAY_FILTER_USE_BOTH));
         $this->logSummary = 'Updated "' . mb_substr($fields['title'], 0, 100) . '": ' . ($changed ? implode(', ', $changed) : 'no changes');
         if ($old['status'] === 'published' && $old['path'] !== $fields['path']) {
             $warnings[] = "URL changed: a 301 redirect from {$old['path']} was created.";
         }
+        if ($changed) $this->notifyAdmins('spremenil', $id, $fields['title'], $fields['status']);
         $this->out(['item' => $this->contentOut(ContentRepo::find($id)), 'changed' => $changed, 'warnings' => $warnings]);
+    }
+
+    /** Fixed author of the key: fill it in, refuse another. Returns warnings. */
+    private function fixedAuthor(array &$in, ?array $old = null): array
+    {
+        if (!$this->key['author_id']) {
+            return [];
+        }
+        $w = [];
+        if (array_key_exists('author_id', $in) && (int) $in['author_id'] !== (int) $this->key['author_id']) {
+            $w[] = 'The author is fixed for your key: author_id was ignored.';
+        }
+        if ($old === null) {
+            $in['author_id'] = (int) $this->key['author_id'];
+        } else {
+            unset($in['author_id']); // existing items keep their author
+        }
+        return $w;
+    }
+
+    /** SQL (alias c) for "content this key may edit". @return array{0:string,1:list<int>} */
+    private function editScopeSql(): array
+    {
+        return match ($this->key['edit_scope']) {
+            'all' => ['1=1', []],
+            'author' => ['c.author_id = ?', [(int) $this->key['author_id']]],
+            'own' => ['c.created_by_key_id = ?', [(int) $this->key['id']]],
+            default => ['0=1', []],
+        };
+    }
+
+    /** E-mail to the administrators when the key has "notify_admins" on. Never stops the request. */
+    private function notifyAdmins(string $did, int $id, string $title, string $status): void
+    {
+        if (!$this->key['notify_admins']) {
+            return;
+        }
+        try {
+            $to = Database::connection()->query("SELECT email FROM users WHERE role = 'admin' AND is_active = 1 AND email <> ''")->fetchAll(\PDO::FETCH_COLUMN);
+            if (!$to) {
+                return;
+            }
+            $edit = $this->baseUrl() . Config::get('app.admin_path') . "/content/{$id}/edit/";
+            $statusSl = ['draft' => 'osnutek', 'published' => 'objavljeno'][$status] ?? $status;
+            \App\Core\Mailer::send(array_values($to), "inc.si API: {$this->key['name']} je {$did} \"" . mb_substr($title, 0, 80) . '"',
+                "Ključ API \"{$this->key['name']}\" je {$did} vsebino.\n\nNaslov: {$title}\nStatus: {$statusSl}\n\nPreglej: {$edit}\n"
+                . "Vse zahteve ključa: " . $this->baseUrl() . Config::get('app.admin_path') . '/api/log/?key=' . (int) $this->key['id'] . "\n\n"
+                . "Obvestila za ta ključ izklopite v Admin > API > Permissions.");
+        } catch (\Throwable) {
+            // the change is saved either way; a mail problem must not fail the API call
+        }
     }
 
     /** Validate input on top of $old; returns the columns to write and warnings. */
@@ -370,30 +476,13 @@ final class ApiController
         return $s;
     }
 
-    /** Same follow-up as the admin editor: redirects, media usage, page assets. */
-    private function after(int $id, array $f, ?array $old): void
-    {
-        $db = Database::connection();
-        if ($old && $old['status'] === 'published' && $old['path'] !== $f['path']) {
-            Redirects::auto($old['path'], $f['path']);
-        }
-        if ($old && $old['path'] !== $f['path']) {
-            ContentRepo::rebuildChildPaths($id);
-        }
-        if ($f['status'] === 'published') {
-            $db->prepare('DELETE FROM redirects WHERE source_path = ?')->execute([$f['path']]);
-            $db->prepare('DELETE FROM not_found_log WHERE path = ?')->execute([$f['path']]);
-        }
-        ContentRepo::syncMediaUsage($id, $f['featured_media_id'], $f['body']);
-        PageAssets::purge($id);
-    }
-
     private function ownContent(int $id): array
     {
         $c = ContentRepo::find($id);
         $cat = $c ? ContentRepo::category((int) $c['category_id']) : null;
-        if (!$c || !$cat || !in_array($cat['slug'], ApiGuide::CATEGORY_SLUGS, true)) {
-            $this->fail(404, 'not_found', "No article or page with id {$id}.");
+        if (!$c || !$cat || !in_array($cat['slug'], ApiKeys::categories($this->key), true)
+            || ($c['status'] !== 'published' && !ApiKeys::mayEdit($this->key, $c, $cat['slug']))) {
+            $this->fail(404, 'not_found', "No article or page with id {$id} that your key may see.");
         }
         return $c;
     }
@@ -401,6 +490,9 @@ final class ApiController
     private function category(mixed $v): ?array
     {
         foreach (ApiGuide::categories() as $c) {
+            if (!in_array($c['slug'], ApiKeys::categories($this->key), true)) {
+                continue;
+            }
             if ((string) $v === $c['slug'] || (is_numeric($v) && (int) $v === (int) $c['id'])) {
                 return ContentRepo::category((int) $c['id']);
             }
@@ -417,7 +509,11 @@ final class ApiController
             'meta_title' => $c['meta_title'], 'meta_description' => $c['meta_description'], 'focus_keyword' => $c['focus_keyword'],
             'featured_media_id' => $c['featured_media_id'] ? (int) $c['featured_media_id'] : null,
             'author_id' => $c['author_id'] ? (int) $c['author_id'] : null, 'css' => (string) $c['css'], 'js' => (string) $c['js'],
-            'awaiting_approval' => $c['pending_js'] !== null ? ['js' => $c['pending_js'], 'publish_when_approved' => (bool) $c['pending_publish'], 'since' => $c['pending_at'] . 'Z'] : null,
+            'awaiting_approval' => $c['pending_js'] !== null || $c['pending_changes'] !== null ? array_filter([
+                'js' => $c['pending_js'], 'publish_when_approved' => $c['pending_js'] !== null ? (bool) $c['pending_publish'] : null,
+                'changes' => $c['pending_changes'] !== null ? (json_decode((string) $c['pending_changes'], true)['fields'] ?? null) : null,
+                'since' => ($c['pending_at'] ?: (json_decode((string) $c['pending_changes'], true)['at'] ?? null)) . 'Z',
+            ], fn($v) => $v !== null) : null,
             'published_at' => $c['published_at'], 'updated_at' => $c['updated_at'],
             'url' => $this->baseUrl() . $c['path'] . ($c['status'] === 'published' ? '' : ' (draft: not public yet)'),
             'edit_url' => $this->baseUrl() . Config::get('app.admin_path') . '/content/' . (int) $c['id'] . '/edit/',
@@ -426,13 +522,16 @@ final class ApiController
 
     private function listAuthors(): void
     {
-        $rows = Database::connection()->query(
+        $q = Database::connection()->prepare(
             "SELECT u.id, u.name, u.job_title, u.is_organization, c.path FROM users u
-             LEFT JOIN content c ON c.id = u.profile_content_id AND c.status = 'published' ORDER BY u.is_organization, u.name"
-        )->fetchAll();
+             LEFT JOIN content c ON c.id = u.profile_content_id AND c.status = 'published' WHERE (? = 0 OR u.id = ?) ORDER BY u.is_organization, u.name"
+        );
+        $q->execute([(int) $this->key['author_id'], (int) $this->key['author_id']]);
+        $rows = $q->fetchAll();
         $this->out(['authors' => array_map(fn($u) => ['id' => (int) $u['id'], 'name' => $u['name'] ?: 'Uporabnik #' . $u['id'], 'job_title' => $u['job_title'],
             'is_company' => (bool) $u['is_organization'], 'profile_url' => $u['path'] ? $this->baseUrl() . $u['path'] : null], $rows),
-            'how_to_use' => 'Every publication needs an author: send author_id when creating (and to change it). Ask the person who the author is if it is not clear.']);
+            'how_to_use' => $this->key['author_id'] ? 'The author is fixed for your key: everything you write is published under this author.'
+                : 'Every publication needs an author: send author_id when creating (and to change it). Ask the person who the author is if it is not clear.']);
     }
 
     private function author(int $id): bool
@@ -737,7 +836,8 @@ final class ApiController
     private function keyOut(): array
     {
         return ['name' => $this->key['name'], 'public_id' => $this->key['public_id'], 'status' => ApiKeys::state($this->key),
-                'expires_at' => $this->key['expires_at'] ? $this->key['expires_at'] . 'Z' : null, 'can_publish' => (bool) $this->key['can_publish']];
+                'expires_at' => $this->key['expires_at'] ? $this->key['expires_at'] . 'Z' : null, 'can_publish' => (bool) $this->key['can_publish'],
+                'permissions' => ApiKeys::describe($this->key)];
     }
 
     private function body(): array

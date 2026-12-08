@@ -13,7 +13,7 @@ use App\Core\Settings;
  */
 final class ApiGuide
 {
-    public const VERSION = '1.3';
+    public const VERSION = '1.4';
     /** Design-system sections included (as text) in the instructions, in this order. */
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
@@ -51,6 +51,11 @@ TXT;
             . "## 1. Your access\n\n"
             . "- Key: **{$key['name']}** (`{$key['public_id']}`), status: {$state}, expires: {$expires}.\n"
             . "- {$publish}\n"
+            . "- Your permissions (set by an administrator; requests outside them are refused with HTTP 403):\n"
+            . implode('', array_map(fn($l) => "  - {$l}\n", ApiKeys::describe($key)))
+            . ($key['review_live'] ? "- Changes to a **published** item are not applied right away: they are saved as a proposal (`awaiting_approval.changes`) and go live when an administrator approves them. Further PATCHes add to the same proposal.\n" : '')
+            . ($key['author_id'] ? "- The author is fixed for your key: you don't need to send `author_id`; a different one is ignored.\n" : '')
+            . ($key['lock_seo'] ? "- The URL of existing content is locked: `slug`, `parent_id` and `category` of an existing item are ignored. Choose them well when creating.\n" : '')
             . "- You can never delete anything. To take a page offline, a key with publish permission sets its status to \"draft\".\n"
             . "- Every change is logged, and the previous version of edited content is kept so a person can restore it.\n"
             . "- Limit: 120 requests per minute.\n\n"
@@ -59,18 +64,18 @@ TXT;
             . "2. Get the building blocks: `GET /api/v1/elements` (list) and `GET /api/v1/elements?id=c-faq` (one component with its HTML). Copy component markup exactly; only change the texts, links and images.\n"
             . "3. Look at existing content first: `GET /api/v1/content?category=novice&q=…`. Avoid duplicates; link related articles with relative links.\n"
             . "4. Upload images: `POST /api/v1/media` (multipart field `file`, or JSON `{\"filename\",\"data_base64\",\"alt\"}`). Use the returned `id` as `featured_media_id` and its `html` inside the body.\n"
-            . "5. Choose the author: `GET /api/v1/authors`. Every publication needs `author_id`; ask the person who the author is if it is not clear.\n"
+            . ($key['author_id'] ? "5. The author is fixed for your key (`GET /api/v1/authors` shows it).\n" : "5. Choose the author: `GET /api/v1/authors`. Every publication needs `author_id`; ask the person who the author is if it is not clear.\n")
             . "6. Create: `POST /api/v1/content` with JSON. Edit: `PATCH /api/v1/content/{id}` (or POST to the same URL) with only the fields you change.\n"
             . "7. Check the response: `warnings` lists problems (unknown classes, missing alt, em dashes replaced, …). Fix them with another PATCH.\n"
             . "8. Report back to the person: title, status and `edit_url` (where they review and publish it).\n\n"
-            . "E-mails: the automatic e-mails after a form are *automations*. Each automation is a **sequence**: it starts when its form is sent and holds one or more e-mails (`steps`) in order. "
+            . (!$key['can_automations'] ? "E-mails and forms: your key has no access to forms and e-mail automations.\n\n" : "E-mails: the automatic e-mails after a form are *automations*. Each automation is a **sequence**: it starts when its form is sent and holds one or more e-mails (`steps`) in order. "
             . "List the forms with `GET /api/v1/forms`, the automations with `GET /api/v1/automations`, read one with `GET /api/v1/automations/{id}` and change it with `PATCH /api/v1/automations/{id}`. "
             . "Automation fields: `name` (internal), `form_key` (the form that starts it), `is_active`, `stop_on_forms` (form keys that end the sequence for a person who also sends them, default `posvet`), `steps`. "
             . "Each step: `id` (keep it to change an existing e-mail; leave it out for a new one), `delay_minutes` (step 1: after the form, 0 = right away; every later step: after the previous e-mail), "
             . "`requires_marketing`, `subject`, `body` (plain text, not HTML), `file_media_ids` (up to 5 PDFs from the media library, sent as download links). "
             . "When you send `steps`, send the whole list in sending order: e-mails you leave out are removed. Steps after the first are follow-ups: they only go to people with marketing consent and get an unsubscribe link. "
             . "Placeholders: " . implode(' ', Automations::PLACEHOLDERS) . " (`{prenos}` = the download links, `{odjava}` = unsubscribe link). "
-            . ($key['can_publish'] ? "Your key may switch automations on and off and edit active ones; do so only when asked." : "Your key may create and edit inactive automations only; active ones are read-only for you.") . "\n\n"
+            . ($key['can_publish'] ? "Your key may switch automations on and off and edit active ones; do so only when asked." : "Your key may create and edit inactive automations only; active ones are read-only for you.") . "\n\n")
             . "HTML and CSS only: a key that may publish publishes directly. JavaScript (`js`): it never runs until an administrator approves it in the admin; if you ask to publish an item that has new JavaScript, "
             . "it stays a draft and is published when they approve (`awaiting_approval` in the response). Changed JavaScript on a published page waits the same way while the page keeps its previous JavaScript. "
             . "Executable code in the body (<script>, onclick=…, javascript: links, foreign iframes and forms, meta refresh) is removed, CSS that loads other sites or runs code is removed, and input that looks like "

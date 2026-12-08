@@ -41,6 +41,8 @@ $r->post("{$a}/content/save",         fn() => (new C\ContentController())->save(
 $r->post("{$a}/content/{id}/delete",  fn($id) => (new C\ContentController())->delete($id));
 $r->post("{$a}/content/{id}/js-approve", fn($id) => (new C\ContentController())->reviewJs((int) $id, true));
 $r->post("{$a}/content/{id}/js-reject",  fn($id) => (new C\ContentController())->reviewJs((int) $id, false));
+$r->post("{$a}/content/{id}/changes-approve", fn($id) => (new C\ContentController())->reviewChanges((int) $id, true));
+$r->post("{$a}/content/{id}/changes-reject",  fn($id) => (new C\ContentController())->reviewChanges((int) $id, false));
 
 $r->get("{$a}/templates/",             fn() => (new C\TemplateController())->index());
 $r->get("{$a}/templates/new/",         fn() => (new C\TemplateController())->create());
@@ -89,6 +91,8 @@ $r->post("{$a}/forms/{id}/delete",           fn($id) => (new C\FormsController()
 $r->get("{$a}/api/",                     fn() => (new C\ApiAdminController())->index());
 $r->post("{$a}/api/keys/create",         fn() => (new C\ApiAdminController())->create());
 $r->get("{$a}/api/keys/{id}/permanent/", fn($id) => (new C\ApiAdminController())->confirmPermanent((int) $id));
+$r->get("{$a}/api/keys/{id}/permissions/", fn($id) => (new C\ApiAdminController())->permissions((int) $id));
+$r->post("{$a}/api/keys/{id}/permissions", fn($id) => (new C\ApiAdminController())->savePermissions((int) $id));
 foreach (['extend', 'permanent', 'limit', 'revoke', 'publish-on', 'publish-off'] as $act) {
     $r->post("{$a}/api/keys/{id}/{$act}", fn($id) => (new C\ApiAdminController())->keyAction((int) $id, $act));
 }
