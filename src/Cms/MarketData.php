@@ -298,16 +298,18 @@ final class MarketData
 
     private static function http(string $url): string
     {
-        $ctx = stream_context_create(['http' => ['timeout' => 20, 'user_agent' => self::UA, 'ignore_errors' => true, 'follow_location' => 1]]);
-        $body = @file_get_contents($url, false, $ctx);
-        $status = 0;
-        foreach ($http_response_header ?? [] as $h) {
-            if (preg_match('#^HTTP/\S+\s+(\d+)#', $h, $m)) {
-                $status = (int) $m[1];
-            }
-        }
-        if ($body === false || $status !== 200) {
-            throw new \RuntimeException(parse_url($url, PHP_URL_HOST) . " HTTP {$status}");
+        // curl: shared hosting often has allow_url_fopen off, so file_get_contents() can not open URLs there
+        $c = curl_init($url);
+        curl_setopt_array($c, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+            CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 20, CURLOPT_USERAGENT => self::UA,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
+        ]);
+        $body = curl_exec($c);
+        $status = (int) curl_getinfo($c, CURLINFO_HTTP_CODE);
+        $error = curl_error($c);
+        if (!is_string($body) || $status !== 200) {
+            throw new \RuntimeException(parse_url($url, PHP_URL_HOST) . " HTTP {$status}" . ($error !== '' ? " ({$error})" : ''));
         }
         return $body;
     }
