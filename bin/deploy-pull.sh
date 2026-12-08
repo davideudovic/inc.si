@@ -29,9 +29,12 @@ main() {
     local new cur
     new=$(git rev-parse "origin/$branch")
     cur=$(cat "$base/deployed" 2>/dev/null || echo none)
-    if [ "$new" = "$cur" ] && [ "${1:-}" != "--force" ]; then
-        exit 0
+    if [ "${1:-}" != "--force" ]; then
+        [ "$new" = "$cur" ] && exit 0
+        # a commit that failed is not retried every 2 minutes: push a fix, or run with --force
+        [ "$new" = "$(cat "$base/failed" 2>/dev/null)" ] && exit 0
     fi
+    echo "$new" > "$base/failed"   # cleared at the end when everything worked
 
     log "Deploying $(git log -1 --format='%h %s' "$new") (was ${cur:0:7})"
     git reset -q --hard "$new"
@@ -83,10 +86,15 @@ main() {
     fi
 
     if [ -f "$deploy_path/config/env.php" ]; then
-        (cd "$deploy_path" && "$php" bin/image-variants.php --quiet) | while read -r l; do log "$l"; done || log "image variants failed (the site still works)"
+        if ! (cd "$deploy_path" && "$php" bin/image-variants.php --quiet) > "$base/variants.out" 2>&1; then
+            log "Image sizes failed (the site still works):"
+        fi
+        while read -r l; do log "$l"; done < "$base/variants.out"
+        rm -f "$base/variants.out"
     fi
 
     echo "$new" > "$base/deployed"
+    rm -f "$base/failed"
     local code
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$site/" || echo 000)
     if [ "$code" = 200 ]; then
@@ -99,4 +107,10 @@ main() {
 log() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
 
 mkdir -p "$HOME/inc-si-deploy"
-main "$@" >> "$HOME/inc-si-deploy/deploy.log" 2>&1 || { log "FAILED (exit $?), see the lines above" >> "$HOME/inc-si-deploy/deploy.log"; exit 1; }
+# main runs as a background job and we wait for it: called as `main || ...` bash would switch off `set -e` inside it,
+# and a failed step (e.g. the database backup) would not stop the deploy.
+main "$@" >> "$HOME/inc-si-deploy/deploy.log" 2>&1 &
+if ! wait $!; then
+    log "FAILED: stopped at the step above; the site keeps what was copied before it (migrations run only after a backup)" >> "$HOME/inc-si-deploy/deploy.log"
+    exit 1
+fi

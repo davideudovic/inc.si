@@ -63,7 +63,7 @@ V *File Manager*:
 2. vpišite `DB_NAME`, `DB_USER` (s cPanel predpono, npr. `UPORABNIK_incsi`) in `DB_PASS`; `DB_HOST` ostane `localhost`;
 3. `APP_DEBUG` mora ostati `0`;
 4. pravice datoteke `600`;
-5. **GitHub → Actions → Deploy → Run workflow** še enkrat: zdaj preveri bazo in zažene morebitne migracije.
+5. Na strežniku `bash ~/inc-si-deploy/repo/bin/deploy-pull.sh --force`: zdaj preveri bazo in zažene morebitne migracije.
 
 ### 6. HTTPS
 - *SSL/TLS Status*: zaženite **AutoSSL** za `inc.si` in `www.inc.si`. DNS mora kazati na ta strežnik.
@@ -160,11 +160,13 @@ Do tega trenutka je vklopljeno »Hide the whole site from search engines« (Sett
   - preveri sintakso PHP s strežniškim PHP-jem (ob napaki ne spremeni ničesar);
   - prekopira kodo v `public_html`;
   - ohrani blok cPanel v `.htaccess`;
-  - pred čakajočimi migracijami naredi kopijo baze v `storage/backups/` (zadnjih 10) in jih zažene;
+  - pred čakajočimi migracijami naredi kopijo baze v `storage/backups/` (zadnjih 10) in jih zažene; če kopija ne uspe, se ustavi;
+  - naredi manjše velikosti novih slik za `srcset` (`bin/image-variants.php`);
   - preveri, da se `https://inc.si` odpre.
 - GitHub → *Actions → Check* pokaže, ali je koda v redu (rdeče = strežnik tega commita ne bo namestil).
 - Nikoli ne povozi: `config/env.php`, `storage/`, `public/uploads/`, `public/cache/`, `.well-known`, nastavitev PHP (`.user.ini`) in drugih datotek v `public_html`, ki niso del projekta.
 - Takojšnja ponovna namestitev: `bash ~/inc-si-deploy/repo/bin/deploy-pull.sh --force`.
+- Neuspel commit se ne poskuša znova vsaki 2 minuti: popravek pošljite kot nov commit ali poženite z `--force`.
 - **Če gre kaj narobe:**
   - kodo vrnete z `git revert <commit>` in push;
   - bazo obnovite iz `storage/backups/`:
