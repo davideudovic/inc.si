@@ -418,3 +418,13 @@ form.inline { display: inline; margin: 0; }
 .table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .top-pages li { display: flex; justify-content: space-between; gap: 12px; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Dashboard: current active users */
+.active-users { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 24px; align-items: start; }
+.active-now { display: flex; align-items: center; gap: 14px; }
+.active-now strong { font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: #2F6B45; box-shadow: 0 0 0 0 rgb(47 107 69 / .5); animation: live-pulse 2s infinite; flex: none; }
+@keyframes live-pulse { 70% { box-shadow: 0 0 0 10px rgb(47 107 69 / 0); } 100% { box-shadow: 0 0 0 0 rgb(47 107 69 / 0); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.active-pages { margin: 0; }
+.active-pages li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+@media (max-width: 800px) { .active-users { grid-template-columns: 1fr; } }

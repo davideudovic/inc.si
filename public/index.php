@@ -129,6 +129,7 @@ $r->post("{$a}/settings/test-email", fn() => (new C\SettingsController())->testE
 $r->post('/stats/hit',  fn() => (new C\StatsBeaconController())->hit());
 $r->post('/stats/time', fn() => (new C\StatsBeaconController())->time());
 $r->get("{$a}/stats/",  fn() => (new C\StatsController())->index());
+$r->get("{$a}/stats/active.json", fn() => (new C\StatsController())->active());
 
 // ---- MCP connector for Claude.ai / ChatGPT (OAuth binds the connection to an API key) ----
 $mcp = fn() => (new C\McpController())->handle();

@@ -4,6 +4,14 @@
     <a class="btn btn-primary" href="<?= View::e($base) ?>content/new/"><?= Icons::svg('plus', 16) ?>Add content</a>
 </div>
 
+<div class="card active-users" data-active-users="<?= View::e($base) ?>stats/active.json">
+    <div class="active-now"><span class="live-dot" aria-hidden="true"></span><strong data-active-count><?= (int) $active['count'] ?></strong>
+        <span>Current active users<br><small class="muted">people on the site in the last 5 minutes · updates every 30 s</small></span></div>
+    <ul class="plain-list active-pages" data-active-pages>
+        <?php foreach ($active['pages'] as $ap): ?><li><a href="<?= View::e($ap['path']) ?>" target="_blank" rel="noopener"><?= View::e($ap['title'] ?: $ap['path']) ?></a><span class="num"><?= (int) $ap['n'] ?></span></li><?php endforeach; ?>
+        <?php if (!$active['pages']): ?><li class="muted">Nobody on the site right now.</li><?php endif; ?>
+    </ul>
+</div>
 <div class="card stats-card">
     <div class="card-head"><h2>Traffic, last 30 days</h2><a class="btn btn-sm btn-secondary" href="<?= View::e($base) ?>stats/">All statistics</a></div>
     <?php $chartDays = $traffic; include __DIR__ . '/stats/_chart.php'; ?>

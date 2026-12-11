@@ -342,6 +342,25 @@ final class Stats
         return $q->fetch();
     }
 
+    /**
+     * Visitors right now: people with a page view in the last $minutes minutes, and the page each one is on
+     * (their latest view). Bots and signed-in admins are never in stat_views.
+     * @return array{count: int, pages: list<array{path: string, title: ?string, n: int}>}
+     */
+    public static function active(int $minutes = 5): array
+    {
+        $q = Database::connection()->prepare(
+            "SELECT v.path, MAX(c.title) AS title, COUNT(*) AS n FROM stat_views v
+             JOIN (SELECT visitor, MAX(id) AS id FROM stat_views WHERE created_at >= UTC_TIMESTAMP() - INTERVAL ? MINUTE GROUP BY visitor) last ON last.id = v.id
+             LEFT JOIN content c ON c.id = v.content_id
+             GROUP BY v.path ORDER BY n DESC, v.path LIMIT 10");
+        $q->execute([$minutes]);
+        $pages = array_map(fn($r) => ['path' => $r['path'], 'title' => $r['title'], 'n' => (int) $r['n']], $q->fetchAll());
+        $c = Database::connection()->prepare('SELECT COUNT(DISTINCT visitor) FROM stat_views WHERE created_at >= UTC_TIMESTAMP() - INTERVAL ? MINUTE');
+        $c->execute([$minutes]);
+        return ['count' => (int) $c->fetchColumn(), 'pages' => $pages];
+    }
+
     public static function bots(string $period): array
     {
         [$w, $a] = self::where(self::from($period));

@@ -10,6 +10,15 @@ final class StatsController extends AdminController
 {
     public const SECTION = 'stats';
 
+    /** GET stats/active.json: current active users for the dashboard card (refreshed every 30 s). */
+    public function active(): void
+    {
+        header('Content-Type: application/json');
+        header('Cache-Control: no-store');
+        echo json_encode(Stats::active(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     public function index(): void
     {
         $period = array_key_exists($p = (string) ($_GET['period'] ?? ''), Stats::PERIODS) ? $p : '30d';

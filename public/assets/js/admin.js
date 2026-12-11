@@ -571,4 +571,23 @@ $$('[data-role-select]').forEach((sel) => {
         }
     }
 
+    // Dashboard: current active users, refreshed every 30 s while the tab is visible.
+    const live = document.querySelector('[data-active-users]');
+    if (live) {
+        const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const refresh = () => {
+            if (document.visibilityState !== 'visible') return;
+            fetch(live.dataset.activeUsers, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then((r) => (r.ok ? r.json() : null)).then((d) => {
+                    if (!d) return;
+                    live.querySelector('[data-active-count]').textContent = d.count;
+                    live.querySelector('[data-active-pages]').innerHTML = d.pages.length
+                        ? d.pages.map((p) => `<li><a href="${esc(p.path)}" target="_blank" rel="noopener">${esc(p.title || p.path)}</a><span class="num">${p.n}</span></li>`).join('')
+                        : '<li class="muted">Nobody on the site right now.</li>';
+                }).catch(() => {});
+        };
+        setInterval(refresh, 30000);
+        document.addEventListener('visibilitychange', refresh);
+    }
+
 })();
