@@ -15,7 +15,14 @@ $asset = static fn(string $p) => $p . '?v=' . @filemtime(BASE_PATH . '/public' .
 
 // Navigation: the "Menu" template (an HTML list) - see App\Cms\Menu.
 $nav = !empty($parts['menu']['body']) ? \App\Cms\Menu::parse((string) $parts['menu']['body']) : [];
-$isCurrent = static fn(string $url) => $url !== '' && !str_contains($url, '#') && rtrim(parse_url($url, PHP_URL_PATH) ?: '', '/') === rtrim($currentPath, '/');
+// Current page: same path and same filter (e.g. /objave?vrsta=novice is not /objave); paging and utm_ are ignored.
+$isCurrent = static function (string $url) use ($currentPath): bool {
+    if ($url === '' || str_contains($url, '#') || rtrim(parse_url($url, PHP_URL_PATH) ?: '', '/') !== rtrim($currentPath, '/')) return false;
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $want);
+    $have = array_filter($_GET, fn($k) => $k !== 'stran' && !str_starts_with((string) $k, 'utm_'), ARRAY_FILTER_USE_KEY);
+    ksort($want); ksort($have);
+    return $want == $have;
+};
 $logoMedia = !empty($hd['logo_media_id']) ? MediaLibrary::find((int) $hd['logo_media_id']) : null;
 ?>
 <!doctype html>
