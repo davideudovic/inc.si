@@ -114,6 +114,9 @@ final class FormController
             ? Mailer::send($recipients, ($signup ? "Nova prijava na e-novice – {$s['site_name']}: {$email}" : "{$label} – {$s['site_name']}" . ($name ? ": {$name}" : '')), implode("\n", $lines), $email ?: null, $name)
             : [false, 'No recipients configured (Settings → Email).'];
         $id = $this->store($form, $data, $page, $ip, $ok ? 'sent' : 'failed', $ok ? null : $err);
+        if (\App\Cms\LeadWebhook::enabledFor($form)) {
+            \App\Cms\LeadWebhook::send($id); // central lead system (Make); failures are retried by bin/cron.php
+        }
         if ($automated) {
             Automations::enqueue($id, $form, $data);
             Automations::processDue(10, $id); // immediate e-mails (e.g. the e-book) go out now; delayed ones via bin/cron.php

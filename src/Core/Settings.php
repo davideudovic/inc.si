@@ -62,6 +62,8 @@ final class Settings
         'mail_from_name'       => 'Inc.si',
         'mail_reply_to'        => '',
         'approval_email'       => 'spletnastran@inc.si', // content from the API that waits for approval
+        'lead_webhook_url'     => '',                    // central lead system (Make webhook); empty = off
+        'lead_webhook_forms'   => 'posvet',              // form keys sent there, comma-separated
         'stats_salt'           => '',                    // Stats: today's salt for visitor hashes (replaced daily)
         'smtp_host'            => '127.0.0.1',     // local default: DDEV Mailpit
         'smtp_port'            => '1025',

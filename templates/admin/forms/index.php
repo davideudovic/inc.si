@@ -60,6 +60,7 @@ $mailBadge = ['sent' => ['badge-success', 'E-mail sent'], 'pending' => ['badge-w
                         <span class="badge <?= $cls ?>"><?= $lbl ?><?= $n > 1 ? " ×{$n}" : '' ?></span>
                     <?php endforeach; ?>
                     <?php if ($r['mail_status'] === 'failed'): ?><span class="badge badge-danger" title="<?= View::e($r['mail_error']) ?>">Notification failed</span><?php endif; ?>
+                    <?php if (($r['webhook_status'] ?? null) === 'sent'): ?><span class="badge badge-success" title="Sent to the central lead system">Lead system</span><?php elseif (($r['webhook_status'] ?? null) === 'failed'): ?><span class="badge badge-danger" title="<?= View::e((string) $r['webhook_error']) ?>">Lead system failed</span><?php endif; ?>
                 </td>
                 <td class="actions"><a href="<?= View::e($base) ?>forms/<?= (int) $r['id'] ?>/">View details</a></td>
             </tr>

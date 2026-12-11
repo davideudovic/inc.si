@@ -26,7 +26,8 @@ final class SettingsController extends AdminController
         'seo' => ['title_template', 'default_meta_description', 'default_og_media_id', 'org_name', 'org_logo_media_id', 'social_profiles', 'robots_txt_extra',
                   'org_street', 'org_postcode', 'org_city', 'org_country', 'org_phone', 'org_email', 'org_license', 'org_founded'],
         'email' => ['mail_transport', 'mail_from_email', 'mail_from_name', 'mail_reply_to', 'approval_email', 'smtp_host', 'smtp_port', 'smtp_encryption',
-                    'smtp_username', 'form_recipients', 'form_success_content_id', 'form_confirmation_text', 'form_retention_days'],
+                    'smtp_username', 'form_recipients', 'form_success_content_id', 'form_confirmation_text', 'form_retention_days',
+                    'lead_webhook_url', 'lead_webhook_forms'],
         'integrations' => ['google_site_verification', 'bing_site_verification', 'ga4_measurement_id', 'gtm_container_id',
                            'meta_pixel_id', 'google_ads_id', 'google_ads_lead_label', 'linkedin_partner_id', 'linkedin_lead_conversion_id', 'uet_tag_id', 'fred_api_key'],
         'media' => ['image_max_width', 'image_quality'],
@@ -132,6 +133,9 @@ final class SettingsController extends AdminController
             if (!$list) $e[] = 'Add at least one valid form recipient.';
             $v['form_recipients'] = implode(', ', $list);
             $v['form_retention_days'] = (string) max(30, min(3650, (int) $v['form_retention_days']));
+            $v['lead_webhook_url'] = trim($v['lead_webhook_url']);
+            if ($v['lead_webhook_url'] !== '' && !preg_match('#^https://[^\s/]+/\S*$#', $v['lead_webhook_url'])) $e[] = 'Central lead system: the webhook URL must start with https://.';
+            $v['lead_webhook_forms'] = implode(', ', array_unique(array_filter(array_map(fn($f) => preg_replace('/[^\w-]/', '', $f), preg_split('/[,\s]+/', $v['lead_webhook_forms']) ?: []))));
         }
         if ($tab === 'seo') {
             $bad = array_filter(preg_split('/\R/', $v['robots_txt_extra']) ?: [], static fn($l) => trim($l) !== ''

@@ -153,6 +153,15 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
     <label class="check"><input type="checkbox" name="form_send_confirmation" value="1" <?= $s['form_send_confirmation'] === '1' ? 'checked' : '' ?>> Send a confirmation email to the visitor</label>
     <label class="field"><span>Confirmation text</span><textarea name="form_confirmation_text" rows="5"><?= View::e($s['form_confirmation_text']) ?></textarea></label>
 
+    <h2 id="lead-webhook">Central lead system</h2>
+    <p class="help">Submissions of the forms below are also sent to the central lead system (Make webhook) as JSON: first_name, last_name, email, phone, form_name, form_id, ip, gdpr, plus marketing_consent, message, contact_method, page_url, submitted_at. Failed sends are retried automatically for 2 days; the status is shown in Forms.</p>
+    <div class="grid-2">
+        <label class="field"><span>Webhook URL</span><input type="url" name="lead_webhook_url" value="<?= View::e($s['lead_webhook_url']) ?>" placeholder="https://hook.eu1.make.com/..." autocomplete="off">
+            <p class="help">Leave empty to turn sending off.</p></label>
+        <label class="field"><span>Forms to send</span><input type="text" name="lead_webhook_forms" value="<?= View::e($s['lead_webhook_forms']) ?>" placeholder="posvet">
+            <p class="help">Form keys, comma-separated (posvet, eknjiga-od-zlata-do-bitcoina ...). Keys are listed in Forms.</p></label>
+    </div>
+
 <?php elseif ($tab === 'integrations'): ?>
     <div class="grid-2">
         <label class="field"><span>Google Search Console verification</span><input type="text" name="google_site_verification" value="<?= View::e($s['google_site_verification']) ?>" class="mono">

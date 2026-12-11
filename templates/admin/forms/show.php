@@ -18,6 +18,7 @@ $st = ['sent' => 'badge-success', 'pending' => 'badge-warn', 'failed' => 'badge-
         <?php if ($unsubscribed): ?><dt>Unsubscribed</dt><dd><span class="badge badge-warn">Yes, <?= View::e(Format::date($unsubscribed, true)) ?></span></dd><?php endif; ?>
         <dt>Page</dt><dd class="small break"><?= View::e($row['page'] ?: '-') ?></dd>
         <dt>Team notification</dt><dd><?= $row['mail_status'] === 'sent' ? '<span class="badge badge-success">Sent</span>' : ($row['mail_status'] === 'spam' ? '<span class="badge badge-muted">Spam (not sent)</span>' : '<span class="badge badge-danger">Failed</span> <span class="small">' . View::e($row['mail_error']) . '</span>') ?></dd>
+        <?php if ($row['webhook_status'] !== null): ?><dt>Central lead system</dt><dd><?= $row['webhook_status'] === 'sent' ? '<span class="badge badge-success">Sent</span>' : '<span class="badge badge-danger">Not accepted yet</span> <span class="small">' . View::e((string) $row['webhook_error']) . ' (' . (int) $row['webhook_tries'] . ' tries)</span>' ?></dd><?php endif; ?>
         <dt>IP / browser</dt><dd class="small muted break"><?= View::e($row['ip']) ?> | <?= View::e($row['user_agent']) ?></dd>
     </dl>
 </div>
