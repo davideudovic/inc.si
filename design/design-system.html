@@ -267,6 +267,7 @@
     "navigation",
     "notice",
     "pagination",
+    "filter-tabs",
     "photo-band",
     "post-card",
     "process-steps",
@@ -458,6 +459,7 @@ body.ds { background: var(--inc-surface); }
     <a href="#c-links">Links</a>
     <a href="#c-buttons">Buttons</a>
     <a href="#c-pagination">Pagination</a>
+    <a href="#c-filter-tabs">Filter tabs</a>
     <div class="ds-nav-group">Content</div>
     <a href="#c-lead">Lead</a>
     <a href="#c-hero-media">Hero media</a>
@@ -843,6 +845,7 @@ body.ds { background: var(--inc-surface); }
         <tr><td><strong>Service page</strong></td><td>Strani</td><td>Lead → section(s) with the offer → data table / chart with investment warning → process steps → FAQ → CTA banner</td></tr>
         <tr><td><strong>Article</strong></td><td>Izobraževalno, Novice</td><td>Automatic: eyebrow (category), H1, excerpt as lead, author · date · reading time, featured image, table of contents (3+ H2), text, share links, author box, related articles. You write only the body: H2 sections, text, charts, quotes, footnotes.</td></tr>
         <tr><td><strong>Listing</strong></td><td>automatic at <code>/{prefix}</code></td><td>H1 (category name), description, post cards, pagination (<code>?stran=2</code>)</td></tr>
+        <tr><td><strong>All articles</strong></td><td>automatic at <code>/objave</code></td><td>Novice and Izobraževalno together, newest first: H1, filter tabs, post cards with category, pagination. Link to it as "Objave".</td></tr>
         <tr><td><strong>Legal / document page</strong></td><td>Strani or Skrite strani</td><td>Lead (validity date) → H2 sections → downloads list. Use no hero or CTA.</td></tr>
         <tr><td><strong>Thank-you / form result</strong></td><td>Skrite strani (noindex)</td><td>Success notice → next steps → link back</td></tr>
         <tr><td><strong>Error 404 / 410</strong></td><td>automatic</td><td>Error page component</td></tr>
@@ -1091,6 +1094,14 @@ body.ds { background: var(--inc-surface); }
         <p><span class="ds-tag">nav.pagination</span> Rendered automatically on listings (<code>?stran=2</code>; page 2+ has its own canonical). Targets are 44px; the current page is dark.</p>
         <div class="ds-example"><div class="ds-preview content">
 <nav class="pagination" aria-label="Strani"><span aria-current="page">1</span><a href="?stran=2" aria-label="Stran 2">2</a><a href="?stran=3" aria-label="Stran 3">3</a></nav>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-filter-tabs">
+        <h3>Filter tabs<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">nav.filter-tabs</span> Switches a listing between kinds; each tab is a link (own URL), the current one has <code>aria-current="page"</code>. Rendered automatically on <code>/objave</code> (Vse, Novice, Izobraževalno).</p>
+        <div class="ds-example"><div class="ds-preview content">
+<nav class="filter-tabs" aria-label="Vrsta objav"><a href="/objave" aria-current="page">Vse</a><a href="/objave?vrsta=novice">Novice</a><a href="/objave?vrsta=izobrazevalno">Izobraževalno</a></nav>
         </div></div>
     </div>
 

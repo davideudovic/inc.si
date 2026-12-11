@@ -79,6 +79,10 @@ final class SeoController
         foreach ($cats as $c) {
             $urls['/' . trim($c['url_prefix'], '/')] ??= $c['updated'];
         }
+        $latest = $db->query("SELECT MAX(c.updated_at) FROM content c JOIN categories cat ON cat.id = c.category_id WHERE c.status = 'published' AND cat.show_date = 1 AND cat.noindex = 0")->fetchColumn();
+        if ($latest) {
+            $urls[SiteController::POSTS_PATH] ??= $latest; // all articles together
+        }
         ksort($urls);
         if (isset($urls['/'])) {
             $urls = ['/' => $urls['/']] + $urls;

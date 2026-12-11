@@ -602,6 +602,11 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .pagination a, .pagination span { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--inc-line); color: var(--inc-ink); text-decoration: none; }
 .pagination [aria-current="page"] { background: var(--inc-ink); color: var(--inc-white); border-color: var(--inc-ink); }
 .pagination a:hover { border-color: var(--inc-gold); }
+/* Filter tabs: switch a listing between kinds (/objave: Vse, Novice, Izobraževalno). Links, the current one dark. */
+.filter-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 var(--inc-space-6); }
+.filter-tabs a, .content .filter-tabs a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border: 1px solid var(--inc-line); color: var(--inc-ink); text-decoration: none; font-weight: 600; }
+.filter-tabs a:hover { border-color: var(--inc-gold); }
+.filter-tabs [aria-current="page"], .content .filter-tabs [aria-current="page"] { background: var(--inc-ink); color: var(--inc-white); border-color: var(--inc-ink); }
 
 /* ===== 5i. Charts (ApexCharts, themed by /assets/js/charts.js) ============== */
 .chart { margin: var(--inc-space-6) 0; }

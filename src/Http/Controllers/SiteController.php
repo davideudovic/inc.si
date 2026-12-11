@@ -26,6 +26,9 @@ final class SiteController
 {
     private array $s;
 
+    /** All articles (every category that shows dates: Novice, Izobraževalno) on one page, filter ?vrsta={prefix}. */
+    public const POSTS_PATH = '/objave';
+
     public function handle(string $method, string $path): void
     {
         $this->s = Settings::all();
@@ -38,7 +41,7 @@ final class SiteController
         }
 
         $clean = Redirects::normalize($path);
-        if ($method === 'GET' && $clean !== $path && ($this->findContent('path', $clean) || $this->findCategory($clean))) {
+        if ($method === 'GET' && $clean !== $path && ($clean === self::POSTS_PATH || $this->findContent('path', $clean) || $this->findCategory($clean))) {
             Response::redirect($clean . $this->query(), 301); // drop trailing slash
         }
 
@@ -52,6 +55,11 @@ final class SiteController
 
         if ($cat = $this->findCategory($clean)) {
             $this->renderListing($cat);
+            return;
+        }
+
+        if ($clean === self::POSTS_PATH && $method === 'GET') {
+            $this->renderPosts();
             return;
         }
 
@@ -280,6 +288,68 @@ final class SiteController
             'crumbs' => $crumbs,
             'jsonld' => $this->graph([
                 $this->webPage($canonical, $cat['name'], 'CollectionPage'),
+                $this->breadcrumbList($crumbs, $canonical),
+            ]),
+        ]);
+    }
+
+    /** /objave: newest articles from all article categories; ?vrsta=novice narrows to one category. */
+    private function renderPosts(): void
+    {
+        $db = Database::connection();
+        $cats = $db->query("SELECT id, name, url_prefix FROM categories WHERE show_date = 1 AND url_prefix <> '' ORDER BY sort_order, name")->fetchAll();
+        $type = (string) ($_GET['vrsta'] ?? '');
+        $sel = null;
+        foreach ($cats as $c) {
+            if ($c['url_prefix'] === $type) { $sel = $c; }
+        }
+        if ($type !== '' && !$sel) {
+            Response::redirect(self::POSTS_PATH, 301);
+        }
+        $ids = $sel ? [(int) $sel['id']] : array_map(fn($c) => (int) $c['id'], $cats);
+        if (!$ids) {
+            $this->renderError(404);
+            return;
+        }
+        $in = implode(',', $ids);
+        $per = max(1, (int) $this->s['posts_per_page']);
+        $page = max(1, (int) ($_GET['stran'] ?? 1));
+        $total = (int) $db->query("SELECT COUNT(*) FROM content WHERE category_id IN ({$in}) AND status = 'published' AND published_at <= UTC_TIMESTAMP()")->fetchColumn();
+        $pages = max(1, (int) ceil($total / $per));
+        if ($page > $pages) {
+            $this->renderError(404);
+            return;
+        }
+        $off = ($page - 1) * $per;
+        $posts = $db->query(
+            "SELECT c.title, c.path, c.excerpt, c.published_at, c.body, m.path AS image, m.alt AS image_alt, cat.name AS category_name
+             FROM content c JOIN categories cat ON cat.id = c.category_id LEFT JOIN media m ON m.id = c.featured_media_id
+             WHERE c.category_id IN ({$in}) AND c.status = 'published' AND c.published_at <= UTC_TIMESTAMP()
+             ORDER BY c.published_at DESC LIMIT {$per} OFFSET {$off}"
+        )->fetchAll();
+        $base = self::POSTS_PATH . ($sel ? '?vrsta=' . rawurlencode($sel['url_prefix']) : '');
+        $canonical = $this->url($base) . ($page > 1 ? ($sel ? '&' : '?') . "stran={$page}" : '');
+        $name = 'Objave';
+        $crumbs = $sel ? [['Domov', '/'], [$name, self::POSTS_PATH], [$sel['name'], null]] : [['Domov', '/'], [$name, null]];
+        $heading = $sel ? "{$name}: {$sel['name']}" : $name;
+        $this->output('site/listing', [
+            'title' => $this->titleFor($heading . ($page > 1 ? " | stran {$page}" : '')),
+            'ogTitle' => $heading,
+            'description' => 'Novice in izobraževalni članki Inc.si o investiranju, kriptovalutah, plemenitih kovinah in osebnih financah.',
+            'canonical' => $canonical,
+            'noindex' => $this->s['discourage_indexing'] === '1',
+            'ogType' => 'website',
+            'ogImage' => null,
+            'updated' => null,
+            'category' => ['name' => $name, 'description' => 'Novice in izobraževalni članki na enem mestu, najnovejši najprej.'],
+            'filters' => array_merge([['Vse', self::POSTS_PATH, !$sel]], array_map(fn($c) => [$c['name'], self::POSTS_PATH . '?vrsta=' . rawurlencode($c['url_prefix']), $sel && $sel['id'] === $c['id']], $cats)),
+            'posts' => $posts,
+            'page' => $page,
+            'pages' => $pages,
+            'base' => $base,
+            'crumbs' => $crumbs,
+            'jsonld' => $this->graph([
+                $this->webPage($canonical, $heading, 'CollectionPage'),
                 $this->breadcrumbList($crumbs, $canonical),
             ]),
         ]);
