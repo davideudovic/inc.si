@@ -477,5 +477,44 @@ $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print
     history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
 })();
 
+/* ---------- Own statistics (Admin → Statistics) ----------
+ * No cookies: the server counts the view and recognises the visitor by a daily-changing hash. Only with analytics
+ * consent a random id is kept in localStorage (inc_vid) to tell new from returning visitors.
+ * Time on page = time the tab is visible and the reader was active (scroll, mouse, keys, touch) in the last 30 s.
+ */
+(() => {
+    if (cfg.preview || window.top !== window.self || !window.fetch || /^\/(humanadminportal|oauth)\b/.test(location.pathname)) return;
+    let view = null, active = 0, lastTick = 0, lastInput = Date.now();
+    const vid = () => {
+        if (!granted('analytics')) { try { localStorage.removeItem('inc_vid'); } catch (e) { /* private mode */ } return undefined; }
+        try {
+            let v = localStorage.getItem('inc_vid');
+            if (!/^[a-f0-9]{16}$/.test(v || '')) { v = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('inc_vid', v); }
+            return v;
+        } catch (e) { return undefined; }
+    };
+    const hit = () => fetch('/stats/hit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'same-origin',
+        body: JSON.stringify({ p: location.pathname, u: location.href, r: document.referrer, w: screen.width, wd: navigator.webdriver ? 1 : 0, vid: vid() }),
+    }).then((r) => (r.status === 200 ? r.json() : null)).then((d) => { view = d; }).catch(() => {});
+    const tick = () => {
+        const now = Date.now();
+        if (document.visibilityState === 'visible' && now - lastInput < 30000 && lastTick) active += Math.min(now - lastTick, 5000);
+        lastTick = now;
+    };
+    const send = () => {
+        tick();
+        if (!view || active < 1000) return;
+        navigator.sendBeacon?.('/stats/time', new Blob([JSON.stringify({ v: view.v, t: view.t, ms: active })], { type: 'application/json' }));
+    };
+    ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach((e) => addEventListener(e, () => { lastInput = Date.now(); }, { passive: true }));
+    setInterval(tick, 5000);
+    addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); else lastTick = Date.now(); });
+    addEventListener('pagehide', send);
+    const start = () => { lastTick = Date.now(); hit(); };
+    if (document.visibilityState === 'visible') start();
+    else addEventListener('visibilitychange', function once() { if (document.visibilityState === 'visible') { removeEventListener('visibilitychange', once); start(); } });
+})();
+
 window.Inc = { format, toast, consent, track, reduceMotion };
 })();

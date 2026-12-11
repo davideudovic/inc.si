@@ -30,6 +30,8 @@ final class DashboardController extends AdminController
             )->fetchAll(),
             'top404' => $db->query('SELECT path, hits FROM not_found_log WHERE ignored = 0 ORDER BY hits DESC LIMIT 6')->fetchAll(),
             'approvals' => \App\Cms\Approvals::pending(),
+            'traffic' => \App\Cms\Stats::daily(30),
+            'topWeek' => \App\Cms\Stats::topPages('7d', 5),
             'noindexSite' => Settings::get('discourage_indexing') === '1',
             'noHomepage' => Settings::get('homepage_content_id') === '',
             'market' => MarketData::load(),

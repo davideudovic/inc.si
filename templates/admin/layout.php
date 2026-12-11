@@ -1,6 +1,7 @@
 <?php use App\Core\{View, Csrf, Icons};
 $nav = [
     'dashboard'  => ['Dashboard', '', null, 'layout-dashboard'],
+    'stats'      => ['Statistics', 'stats/', null, 'chart-line'],
     'content'    => ['Content', 'content/', null, 'file-text'],
     'categories' => ['Categories', 'categories/', null, 'folders'],
     'media'      => ['Media', 'media/', null, 'photo'],
@@ -29,7 +30,7 @@ $active = in_array($section, ['templates'], true) ? 'content' : $section;
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=24">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=25">
     <meta name="csrf-token" content="<?= View::e(Csrf::token()) ?>">
 </head>
 <body class="admin" data-admin-base="<?= View::e($base) ?>" data-session-remaining="<?= (int) \App\Core\Auth::remaining() ?>">
@@ -90,6 +91,6 @@ $active = in_array($section, ['templates'], true) ? 'content' : $section;
         </div>
     </div>
 </div>
-<script src="/assets/js/admin.js?v=14" defer></script>
+<script src="/assets/js/admin.js?v=15" defer></script>
 </body>
 </html>

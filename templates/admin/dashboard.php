@@ -4,6 +4,29 @@
     <a class="btn btn-primary" href="<?= View::e($base) ?>content/new/"><?= Icons::svg('plus', 16) ?>Add content</a>
 </div>
 
+<div class="card stats-card">
+    <div class="card-head"><h2>Traffic, last 30 days</h2><a class="btn btn-sm btn-secondary" href="<?= View::e($base) ?>stats/">All statistics</a></div>
+    <?php $chartDays = $traffic; include __DIR__ . '/stats/_chart.php'; ?>
+</div>
+<div class="grid-2 align-start">
+    <div class="card">
+        <h2>Last 7 days</h2>
+        <?php $tableDays = array_slice($traffic, -7); include __DIR__ . '/stats/_days.php'; ?>
+    </div>
+    <div class="card">
+        <h2>Most viewed, last 7 days</h2>
+        <?php if (!$topWeek): ?><p class="muted">No views yet.</p><?php else: ?>
+        <ol class="plain-list top-pages">
+            <?php foreach ($topWeek as $tp): ?>
+                <li><a href="<?= View::e($tp['path']) ?>" target="_blank" rel="noopener"><?= View::e($tp['title'] ?: $tp['path']) ?></a>
+                    <span class="muted small"><?= Format::number((int) $tp['views']) ?> views · <?= \App\Cms\Stats::duration($tp['avg_s'] !== null ? (int) $tp['avg_s'] : null) ?></span></li>
+            <?php endforeach; ?>
+        </ol>
+        <?php endif; ?>
+        <p class="small"><a href="<?= View::e($base) ?>stats/?period=30d#pages">Most viewed for other periods →</a></p>
+    </div>
+</div>
+
 <?php if ($noindexSite): ?>
     <div class="alert alert-error"><?= Icons::svg('alert-triangle', 20) ?><span>The whole site is hidden from search engines. <a href="<?= View::e($base) ?>settings/?tab=seo">Change in Settings → SEO</a></span></div>
 <?php endif; ?>

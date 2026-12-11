@@ -128,6 +128,11 @@ $r->get("{$a}/settings/",      fn() => (new C\SettingsController())->index());
 $r->post("{$a}/settings/save", fn() => (new C\SettingsController())->save());
 $r->post("{$a}/settings/test-email", fn() => (new C\SettingsController())->testEmail());
 
+// ---- Own statistics: the page script reports views and time on page ----
+$r->post('/stats/hit',  fn() => (new C\StatsBeaconController())->hit());
+$r->post('/stats/time', fn() => (new C\StatsBeaconController())->time());
+$r->get("{$a}/stats/",  fn() => (new C\StatsController())->index());
+
 // ---- MCP connector for Claude.ai / ChatGPT (OAuth binds the connection to an API key) ----
 $mcp = fn() => (new C\McpController())->handle();
 $r->post('/mcp', $mcp); $r->get('/mcp', $mcp); $r->delete('/mcp', $mcp);

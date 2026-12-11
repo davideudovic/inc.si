@@ -539,4 +539,36 @@ $$('[data-role-select]').forEach((sel) => {
         sync();
     });
 
+    // Statistics chart (Dashboard, Admin → Statistics): ApexCharts 4.7 (MIT), loaded only when a chart is on the page.
+    const statCharts = document.querySelectorAll('[data-stats-chart]');
+    if (statCharts.length) {
+        const draw = () => statCharts.forEach((el) => {
+            const d = JSON.parse(el.dataset.statsChart);
+            const nf = new Intl.NumberFormat('sl-SI');
+            el.innerHTML = '';
+            new window.ApexCharts(el, {
+                chart: { type: 'area', height: 300, toolbar: { show: false }, zoom: { enabled: false }, fontFamily: 'inherit', animations: { enabled: false } },
+                series: [{ name: 'Page views', data: d.views }, { name: 'Visitors', data: d.visitors }],
+                xaxis: { categories: d.days, type: 'category', tickAmount: Math.min(10, d.days.length),
+                         labels: { rotate: 0, formatter: (v) => { if (!v) return ''; const [y, m, dd] = String(v).split('-'); return `${+dd}. ${+m}.`; } } },
+                yaxis: { min: 0, forceNiceScale: true, labels: { formatter: (v) => nf.format(Math.round(v)) } },
+                colors: ['#4D6070', '#B08A2A'],
+                stroke: { width: [2, 2], curve: 'straight', dashArray: [0, 4] },
+                fill: { type: 'solid', opacity: [0.12, 0] },
+                dataLabels: { enabled: false },
+                grid: { borderColor: '#E8ECEF', strokeDashArray: 3 },
+                legend: { position: 'top', horizontalAlign: 'left' },
+                tooltip: { shared: true, x: { formatter: (v, o) => { const s = d.days[o.dataPointIndex] || ''; const [y, m, dd] = s.split('-'); return s ? `${+dd}. ${+m}. ${y}` : ''; } },
+                           y: { formatter: (v) => nf.format(v) } },
+            }).render();
+        });
+        if (window.ApexCharts) draw();
+        else {
+            const s = document.createElement('script');
+            s.src = '/assets/vendor/apexcharts/apexcharts.min.js';
+            s.onload = draw;
+            document.head.appendChild(s);
+        }
+    }
+
 })();

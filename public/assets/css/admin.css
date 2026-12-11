@@ -411,3 +411,10 @@ form.inline { display: inline; margin: 0; }
 .steps-list li { margin: 0 0 6px; }
 .assistants h3 { margin-top: 8px; }
 @media (max-width: 1100px) { .assistants.grid-3 { grid-template-columns: 1fr; } }
+/* Statistics (Dashboard, Admin → Statistics) */
+.stats-chart { min-height: 300px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-head h2 { margin: 0; }
+.table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.top-pages li { display: flex; justify-content: space-between; gap: 12px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }

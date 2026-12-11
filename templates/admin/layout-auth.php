@@ -8,7 +8,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=24">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=25">
 </head>
 <body class="auth">
 <?= $content ?>
