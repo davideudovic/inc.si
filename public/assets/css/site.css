@@ -184,8 +184,7 @@ img, video { max-width: 100%; height: auto; }
 .content p { margin: 0 0 var(--inc-space-4); }
 .content blockquote { margin: 0 0 14px; font-style: italic; }
 .content .lead { font-size: 19px; color: var(--inc-grey-dark); }
-.content .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; color: var(--inc-slate); margin: 0 0 var(--inc-space-3); }
-.content .eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--inc-gold); flex: none; }
+.content .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; font-weight: 600; color: var(--inc-slate); margin: 0 0 var(--inc-space-3); }
 .content .more { font-weight: 600; color: var(--inc-slate); }
 .content small { color: var(--inc-slate); }
 .content .num { font-variant-numeric: tabular-nums; } /* aligned figures in data */
@@ -199,7 +198,7 @@ img, video { max-width: 100%; height: auto; }
 .content section.is-cream .investment-warning { background: var(--inc-white); }
 /* A band right after a coloured band starts edge to edge: no hairline between them */
 .content section:is(.is-tinted, .is-cream, .is-dark, .cta-banner) + section { border-top: 0; }
-/* Centred section header: eyebrow with gold rule, H2, short intro */
+/* Centred section header: eyebrow, H2, short intro */
 .content .section-head { text-align: center; max-width: 42rem; margin: 0 auto var(--inc-space-7); }
 .content .section-head .eyebrow { justify-content: center; }
 .content .section-head p:not(.eyebrow) { max-width: 34rem; margin: var(--inc-space-5) auto 0; color: var(--inc-slate); }
@@ -383,8 +382,7 @@ a.btn:not([href]) { cursor: default; }
 .newsletter-form .form-consent { margin: 0; font-size: 13px; }
 .footer-newsletter { border-bottom: 1px solid rgba(255, 255, 255, .14); }
 .footer-newsletter-inner { max-width: var(--inc-container); margin: 0 auto; padding: var(--inc-space-7) 20px; }
-.footer-newsletter .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; color: var(--inc-gold); margin: 0 0 var(--inc-space-3); }
-.footer-newsletter .eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--inc-gold); flex: none; }
+.footer-newsletter .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; font-weight: 600; color: var(--inc-gold); margin: 0 0 var(--inc-space-3); }
 .footer-newsletter h2 { font: 500 clamp(26px, 2.8vw, 34px)/1.15 var(--inc-font-serif); color: var(--inc-white); margin: 0 0 10px; }
 .footer-newsletter p { font-size: 15px; margin: 0 0 10px; }
 .footer-newsletter .form-field > .label { color: var(--inc-white); }
@@ -532,8 +530,7 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 
 /* ===== 5h. Articles (posts) ================================================= */
 .article-header { max-width: var(--inc-prose); margin: 0 auto var(--inc-space-5); }
-.article-header .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; color: var(--inc-slate); margin: 0; }
-.article-header .eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--inc-gold); }
+.article-header .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; font-weight: 600; color: var(--inc-slate); margin: 0; }
 .article-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--inc-slate); margin: var(--inc-space-3) 0 0; }
 .article-meta > * + *::before { content: "·"; margin-right: 16px; color: var(--inc-grey-light); }
 .article-hero { max-width: var(--inc-prose); margin: 0 auto var(--inc-space-6); } /* same column as the text */

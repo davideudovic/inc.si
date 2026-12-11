@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "updated": "2026-12-04",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -86,7 +86,7 @@
       "gold": {
         "hex": "#B08A2A",
         "css": "--inc-gold",
-        "role": "Official CGP accent (added 1. 12. 2026): card top rule, eyebrow rule, big figures, button border. 3.22:1 on white → large text (≥24px) and UI only"
+        "role": "Official CGP accent (added 1. 12. 2026): card top rule, big figures, button border. 3.22:1 on white → large text (≥24px) and UI only"
       },
       "gold-deep": {
         "hex": "#8A6C24",
@@ -181,7 +181,7 @@
     "h3": "19px sans 700, slate",
     "lead": "19px Inter, grey-dark",
     "body": "16px/1.6 Inter 400, ink (articles 17px/1.7)",
-    "eyebrow": "12px sans uppercase, letter-spacing .18em, slate, preceded by 32px gold rule",
+    "eyebrow": "12px sans 600 uppercase, letter-spacing .18em, slate, no rule or line before it",
     "figure": "clamp(38px, 4vw, 44px) serif 500, gold",
     "label": "12px sans uppercase, letter-spacing .08–.12em, slate",
     "button": "12px sans 600 uppercase, letter-spacing .12em",
@@ -522,7 +522,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.29.0 · 8. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.30.0 · 11. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -595,7 +595,7 @@ body.ds { background: var(--inc-surface); }
     <div class="ds-grid">
         <div class="ds-swatch"><div class="ds-swatch-color" style="background:#B08A2A;color:#fff">Gold</div>
             <dl><dt>CSS</dt><dd>--inc-gold</dd><dt>HEX</dt><dd>#B08A2A</dd><dt>RGB</dt><dd>176 138 42</dd></dl>
-            <p>Card top rule, eyebrow rule, big figures, button border. Large text and UI only.</p></div>
+            <p>Card top rule, big figures, button border. Large text and UI only.</p></div>
         <div class="ds-swatch"><div class="ds-swatch-color" style="background:#8A6C24;color:#fff">Gold deep</div>
             <dl><dt>CSS</dt><dd>--inc-gold-deep</dd><dt>HEX</dt><dd>#8A6C24</dd><dt>RGB</dt><dd>138 108 36</dd></dl>
             <p>Button hover and primary button fill, with white text.</p></div>
@@ -706,7 +706,7 @@ body.ds { background: var(--inc-surface); }
             <tr><td>Subsection</td><td><code>h3</code></td><td>Inter 600</td><td>19px</td><td>Slate</td></tr>
             <tr><td>Lead</td><td><code>p.lead</code></td><td>Inter</td><td>19px</td><td>Grey dark</td></tr>
             <tr><td>Body</td><td><code>p</code></td><td>Inter 400</td><td>16px / 1.6 (articles 17px / 1.7)</td><td>Ink</td></tr>
-            <tr><td>Eyebrow</td><td><code>p.eyebrow</code></td><td>Inter 400, uppercase, +.18em, gold rule before</td><td>12px</td><td>Slate</td></tr>
+            <tr><td>Eyebrow</td><td><code>p.eyebrow</code></td><td>Inter 600, uppercase, +.18em, no line before</td><td>12px</td><td>Slate</td></tr>
             <tr><td>Label</td><td><code>.metrics dt</code>, <code>.result span</code></td><td>Inter 400, uppercase, +.08–.1em</td><td>12px</td><td>Slate</td></tr>
             <tr><td>Button</td><td><code>.btn</code></td><td>Inter 600, uppercase, +.12em</td><td>12px</td><td>Ink</td></tr>
         </tbody>
@@ -997,7 +997,7 @@ body.ds { background: var(--inc-surface); }
 
     <div class="ds-component" id="c-section-head">
         <h3>Centred section header<span class="ds-status ds-status--stable">stable</span></h3>
-        <p><span class="ds-tag">header.section-head</span> For key sections on landing pages. It centres the eyebrow (with its gold rule), the H2 and a short intro of at most 2 lines.</p>
+        <p><span class="ds-tag">header.section-head</span> For key sections on landing pages. It centres the eyebrow, the H2 and a short intro of at most 2 lines.</p>
         <div class="ds-example"><div class="ds-preview content">
 <header class="section-head">
 <p class="eyebrow">Naše strategije</p>
@@ -1849,6 +1849,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.30.0</th><td>11. 12. 2026</td><td>Eyebrow without the gold line before it (too common a pattern); slightly bolder instead. Don't add decorative lines before labels or headings. New component: <a href="#c-filter-tabs">Filter tabs</a>.</td></tr>
         <tr><th>1.29.0</th><td>8. 12. 2026</td><td>New component: Photo band (<code>section.is-dark.is-photo</code> + <code>img.section-photo</code>), a dark band with a full-width stock photo and a colour layer. Used for the heroes of the calculators, the market traffic light and Signals Q3. Home "Orodja": list with a photo beside it (<code>.split</code>).</td></tr>
         <tr><th>1.28.0</th><td>8. 12. 2026</td><td>Logo is the icon alone (vector SVG, primary and negative), smaller on the site (header 52 px, footer 64 px). Favicon uses the same shape. Post grid: each card is as tall as its text (no empty space under short excerpts).</td></tr>
         <tr><th>1.27.0</th><td>8. 12. 2026</td><td>Brand: Inc.si. New logos (icon + wordmark "Inc.si" in EB Garamond) for header, footer and admin, and the icon alone. Colours unchanged. Incrementum d.o.o. remains the company in legal texts and schema.org.</td></tr>
