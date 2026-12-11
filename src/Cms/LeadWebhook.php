@@ -7,7 +7,7 @@ use App\Core\Database;
 use App\Core\Settings;
 
 /**
- * Forwards form submissions to the central lead system (a Make.com webhook), Settings → Email & forms.
+ * Forwards form submissions to the central lead system (a Make.com webhook), Forms > Settings.
  * Only forms listed in lead_webhook_forms are sent (default: posvet). The submission is stored first, so a failed
  * call is retried by bin/cron.php (up to MAX_TRIES within 2 days) and nothing is lost.
  *

@@ -1583,7 +1583,7 @@ body.ds { background: var(--inc-surface); }
             <li><code>&lt;form class="form" action="/obrazec" data-form="posvet"&gt;</code>. <code>data-form</code> names the form in the email subject and becomes the anchor <code>#obrazec-posvet</code>; use one name per form type (<code>posvet</code>, <code>kontakt</code>, <code>e-novice</code>).</li>
             <li>Field names: <code>ime</code>, <code>email</code>, <code>telefon</code>, <code>sporocilo</code>, plus any others you need (<code>znesek</code>…). At least <code>email</code> or <code>telefon</code> is required, and the <code>consent</code> checkbox is always required.</li>
             <li>The CMS adds spam protection automatically: a hidden honeypot, a signed time token (bots that fill in the form in under 3 s are ignored) and a limit of 5 submissions per IP per 10 min. No CAPTCHA and no cookies.</li>
-            <li>Every submission is <strong>stored</strong> (Settings → Email &amp; forms → Recent submissions) and emailed to the recipients, with the visitor as reply-to. An optional confirmation goes to the visitor. Submissions are deleted after the retention period (GDPR).</li>
+            <li>Every submission is <strong>stored</strong> (Admin → Forms) and emailed to the recipients set in Forms → Settings, with the visitor as reply-to. An optional confirmation goes to the visitor. Submissions are deleted after the retention period (GDPR).</li>
             <li>Afterwards the form is replaced by a success notice (<code>data-success</code> text) or the visitor is sent to the thank-you page set in Settings. Errors (missing consent, invalid email, expired form) appear as an error notice above the form, with the form still filled in.</li>
         </ul>
     </div>

@@ -310,7 +310,41 @@ final class FormsController extends AdminController
     // ------------------------------------------------------------------ helpers
 
     /** @return list<array{form_key: string, name: string, total: int, last: ?string}> */
-    private function types(): array
+/** Forms > Settings: recipients, thank-you page, confirmation e-mail, retention, central lead system. */
+    public function settings(): void
+    {
+        $this->render('forms/settings', [
+            'title' => 'Form settings', 'subActive' => 'settings', 's' => \App\Core\Settings::all(),
+            'pages' => \App\Core\Database::connection()->query(
+                "SELECT c.id, c.title, c.path FROM content c JOIN categories cat ON cat.id = c.category_id
+                 WHERE c.status = 'published' ORDER BY cat.sort_order, c.title")->fetchAll(),
+        ]);
+    }
+
+    public function saveSettings(): void
+    {
+        $this->requireCsrf();
+        $v = [];
+        foreach (['form_recipients', 'form_success_content_id', 'form_confirmation_text', 'form_retention_days', 'lead_webhook_url', 'lead_webhook_forms'] as $k) {
+            $v[$k] = trim((string) ($_POST[$k] ?? ''));
+        }
+        $v['form_send_confirmation'] = isset($_POST['form_send_confirmation']) ? '1' : '0';
+        $e = [];
+        $list = \App\Core\Mailer::parseList($v['form_recipients']);
+        if (!$list) $e[] = 'Add at least one valid form recipient.';
+        $v['form_recipients'] = implode(', ', $list);
+        $v['form_success_content_id'] = $v['form_success_content_id'] === '' ? '' : (string) (int) $v['form_success_content_id'];
+        $v['form_retention_days'] = (string) max(30, min(3650, (int) $v['form_retention_days']));
+        if ($v['lead_webhook_url'] !== '' && !preg_match('#^https://[^\s/]+/\S*$#', $v['lead_webhook_url'])) $e[] = 'Central lead system: the webhook URL must start with https://.';
+        $v['lead_webhook_forms'] = implode(', ', array_unique(array_filter(array_map(fn($f) => preg_replace('/[^\w-]/', '', $f), preg_split('/[,\s]+/', $v['lead_webhook_forms']) ?: []))));
+        if ($e) {
+            $this->redirect('forms/settings/', null, implode(' ', $e));
+        }
+        \App\Core\Settings::save($v);
+        $this->redirect('forms/settings/', 'Settings saved.');
+    }
+
+        private function types(): array
     {
         return Database::connection()->query(
             "SELECT f.form_key, f.name, COUNT(s.id) total, MAX(s.created_at) last

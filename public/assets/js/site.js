@@ -443,7 +443,7 @@ $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print
 (() => {
     const q = new URLSearchParams(location.search);
     const res = q.get('obrazec');
-    const sentTo = q.get('oddano'); // redirected to the thank-you page (Settings → Email & forms)
+    const sentTo = q.get('oddano'); // redirected to the thank-you page (Forms > Settings)
     if (sentTo !== null) {
         track('lead', { form: sentTo || 'kontakt' });
         q.delete('oddano');

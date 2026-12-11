@@ -12,7 +12,7 @@ final class SettingsController extends AdminController
     public const SECTION = 'settings';
     protected ?string $requiredRole = 'admin';
 
-    public const TABS = ['general' => 'General', 'localization' => 'Language & formats', 'seo' => 'SEO', 'email' => 'Email & forms', 'integrations' => 'Integrations', 'media' => 'Media', '404' => '404 tracking'];
+    public const TABS = ['general' => 'General', 'localization' => 'Language & formats', 'seo' => 'SEO', 'email' => 'Email', 'integrations' => 'Integrations', 'media' => 'Media', '404' => '404 tracking'];
     public const LANGUAGES = ['sl' => 'Slovenščina', 'en' => 'English', 'de' => 'Deutsch', 'hr' => 'Hrvatski', 'sr' => 'Srpski', 'bs' => 'Bosanski',
                               'it' => 'Italiano', 'hu' => 'Magyar', 'fr' => 'Français', 'es' => 'Español'];
     public const DATE_FORMATS = ['j. n. Y', 'd. m. Y', 'j. F Y', 'd.m.Y', 'Y-m-d', 'd/m/Y', 'm/d/Y', 'F j, Y'];
@@ -26,14 +26,13 @@ final class SettingsController extends AdminController
         'seo' => ['title_template', 'default_meta_description', 'default_og_media_id', 'org_name', 'org_logo_media_id', 'social_profiles', 'robots_txt_extra',
                   'org_street', 'org_postcode', 'org_city', 'org_country', 'org_phone', 'org_email', 'org_license', 'org_founded'],
         'email' => ['mail_transport', 'mail_from_email', 'mail_from_name', 'mail_reply_to', 'approval_email', 'smtp_host', 'smtp_port', 'smtp_encryption',
-                    'smtp_username', 'form_recipients', 'form_success_content_id', 'form_confirmation_text', 'form_retention_days',
-                    'lead_webhook_url', 'lead_webhook_forms'],
+                    'smtp_username'],
         'integrations' => ['google_site_verification', 'bing_site_verification', 'ga4_measurement_id', 'gtm_container_id',
                            'meta_pixel_id', 'google_ads_id', 'google_ads_lead_label', 'linkedin_partner_id', 'linkedin_lead_conversion_id', 'uet_tag_id', 'fred_api_key'],
         'media' => ['image_max_width', 'image_quality'],
         '404' => ['log_404_ignore'],
     ];
-    private const CHECKBOXES = ['seo' => ['discourage_indexing', 'sitemap_enabled'], '404' => ['log_404'], 'media' => ['image_optimize'], 'email' => ['form_send_confirmation']];
+    private const CHECKBOXES = ['seo' => ['discourage_indexing', 'sitemap_enabled'], '404' => ['log_404'], 'media' => ['image_optimize'], 'email' => []];
 
     public function index(): void
     {
@@ -129,13 +128,6 @@ final class SettingsController extends AdminController
             if (!in_array($v['smtp_encryption'], ['none', 'tls', 'ssl'], true)) $e[] = 'Unknown encryption.';
             if ($v['mail_transport'] === 'smtp' && $v['smtp_host'] === '') $e[] = 'SMTP server is required.';
             $v['smtp_port'] = (string) max(1, min(65535, (int) $v['smtp_port']));
-            $list = \App\Core\Mailer::parseList($v['form_recipients']);
-            if (!$list) $e[] = 'Add at least one valid form recipient.';
-            $v['form_recipients'] = implode(', ', $list);
-            $v['form_retention_days'] = (string) max(30, min(3650, (int) $v['form_retention_days']));
-            $v['lead_webhook_url'] = trim($v['lead_webhook_url']);
-            if ($v['lead_webhook_url'] !== '' && !preg_match('#^https://[^\s/]+/\S*$#', $v['lead_webhook_url'])) $e[] = 'Central lead system: the webhook URL must start with https://.';
-            $v['lead_webhook_forms'] = implode(', ', array_unique(array_filter(array_map(fn($f) => preg_replace('/[^\w-]/', '', $f), preg_split('/[,\s]+/', $v['lead_webhook_forms']) ?: []))));
         }
         if ($tab === 'seo') {
             $bad = array_filter(preg_split('/\R/', $v['robots_txt_extra']) ?: [], static fn($l) => trim($l) !== ''
