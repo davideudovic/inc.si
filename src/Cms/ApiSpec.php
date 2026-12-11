@@ -42,7 +42,7 @@ final class ApiSpec
                 ],
                 '/media' => [
                     'get' => $op('listMedia', 'Search the media library', ['parameters' => [$q('q', 'Search in name, alt text and title'), $q('kind', 'image, document or video'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
-                    'post' => $op('uploadMedia', 'Upload an image (JPG, PNG, WebP, GIF, AVIF) or PDF. Images become WebP automatically.', [
+                    'post' => $op('uploadMedia', 'Upload an image (JPG, PNG, WebP, GIF, AVIF) or PDF from a link, a file in the chat (ChatGPT) or base64. Images become WebP automatically.', [
                         'requestBody' => ['required' => true, 'content' => [
                             'application/json' => ['schema' => ['$ref' => '#/components/schemas/MediaUpload']],
                             'multipart/form-data' => ['schema' => ['type' => 'object', 'properties' => ['file' => ['type' => 'string', 'format' => 'binary'], 'alt' => ['type' => 'string'], 'title' => ['type' => 'string']], 'required' => ['file']]],
@@ -84,8 +84,10 @@ final class ApiSpec
                         'status' => ['type' => 'string', 'enum' => ['draft', 'published']],
                         'published_at' => ['type' => 'string', 'format' => 'date-time'],
                     ]],
-                    'MediaUpload' => ['type' => 'object', 'required' => ['filename', 'data_base64'], 'properties' => [
-                        'filename' => ['type' => 'string', 'description' => 'e.g. bitcoin-graf.jpg (becomes the SEO file name)'],
+                    'MediaUpload' => ['type' => 'object', 'properties' => [
+                        'filename' => ['type' => 'string', 'description' => 'e.g. bitcoin-graf.jpg (becomes the SEO file name; required with data_base64)'],
+                        'url' => ['type' => 'string', 'description' => 'Public https link to the file; the site downloads it (max 20 MB). Use this OR data_base64 OR openaiFileIdRefs.'],
+                        'openaiFileIdRefs' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'ChatGPT: a file the user added to the chat (the first one is uploaded).'],
                         'data_base64' => ['type' => 'string', 'description' => 'File content, base64 (max 20 MB)'],
                         'alt' => ['type' => 'string', 'description' => 'Slovenian alt text'], 'title' => ['type' => 'string'],
                     ]],

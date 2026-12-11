@@ -14,7 +14,7 @@ $nav = [
 $sub = [
     'content' => ['list' => ['All content', 'content/'], 'new' => ['Add new', 'content/new/'], 'templates' => ['Templates', 'templates/']],
     'forms'   => ['list' => ['Submissions', 'forms/'], 'automations' => ['E-mail automations', 'forms/automations/']],
-    'api'     => ['list' => ['Access keys', 'api/'], 'log' => ['Log', 'api/log/'], 'instructions' => ['Instructions for AI', 'api/instructions/']],
+    'api'     => ['list' => ['Access keys', 'api/'], 'connect' => ['Connect AI', 'api/connect/'], 'log' => ['Log', 'api/log/'], 'instructions' => ['Instructions for AI', 'api/instructions/']],
     'media'   => ['list' => ['Library', 'media/'], 'categories' => ['Categories', 'media/categories/'], 'icons' => ['Icons', 'media/icons/']],
 ];
 $active = in_array($section, ['templates'], true) ? 'content' : $section;
@@ -29,7 +29,7 @@ $active = in_array($section, ['templates'], true) ? 'content' : $section;
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=22">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=23">
     <meta name="csrf-token" content="<?= View::e(Csrf::token()) ?>">
 </head>
 <body class="admin" data-admin-base="<?= View::e($base) ?>" data-session-remaining="<?= (int) \App\Core\Auth::remaining() ?>">

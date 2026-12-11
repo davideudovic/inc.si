@@ -105,6 +105,8 @@ foreach (['extend', 'permanent', 'limit', 'revoke', 'publish-on', 'publish-off']
 $r->get("{$a}/api/log/",                 fn() => (new C\ApiAdminController())->log());
 $r->post("{$a}/api/log/{id}/restore",    fn($id) => (new C\ApiAdminController())->restore((int) $id));
 $r->get("{$a}/api/instructions/",        fn() => (new C\ApiAdminController())->instructions());
+$r->get("{$a}/api/connect/",             fn() => (new C\ApiAdminController())->connect());
+$r->post("{$a}/api/connect/disconnect",  fn() => (new C\ApiAdminController())->disconnect());
 $r->post("{$a}/api/instructions/save",   fn() => (new C\ApiAdminController())->saveInstructions());
 $r->get("{$a}/design/",            fn() => (new C\DesignController())->index());
 $r->get("{$a}/design/system.html", fn() => (new C\DesignController())->raw());
@@ -125,6 +127,18 @@ $r->post("{$a}/users/{id}/delete", fn($id) => (new C\UserController())->delete($
 $r->get("{$a}/settings/",      fn() => (new C\SettingsController())->index());
 $r->post("{$a}/settings/save", fn() => (new C\SettingsController())->save());
 $r->post("{$a}/settings/test-email", fn() => (new C\SettingsController())->testEmail());
+
+// ---- MCP connector for Claude.ai / ChatGPT (OAuth binds the connection to an API key) ----
+$mcp = fn() => (new C\McpController())->handle();
+$r->post('/mcp', $mcp); $r->get('/mcp', $mcp); $r->delete('/mcp', $mcp);
+$r->get('/.well-known/oauth-protected-resource',     fn() => (new C\OAuthController())->resource());
+$r->get('/.well-known/oauth-protected-resource/mcp', fn() => (new C\OAuthController())->resource());
+$r->get('/.well-known/oauth-authorization-server',   fn() => (new C\OAuthController())->metadata());
+$r->get('/.well-known/openid-configuration',         fn() => (new C\OAuthController())->metadata());
+$r->post('/oauth/register',  fn() => (new C\OAuthController())->register());
+$r->get('/oauth/authorize',  fn() => (new C\OAuthController())->authorize());
+$r->post('/oauth/authorize', fn() => (new C\OAuthController())->authorize());
+$r->post('/oauth/token',     fn() => (new C\OAuthController())->token());
 
 // ---- API for AI assistants (keys: Admin → API; docs: GET /api/v1/instructions) ----
 $api = fn(string $action) => fn($id = null) => (new C\ApiController())->handle($action, $id);

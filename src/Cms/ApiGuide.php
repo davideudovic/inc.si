@@ -13,7 +13,7 @@ use App\Core\Settings;
  */
 final class ApiGuide
 {
-    public const VERSION = '1.4';
+    public const VERSION = '1.5';
     /** Design-system sections included (as text) in the instructions, in this order. */
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
@@ -63,7 +63,7 @@ TXT;
             . "1. Read these instructions (done).\n"
             . "2. Get the building blocks: `GET /api/v1/elements` (list) and `GET /api/v1/elements?id=c-faq` (one component with its HTML). Copy component markup exactly; only change the texts, links and images.\n"
             . "3. Look at existing content first: `GET /api/v1/content?category=novice&q=…`. Avoid duplicates; link related articles with relative links.\n"
-            . "4. Upload images: `POST /api/v1/media` (multipart field `file`, or JSON `{\"filename\",\"data_base64\",\"alt\"}`). Use the returned `id` as `featured_media_id` and its `html` inside the body.\n"
+            . "4. Upload images: `POST /api/v1/media` (JSON `{\"url\": \"https://…\", \"alt\"}` to import a file from a public link, `{\"filename\",\"data_base64\",\"alt\"}`, multipart field `file`, or in ChatGPT a file from the chat via `openaiFileIdRefs`). Use the returned `id` as `featured_media_id` and its `html` inside the body.\n"
             . ($key['author_id'] ? "5. The author is fixed for your key (`GET /api/v1/authors` shows it).\n" : "5. Choose the author: `GET /api/v1/authors`. Every publication needs `author_id`; ask the person who the author is if it is not clear.\n")
             . "6. Create: `POST /api/v1/content` with JSON. Edit: `PATCH /api/v1/content/{id}` (or POST to the same URL) with only the fields you change.\n"
             . "7. Check the response: `warnings` lists problems (unknown classes, missing alt, em dashes replaced, …). Fix them with another PATCH.\n"

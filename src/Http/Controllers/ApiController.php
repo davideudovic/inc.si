@@ -36,6 +36,10 @@ final class ApiController
     private ?string $logSummary = null;
     private ?string $logBefore = null;
 
+    /** Set by call() (MCP): out()/fail() throw ApiResult instead of printing, body() reads $callBody. */
+    private static bool $capture = false;
+    private static ?array $callBody = null;
+
     // ---- Entry points (routes in public/index.php) ---------------------------------
 
     public function handle(string $action, ?int $id = null): void
@@ -50,6 +54,34 @@ final class ApiController
             header('WWW-Authenticate: Bearer realm="inc.si API"');
             $this->fail(401, 'unauthorized', $err);
         }
+        $this->run($key, $action, $id);
+    }
+
+    /**
+     * Run one API request inside the current PHP request (the MCP server, src/Http/Controllers/McpController.php).
+     * Same checks, permissions and logging as over HTTP. @return array{0: int, 1: array} [HTTP status, JSON body]
+     */
+    public static function call(array $key, string $method, string $action, ?int $id, string $path, array $query = [], ?array $body = null): array
+    {
+        $saved = [$_GET, $_POST, $_SERVER['REQUEST_METHOD'] ?? null, $_SERVER['REQUEST_URI'] ?? null, $_SERVER['HTTP_ACCEPT'] ?? null];
+        [$_GET, $_POST] = [$query, []];
+        $_SERVER['REQUEST_METHOD'] = $method;
+        $_SERVER['REQUEST_URI'] = $path . ($query ? '?' . http_build_query($query) : '');
+        $_SERVER['HTTP_ACCEPT'] = 'application/json';
+        [self::$capture, self::$callBody] = [true, $body];
+        try {
+            (new self())->run($key, $action, $id);
+            return [500, ['error' => ['code' => 'no_response', 'message' => 'The API gave no answer.']]];
+        } catch (ApiResult $r) {
+            return [$r->status, $r->data];
+        } finally {
+            [self::$capture, self::$callBody] = [false, null];
+            [$_GET, $_POST, $_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI'], $_SERVER['HTTP_ACCEPT']] = $saved;
+        }
+    }
+
+    private function run(array $key, string $action, ?int $id): void
+    {
         $this->key = $key;
         if (ApiKeys::recentRequests((int) $key['id']) >= self::RATE_PER_MINUTE) {
             header('Retry-After: 60');
@@ -102,7 +134,7 @@ final class ApiController
             $this->logSummary = 'Read the instructions (first time)';
         }
         $md = ApiGuide::instructions($this->key, $this->baseUrl());
-        if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/markdown')) {
+        if (!self::$capture && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/markdown')) {
             $this->log(200);
             header('Content-Type: text/markdown; charset=utf-8');
             echo $md;
@@ -608,9 +640,20 @@ final class ApiController
         } else {
             $in = $this->body();
             $name = basename((string) ($in['filename'] ?? ''));
-            $data = base64_decode(preg_replace('#^data:[\w/+.-]+;base64,#', '', (string) ($in['data_base64'] ?? '')), true);
+            // A file from the chat: ChatGPT Actions send openaiFileIdRefs [{name, mime_type, download_link}], others a public https url.
+            $ref = is_array($in['openaiFileIdRefs'][0] ?? null) ? $in['openaiFileIdRefs'][0] : null;
+            $url = (string) ($ref['download_link'] ?? $in['url'] ?? '');
+            if ($url !== '' && empty($in['data_base64'])) {
+                [$data, $err, $remoteName] = \App\Cms\RemoteFile::fetch($url, self::MAX_UPLOAD);
+                if ($data === null) {
+                    $this->fail(422, 'invalid', "Could not download the file: {$err}");
+                }
+                $name = $name !== '' ? $name : basename((string) ($ref['name'] ?? $remoteName));
+            } else {
+                $data = base64_decode(preg_replace('#^data:[\w/+.-]+;base64,#', '', (string) ($in['data_base64'] ?? '')), true);
+            }
             if ($name === '' || $data === false || $data === '') {
-                $this->fail(422, 'invalid', 'Send multipart/form-data with "file", or JSON {"filename": "slika.jpg", "data_base64": "…", "alt": "…"}.');
+                $this->fail(422, 'invalid', 'Send multipart/form-data with "file", or JSON {"filename": "slika.jpg", "url": "https://…"} or {"filename": "slika.jpg", "data_base64": "…"}, plus "alt".');
             }
             if (strlen($data) > self::MAX_UPLOAD) {
                 $this->fail(413, 'too_large', 'Files may be at most 20 MB.');
@@ -862,6 +905,9 @@ final class ApiController
 
     private function body(): array
     {
+        if (self::$capture) {
+            return self::$callBody ?? [];
+        }
         $raw = file_get_contents('php://input') ?: '';
         if ($raw === '' && $_POST) {
             return $_POST;
@@ -887,6 +933,9 @@ final class ApiController
     {
         if (isset($this->key)) {
             $this->log($code);
+        }
+        if (self::$capture) {
+            throw new ApiResult($code, $data);
         }
         http_response_code($code);
         header('Content-Type: application/json; charset=utf-8');

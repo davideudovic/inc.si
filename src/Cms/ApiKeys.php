@@ -140,6 +140,21 @@ final class ApiKeys
         if ($public === '' || $secret === '') {
             return [null, 'Missing key. Send "Authorization: Bearer <public id>.<secret>".'];
         }
+        return self::verify($public, $secret);
+    }
+
+    /** Check a key given as "<public id>.<secret>" (pasted on the MCP connect page). @return array{0: ?array, 1: ?string} */
+    public static function fromString(string $s): array
+    {
+        if (!preg_match('/^\s*(inc_pk_[a-f0-9]{16})[.:](inc_sk_[a-f0-9]{48})\s*$/', $s, $m)) {
+            return [null, 'This is not an inc.si access key. It looks like inc_pk_….inc_sk_….'];
+        }
+        return self::verify($m[1], $m[2]);
+    }
+
+    /** The key, or why it can not be used. @return array{0: ?array, 1: ?string} */
+    public static function verify(string $public, string $secret): array
+    {
         $q = Database::connection()->prepare('SELECT * FROM api_keys WHERE public_id = ?');
         $q->execute([$public]);
         $key = $q->fetch();
@@ -153,6 +168,15 @@ final class ApiKeys
             return [null, 'This key has expired. Ask the site administrator to extend it (Admin → API).'];
         }
         return [$key, null];
+    }
+
+    /** Why a key loaded by id can not be used now, or null. */
+    public static function unusable(?array $k): ?string
+    {
+        if (!$k) return 'The access key was deleted.';
+        if ($k['revoked_at']) return 'This key was revoked. Ask the site administrator for a new one.';
+        if ($k['expires_at'] && strtotime($k['expires_at'] . ' UTC') <= time()) return 'This key has expired. Ask the site administrator to extend it (Admin → API).';
+        return null;
     }
 
     public static function state(array $k): string

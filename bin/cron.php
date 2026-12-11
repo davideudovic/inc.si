@@ -4,7 +4,7 @@ declare(strict_types=1);
  * Scheduled jobs. Run every 5 minutes on the server:
  *   *\/5 * * * *  php /path/to/inc.si/bin/cron.php >/dev/null 2>&1
  * DDEV: runs inside the web container (.ddev/config.yaml web_extra_daemons: cron loop).
- * Jobs: send due automated e-mails (Admin → Forms → Automations); refresh live market data every 3 h (App\Cms\MarketData).
+ * Jobs: send due automated e-mails (Admin → Forms → Automations); refresh live market data every 3 h (App\Cms\MarketData); hourly OAuth cleanup (MCP connections).
  */
 define('BASE_PATH', dirname(__DIR__));
 require BASE_PATH . '/vendor/autoload.php';
@@ -21,5 +21,8 @@ if (array_sum($r) > 0 || in_array('-v', $argv, true)) {
 $m = App\Cms\MarketData::updateIfDue(); // live market data (graf.incrementum.si + fallbacks), every 3 h
 if ($m && (!$m['ok'] || in_array('-v', $argv, true))) {
     echo gmdate('Y-m-d H:i') . " UTC market data:\n  " . implode("\n  ", $m['log']) . "\n";
+}
+if ((int) gmdate('i') < 5) {
+    App\Cms\OAuth::cleanup(); // hourly: expired MCP connection codes and tokens
 }
 App\Core\Settings::save(['cron_last_run' => gmdate('Y-m-d H:i:s')]);

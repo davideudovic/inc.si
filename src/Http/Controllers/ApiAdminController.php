@@ -215,4 +215,29 @@ final class ApiAdminController extends AdminController
         Settings::save(['api_rules' => mb_substr($rules, 0, 20000)]);
         $this->redirect('api/instructions/', $rules === '' ? 'Site rules reset to the default.' : 'Site rules saved. Assistants get them with the next GET /api/v1/instructions.');
     }
+
+    /** Admin → API → Connect: MCP connector, ChatGPT GPT with Actions, REST. */
+    public function connect(): void
+    {
+        $site = rtrim((string) Settings::get('site_url'), '/') ?: \App\Http\Controllers\McpController::base();
+        $this->render('api/connect', [
+            'title' => 'Connect an AI assistant', 'subActive' => 'connect',
+            'mcpUrl' => "{$site}/mcp", 'apiUrl' => "{$site}/api/v1", 'openapiUrl' => "{$site}/api/v1/openapi.json",
+            'connections' => \App\Cms\OAuth::connections(),
+            'gptInstructions' => "Pred vsako nalogo pokliči getInstructions in v celoti upoštevaj navodila, ki jih vrne. Nato pokliči getElements.\n"
+                . "Vsebino ustvarjaj in urejaj samo prek teh Actions. Slike, ki ti jih dodam v klepet, naloži z uploadMedia (openaiFileIdRefs).\n"
+                . "Če API zahtevo zavrne, mi sporoči razlog iz odgovora. Ničesar ne objavi, razen če te izrecno prosim.",
+            'message' => "Pozdravljeni,\n\nza pisanje na inc.si povežite svojega asistenta (Claude ali ChatGPT) s tem naslovom:\n{$site}/mcp\n\n"
+                . "Claude: Settings → Connectors → Add custom connector. ChatGPT: Settings → Apps & Connectors → Developer mode → Create.\n"
+                . "Ko vas povezava preusmeri na stran inc.si, prilepite svoj dostopni ključ (pošiljam ga ločeno) in kliknite Poveži.\n\n"
+                . "Nato v klepetu vklopite inc.si in napišite npr. \"Napiši novico o …\". Asistent sam prebere navodila strani.",
+        ]);
+    }
+
+    public function disconnect(): void
+    {
+        $this->requireCsrf();
+        \App\Cms\OAuth::revokeGrant((string) ($_POST['grant'] ?? ''));
+        $this->redirect('api/connect/#connections', 'The assistant was disconnected.');
+    }
 }

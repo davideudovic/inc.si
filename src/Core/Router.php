@@ -13,6 +13,7 @@ final class Router
     public function get(string $path, callable $handler): void  { $this->routes['GET'][$path] = $handler; }
     public function post(string $path, callable $handler): void { $this->routes['POST'][$path] = $handler; }
     public function patch(string $path, callable $handler): void { $this->routes['PATCH'][$path] = $handler; }
+    public function delete(string $path, callable $handler): void { $this->routes['DELETE'][$path] = $handler; }
 
     /** Called when no route matches (redirects, CMS content, 404 logging). */
     public function fallback(callable $handler): void { $this->fallback = $handler; }
