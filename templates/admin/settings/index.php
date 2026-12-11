@@ -190,6 +190,10 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
         <?= $tf('fred_api_key', 'FRED API key (optional)', '32 characters', 'Free at fred.stlouisfed.org → My Account → API Keys. Only used as the S&amp;P 500 fallback when graf.incrementum.si is down. Status on the Dashboard.') ?>
     </div>
 
+    <h2 id="ai-assistants">AI assistants (Claude, ChatGPT, Grok)</h2>
+    <?php $assistantsId = 'settings'; include BASE_PATH . '/templates/admin/api/_assistants.php'; ?>
+    <p class="help">Connected assistants, a message to send to an author and other ways to connect: <a href="<?= View::e($base) ?>api/connect/">API → Connect AI</a>.</p>
+
     <h2>What is tracked</h2>
     <ul class="help">
         <li><strong>Form sent</strong> (contact forms): GA4 <code>generate_lead</code>, Google Ads conversion, Meta <code>Lead</code>, LinkedIn conversion, Microsoft <code>submit_lead_form</code>. Fires on the thank-you message or the thank-you page.</li>

@@ -227,8 +227,8 @@ final class ApiAdminController extends AdminController
             'gptInstructions' => "Pred vsako nalogo pokliči getInstructions in v celoti upoštevaj navodila, ki jih vrne. Nato pokliči getElements.\n"
                 . "Vsebino ustvarjaj in urejaj samo prek teh Actions. Slike, ki ti jih dodam v klepet, naloži z uploadMedia (openaiFileIdRefs).\n"
                 . "Če API zahtevo zavrne, mi sporoči razlog iz odgovora. Ničesar ne objavi, razen če te izrecno prosim.",
-            'message' => "Pozdravljeni,\n\nza pisanje na inc.si povežite svojega asistenta (Claude ali ChatGPT) s tem naslovom:\n{$site}/mcp\n\n"
-                . "Claude: Settings → Connectors → Add custom connector. ChatGPT: Settings → Apps & Connectors → Developer mode → Create.\n"
+            'message' => "Pozdravljeni,\n\nza pisanje na inc.si povežite svojega asistenta (Claude, ChatGPT ali Grok) s tem naslovom:\n{$site}/mcp\n\n"
+                . "Claude: Settings → Connectors → Add custom connector. ChatGPT: Settings → Apps & Connectors → Developer mode → Create. Grok: grok.com/connectors → New Connector → Custom.\n"
                 . "Ko vas povezava preusmeri na stran inc.si, prilepite svoj dostopni ključ (pošiljam ga ločeno) in kliknite Poveži.\n\n"
                 . "Nato v klepetu vklopite inc.si in napišite npr. \"Napiši novico o …\". Asistent sam prebere navodila strani.",
         ]);

@@ -3,35 +3,12 @@
     <h1>Connect an AI assistant</h1>
     <a class="btn btn-link" href="<?= View::e($base) ?>api/">← Access keys</a>
 </div>
-<p class="muted">Three ways to let an assistant write on the site. All of them use an access key (Admin → API) and its permissions, and every request lands in the <a href="<?= View::e($base) ?>api/log/">log</a>.
+<p class="muted">Three ways to let an assistant write on the site (the connector steps are also in Settings → Integrations). All of them use an access key (Admin → API) and its permissions, and every request lands in the <a href="<?= View::e($base) ?>api/log/">log</a>.
     For a lasting connection give the person a <strong>permanent key</strong>: a connection stops working when its key expires or is revoked.</p>
 
 <div class="card" id="mcp">
-    <h2>1. Claude or ChatGPT connector (recommended)</h2>
-    <p>The assistant connects with this address. No installation, and the key is typed once on an inc.si page, never into the chat.</p>
-    <div class="api-copy"><input id="mcp-url" class="mono" type="text" readonly value="<?= View::e($mcpUrl) ?>"><button type="button" class="btn btn-secondary" data-copy="#mcp-url">Copy</button></div>
-    <div class="grid-2 align-start">
-        <div>
-            <h3>Claude (claude.ai, desktop app)</h3>
-            <ol class="steps-list">
-                <li>Settings → <strong>Connectors</strong> → <strong>Add custom connector</strong>.</li>
-                <li>Name <code>inc.si</code>, URL the address above → <strong>Add</strong>.</li>
-                <li><strong>Connect</strong>: an inc.si page opens. Paste the access key → <strong>Poveži</strong>.</li>
-                <li>In a chat, turn on <em>inc.si</em> in the tools menu and ask, e.g. "Napiši novico o …".</li>
-            </ol>
-            <p class="help">Team and Enterprise: an organisation owner adds the connector first (Organization settings → Connectors).</p>
-        </div>
-        <div>
-            <h3>ChatGPT (paid plans)</h3>
-            <ol class="steps-list">
-                <li>Settings → <strong>Apps &amp; Connectors</strong> → Advanced settings → turn on <strong>Developer mode</strong>.</li>
-                <li><strong>Create</strong> a connector: name <code>inc.si</code>, MCP server URL the address above, authentication <strong>OAuth</strong> → Create.</li>
-                <li>An inc.si page opens. Paste the access key → <strong>Poveži</strong>.</li>
-                <li>In a chat choose <em>Developer mode</em> → <em>inc.si</em> in the tools menu.</li>
-            </ol>
-            <p class="help">Business and Enterprise: an admin may have to allow custom connectors in the workspace settings.</p>
-        </div>
-    </div>
+    <h2>1. Claude, ChatGPT or Grok connector (recommended)</h2>
+    <?php include __DIR__ . '/_assistants.php'; ?>
     <label class="field"><span>Message for the person (copy and send with their key)</span>
         <textarea id="mcp-msg" rows="9" readonly><?= View::e($message) ?></textarea></label>
     <div class="form-actions"><button type="button" class="btn btn-secondary" data-copy="#mcp-msg">Copy message</button></div>

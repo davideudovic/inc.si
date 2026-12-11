@@ -16,6 +16,8 @@ final class OAuth
     public const REFRESH_TTL = 90 * 86400;       // 90 days (never longer than the key)
     public const CODE_TTL = 600;
     private const REGISTER_PER_HOUR = 30;
+    /** Fixed public client for apps that ask for a client ID instead of registering (Grok): redirects only to these hosts. */
+    public const STATIC_CLIENTS = ['inc-si-grok' => ['name' => 'Grok', 'hosts' => ['grok.com', 'x.ai']]];
 
     // ---- clients -----------------------------------------------------------------------
 
@@ -46,6 +48,9 @@ final class OAuth
 
     public static function client(string $clientId): ?array
     {
+        if (isset(self::STATIC_CLIENTS[$clientId])) {
+            return ['client_id' => $clientId, 'name' => self::STATIC_CLIENTS[$clientId]['name'], 'redirect_uris' => [], 'static_hosts' => self::STATIC_CLIENTS[$clientId]['hosts']];
+        }
         $q = Database::connection()->prepare('SELECT * FROM oauth_clients WHERE client_id = ?');
         $q->execute([$clientId]);
         $c = $q->fetch();
@@ -53,6 +58,17 @@ final class OAuth
             $c['redirect_uris'] = json_decode((string) $c['redirect_uris'], true) ?: [];
         }
         return $c ?: null;
+    }
+
+    /** Is this return address registered for the client (or, for a fixed client, on one of its hosts)? */
+    public static function redirectAllowed(array $c, string $redirect): bool
+    {
+        if (isset($c['static_hosts'])) {
+            $host = (string) parse_url($redirect, PHP_URL_HOST);
+            return parse_url($redirect, PHP_URL_SCHEME) === 'https' && !parse_url($redirect, PHP_URL_FRAGMENT)
+                && array_filter($c['static_hosts'], fn($h) => $host === $h || str_ends_with($host, ".{$h}")) !== [];
+        }
+        return in_array($redirect, $c['redirect_uris'], true);
     }
 
     private static function validRedirect(string $u): bool
@@ -72,6 +88,7 @@ final class OAuth
         $known = match (true) {
             str_ends_with($host, 'claude.ai') || str_ends_with($host, 'claude.com') || str_ends_with($host, 'anthropic.com') => 'Claude',
             str_ends_with($host, 'chatgpt.com') || str_ends_with($host, 'openai.com') => 'ChatGPT',
+            str_ends_with($host, 'grok.com') || str_ends_with($host, 'x.ai') => 'Grok',
             default => null,
         };
         $name = trim((string) ($c['name'] ?? ''));

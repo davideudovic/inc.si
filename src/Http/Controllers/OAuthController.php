@@ -71,7 +71,7 @@ final class OAuthController
         $q = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
         $client = OAuth::client((string) ($q['client_id'] ?? ''));
         $redirect = (string) ($q['redirect_uri'] ?? ($client['redirect_uris'][0] ?? ''));
-        if (!$client || !in_array($redirect, $client['redirect_uris'], true)) {
+        if (!$client || $redirect === '' || !OAuth::redirectAllowed($client, $redirect)) {
             $this->page(null, 'This connection request is not valid (unknown app or return address). Start connecting again from Claude or ChatGPT.');
         }
         $state = (string) ($q['state'] ?? '');
