@@ -4,7 +4,7 @@ declare(strict_types=1);
  * Make older Media images web-ready (same rules as on upload, Settings → Media): JPG/PNG → WebP,
  * scaled to the maximum width. The media row keeps its id, so featured images, OG images and avatars
  * keep working; every text reference to the old path (content, templates, settings, categories,
- * automations) is rewritten. Originals are moved to /uploads/originals/YYYY/MM/<name>-<random>.<ext> (linked from Admin → Media), never deleted.
+ * the newsletter form) is rewritten. Originals are moved to /uploads/originals/YYYY/MM/<name>-<random>.<ext> (linked from Admin → Media), never deleted.
  *
  *   php bin/optimize-images.php              dry run: list what would change
  *   php bin/optimize-images.php --apply      do it
@@ -29,7 +29,7 @@ $db = Database::connection();
 $rows = $db->query("SELECT * FROM media WHERE kind = 'image' ORDER BY id")->fetchAll();
 // Text columns that may contain /uploads/… paths.
 $targets = [['content', 'id', ['body', 'excerpt', 'css', 'js']], ['templates', 'id', ['body', 'data']],
-            ['settings', 'name', ['value']], ['categories', 'id', ['description']], ['email_automation_steps', 'id', ['body']]];
+            ['settings', 'name', ['value']], ['categories', 'id', ['description']], ['forms', 'id', ['markup']]];
 
 $before = $after = $n = 0;
 foreach ($rows as $m) {

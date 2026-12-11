@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Cms\ApiGuide;
-use App\Cms\Automations;
 use App\Cms\ApiKeys;
 use App\Cms\CodeGuard;
 use App\Cms\ContentRepo;
@@ -19,8 +18,8 @@ use App\Core\Slug;
 /**
  * REST API for AI assistants: /api/v1/… (keys in Admin → API). JSON in, JSON out.
  * Articles and pages: list, read, create, update (never delete), within the key's permissions (ApiKeys: author, create, edit scope,
- * sections, publish, approval of changes to live content, URL lock, daily limit, automations, e-mail to admins). Media: list, read, upload, alt text.
- * E-mail automations (the e-mails sent after a form): list, read, create, update (never delete).
+ * sections, publish, approval of changes to live content, URL lock, daily limit, forms list, e-mail to admins). Media: list, read, upload, alt text.
+ * Forms: list only (follow-up e-mails are run by the central lead system).
  * Every request is logged in api_log; updates keep the previous content row there (Restore in the admin).
  */
 final class ApiController
@@ -92,8 +91,8 @@ final class ApiController
             $this->fail(428, 'read_instructions_first', 'Read the instructions first: GET /api/v1/instructions. They explain how to publish and the site\'s graphic identity.');
         }
         $m = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        if (in_array($action, ['forms', 'automations', 'automations.one'], true) && !$key['can_automations']) {
-            $this->fail(403, 'forbidden', 'Your key has no access to forms and e-mail automations.');
+        if ($action === 'forms' && !$key['can_automations']) {
+            $this->fail(403, 'forbidden', 'Your key has no access to the list of forms.');
         }
         match ($action) {
             'index' => $this->index(),
@@ -108,8 +107,6 @@ final class ApiController
             'media' => $m === 'GET' ? $this->listMedia() : $this->uploadMedia(),
             'media.one' => $m === 'GET' ? $this->showMedia((int) $id) : $this->updateMedia((int) $id),
             'forms' => $this->listForms(),
-            'automations' => $m === 'GET' ? $this->listAutomations() : $this->saveAutomation(null),
-            'automations.one' => $m === 'GET' ? $this->showAutomation((int) $id) : $this->saveAutomation((int) $id),
             default => $this->fail(404, 'not_found', 'Unknown endpoint. See GET /api/v1/instructions.'),
         };
     }
@@ -717,181 +714,14 @@ final class ApiController
         return $out;
     }
 
-    // ---- Forms and e-mail automations ----------------------------------------------
+    // ---- Forms ---------------------------------------------------------------------
 
-    private const AUTOMATION_FIELDS = ['name', 'form_key', 'is_active', 'stop_on_forms', 'steps'];
-
+    /** Forms on the site (form_key = data-form in the page HTML). Follow-up e-mails are run by the central lead system. */
     private function listForms(): void
     {
-        $rows = Database::connection()->query(
-            'SELECT f.form_key, f.name, COUNT(a.id) AS automations, SUM(a.is_active = 1) AS active
-             FROM forms f LEFT JOIN email_automations a ON a.form_key = f.form_key GROUP BY f.form_key, f.name ORDER BY f.name'
-        )->fetchAll();
+        $rows = Database::connection()->query('SELECT form_key, name, lead_system, thankyou_enabled FROM forms ORDER BY name')->fetchAll();
         $this->out(['forms' => array_map(fn($r) => ['form_key' => $r['form_key'], 'name' => $r['name'],
-            'automations' => (int) $r['automations'], 'active_automations' => (int) $r['active']], $rows)]);
-    }
-
-    private function listAutomations(): void
-    {
-        $args = [];
-        $where = '1=1';
-        if (($f = (string) ($_GET['form'] ?? '')) !== '') { $where = 'a.form_key = ?'; $args[] = $f; }
-        $s = Database::connection()->prepare(
-            "SELECT a.*, SUM(q.status = 'sent') AS sent, SUM(q.status = 'pending') AS pending, SUM(q.status = 'failed') AS failed
-             FROM email_automations a LEFT JOIN email_queue q ON q.automation_id = a.id WHERE {$where} GROUP BY a.id ORDER BY a.form_key, a.name"
-        );
-        $s->execute($args);
-        $this->out(['items' => array_map(fn($a) => $this->automationOut($a, false), $s->fetchAll())]);
-    }
-
-    private function showAutomation(int $id): void
-    {
-        $this->out(['item' => $this->automationOut($this->findAutomation($id))]);
-    }
-
-    /**
-     * Create ($id null) or change a sequence. "steps" (if sent) is the whole new list of e-mails in order:
-     * items with an "id" change that e-mail, items without one are new, e-mails left out are removed.
-     * These e-mails reach real people, so switching one on or off, or changing an active one, needs a key that may publish.
-     */
-    private function saveAutomation(?int $id): void
-    {
-        $old = $id ? $this->findAutomation($id) : ['id' => null, 'name' => '', 'form_key' => '', 'is_active' => 0, 'stop_on_forms' => 'posvet'];
-        $oldSteps = $id ? Automations::steps($id) : [];
-        $in = $this->body();
-        if (!array_intersect(array_keys($in), self::AUTOMATION_FIELDS)) {
-            $this->fail(422, 'invalid', 'Nothing to change. Writable fields: ' . implode(', ', self::AUTOMATION_FIELDS) . ' (steps: delay_minutes, requires_marketing, subject, body, file_media_ids).');
-        }
-        if (!$id && empty($in['steps'])) {
-            $this->fail(422, 'invalid', 'steps is required when creating: a list of e-mails, e.g. [{"delay_minutes": 0, "subject": "…", "body": "…"}].');
-        }
-        $w = [];
-        $str = fn(string $k, int $max) => array_key_exists($k, $in) ? mb_substr(trim((string) $in[$k]), 0, $max) : (string) $old[$k];
-        $f = [
-            'name' => $this->noEmDash($str('name', 120), $w, 'name'),
-            'form_key' => $str('form_key', 60),
-            'is_active' => array_key_exists('is_active', $in) ? (int) filter_var($in['is_active'], FILTER_VALIDATE_BOOLEAN) : (int) $old['is_active'],
-            'stop_on_forms' => (string) $old['stop_on_forms'],
-        ];
-        if ($f['name'] === '') {
-            $this->fail(422, 'invalid', 'name is required.');
-        }
-        $db = Database::connection();
-        $known = $db->query('SELECT form_key FROM forms')->fetchAll(\PDO::FETCH_COLUMN);
-        if (!in_array($f['form_key'], $known, true)) {
-            $this->fail(422, 'invalid', 'form_key must be one of the forms from GET /api/v1/forms.');
-        }
-        if (array_key_exists('stop_on_forms', $in)) {
-            $stop = is_array($in['stop_on_forms']) ? $in['stop_on_forms'] : explode(',', (string) $in['stop_on_forms']);
-            $stop = array_values(array_unique(array_filter(array_map(fn($k) => trim((string) $k), $stop))));
-            if ($bad = array_diff($stop, $known)) {
-                $this->fail(422, 'invalid', 'stop_on_forms: unknown form(s) ' . implode(', ', $bad) . '. See GET /api/v1/forms.');
-            }
-            $f['stop_on_forms'] = implode(',', array_diff($stop, [$f['form_key']]));
-        }
-        $steps = $oldSteps;
-        if (array_key_exists('steps', $in)) {
-            if (!is_array($in['steps']) || !array_is_list($in['steps'])) {
-                $this->fail(422, 'invalid', 'steps must be a list of e-mails in sending order.');
-            }
-            $ownIds = array_map('intval', array_column($oldSteps, 'id'));
-            $steps = [];
-            foreach ($in['steps'] as $i => $st) {
-                if (!is_array($st)) {
-                    $this->fail(422, 'invalid', 'Every item in steps must be an object.');
-                }
-                $sid = (int) ($st['id'] ?? 0);
-                if ($sid && !in_array($sid, $ownIds, true)) {
-                    $this->fail(422, 'invalid', "steps[{$i}].id {$sid} is not an e-mail of this automation. Leave id out for a new e-mail.");
-                }
-                $prev = $sid ? $oldSteps[array_search($sid, $ownIds, true)] : [];
-                $pick = fn(string $k, $def = '') => array_key_exists($k, $st) ? $st[$k] : ($prev[$k] ?? $def);
-                $steps[] = [
-                    'id' => $sid ?: null, 'delay_minutes' => $pick('delay_minutes', 0), 'requires_marketing' => filter_var($pick('requires_marketing', 0), FILTER_VALIDATE_BOOLEAN),
-                    'subject' => $this->noEmDash((string) $pick('subject'), $w, "steps[{$i}].subject"), 'body' => $this->noEmDash((string) $pick('body'), $w, "steps[{$i}].body"),
-                    'attachment_media_ids' => array_key_exists('file_media_ids', $st) ? $st['file_media_ids'] : ($prev['attachment_media_ids'] ?? ''),
-                ];
-            }
-        }
-        [$steps, $errors, $notes] = Automations::normalizeSteps($steps);
-        if ($errors) {
-            $this->fail(422, 'invalid', implode(' ', array_unique($errors)));
-        }
-        $check = ['name' => $f['name']];
-        foreach ($steps as $i => $st) {
-            $check["steps[{$i}].subject"] = $st['subject'];
-            $check["steps[{$i}].body"] = $st['body'];
-        }
-        if (($hit = CodeGuard::fields($check)) !== null) {
-            $this->logSummary = "Refused input: {$hit}";
-            $this->fail(422, 'refused', "Refused: the input looks like malicious code ({$hit}). Remove it and send again.");
-        }
-        if (!$this->key['can_publish']) {
-            if ($id && (int) $old['is_active']) {
-                $this->fail(403, 'forbidden', 'This automation is active (it e-mails real people) and your key may only work on inactive ones. Ask a person to edit it, or to give your key publish permission.');
-            }
-            if ($f['is_active']) {
-                $this->fail(403, 'forbidden', 'Your key may not switch automations on. Save it with "is_active": false; a person activates it in the admin.');
-            }
-        }
-        $w = [...$w, ...$notes];
-        foreach ($steps as $i => $st) {
-            $n = $i + 1;
-            $unknown = array_diff(preg_match_all('/\{[a-z_]+\}/', $st['subject'] . $st['body'], $mm) ? array_unique($mm[0]) : [], Automations::PLACEHOLDERS);
-            if ($unknown) $w[] = "E-mail {$n}: unknown placeholders (sent as typed): " . implode(', ', $unknown) . '. Allowed: ' . implode(' ', Automations::PLACEHOLDERS) . '.';
-            if ($st['attachment_media_ids'] !== '' && !str_contains($st['body'], '{prenos}')) $w[] = "E-mail {$n} has files but no {prenos}: the download links are added at the end.";
-            if (preg_match('/<[a-z][^>]*>/i', $st['body'])) $w[] = "E-mail {$n}: the body is sent as plain text, HTML tags appear as typed.";
-        }
-        $before = $id ? ['_type' => 'automation'] + $old + ['steps' => $oldSteps] : null;
-        if ($id) {
-            $db->prepare('UPDATE email_automations SET name = ?, form_key = ?, is_active = ?, stop_on_forms = ? WHERE id = ?')->execute([...array_values($f), $id]);
-        } else {
-            $db->prepare('INSERT INTO email_automations (name, form_key, is_active, stop_on_forms) VALUES (?, ?, ?, ?)')->execute(array_values($f));
-            $id = (int) $db->lastInsertId();
-        }
-        Automations::saveSteps($id, $steps);
-        $this->logAutomation = $id;
-        if ($before) {
-            $changed = array_keys(array_filter($f, fn($v, $k) => (string) $v !== (string) $old[$k], ARRAY_FILTER_USE_BOTH));
-            if (array_key_exists('steps', $in)) $changed[] = 'steps';
-            $this->logBefore = json_encode($before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            $this->logSummary = 'Updated automation "' . mb_substr($f['name'], 0, 100) . '": ' . ($changed ? implode(', ', $changed) : 'no changes');
-        } else {
-            $this->logSummary = 'Created ' . ($f['is_active'] ? 'active' : 'inactive') . ' automation "' . mb_substr($f['name'], 0, 100) . '" with ' . count($steps) . ' e-mail(s)';
-        }
-        $this->out(['item' => $this->automationOut($this->findAutomation($id)), 'changed' => $changed ?? null, 'warnings' => $w], $before ? 200 : 201);
-    }
-
-    private function findAutomation(int $id): array
-    {
-        $s = Database::connection()->prepare('SELECT * FROM email_automations WHERE id = ?');
-        $s->execute([$id]);
-        return $s->fetch() ?: $this->fail(404, 'not_found', "No automation with id {$id}. GET /api/v1/automations lists them.");
-    }
-
-    private function automationOut(array $a, bool $full = true): array
-    {
-        $steps = [];
-        foreach (Automations::steps((int) $a['id']) as $i => $st) {
-            $files = array_map(fn($m) => ['id' => (int) $m['id'], 'title' => $m['title'], 'url' => $this->baseUrl() . $m['path']], Automations::attachments((string) $st['attachment_media_ids']));
-            $step = ['id' => (int) $st['id'], 'position' => $i + 1, 'delay_minutes' => (int) $st['delay_minutes'],
-                     'delay_counts_from' => $i === 0 ? 'form submission' : 'previous e-mail', 'requires_marketing' => (bool) $st['requires_marketing'],
-                     'subject' => $st['subject'], 'file_media_ids' => array_column($files, 'id'), 'files' => $files];
-            if ($full) {
-                $step['body'] = $st['body'];
-                $step['download_links_preview'] = Automations::downloadLinks((string) $st['attachment_media_ids']);
-            }
-            $steps[] = $step;
-        }
-        $out = ['id' => (int) $a['id'], 'name' => $a['name'], 'form_key' => $a['form_key'], 'form_name' => Automations::formName((string) $a['form_key']),
-                'is_active' => (bool) $a['is_active'], 'stop_on_forms' => Automations::stopForms($a), 'steps' => $steps, 'updated_at' => $a['updated_at']];
-        if (array_key_exists('sent', $a)) {
-            $out['stats'] = ['sent' => (int) $a['sent'], 'pending' => (int) $a['pending'], 'failed' => (int) $a['failed']];
-        }
-        if ($full) {
-            $out['edit_url'] = $this->baseUrl() . Config::get('app.admin_path') . '/forms/automations/' . (int) $a['id'] . '/edit/';
-        }
-        return $out;
+            'sent_to_lead_system' => (bool) $r['lead_system'], 'thank_you_email' => (bool) $r['thankyou_enabled']], $rows)]);
     }
 
     // ---- Plumbing ----------------------------------------------------------------

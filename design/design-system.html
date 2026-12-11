@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "updated": "2026-12-04",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -522,7 +522,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.30.0 · 11. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.31.0 · 11. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1550,7 +1550,7 @@ body.ds { background: var(--inc-surface); }
 
     <div class="ds-component" id="c-newsletter">
         <h3>Newsletter sign-up<span class="ds-status ds-status--stable">stable</span></h3>
-        <p><span class="ds-tag">.newsletter</span><span class="ds-tag">.newsletter-form</span><span class="ds-tag">.newsletter-fields</span><span class="ds-tag">.footer-newsletter</span><span class="ds-tag">{{block:newsletter}}</span> The site's e-novice sign-up. It is <strong>one global template</strong> (Content → Templates → Newsletter): edit the text there, never copy the form into pages. It is the top row of the footer on every page (except the paths under "Hide on", by default /posvet and its thank-you page) and can also be inserted in a section with <code>{{block:newsletter}}</code> on its own line, e.g. under "Dogodki" on the homepage (cream box). Two sign-ups on one page get their own ids, and the thank-you appears at the one that was sent. One e-mail field, a button that says what happens ("Prijava na e-novice") and the required consent with a link to the privacy rules. Success is shown in place (no thank-you page); sign-ups are stored in Forms as form "newsletter" and tracked as <code>sign_up</code>, not as a lead. Apart from this sign-up, the only form on the site is on /posvet.</p>
+        <p><span class="ds-tag">.newsletter</span><span class="ds-tag">.newsletter-form</span><span class="ds-tag">.newsletter-fields</span><span class="ds-tag">.footer-newsletter</span><span class="ds-tag">{{block:newsletter}}</span> The site's e-novice sign-up. It is <strong>one global template</strong> (Content → Admin → Forms → Forms → E-novice): edit the text there, never copy the form into pages. It is the top row of the footer on every page (except the paths under "Hide on", by default /posvet and its thank-you page) and can also be inserted in a section with <code>{{block:newsletter}}</code> on its own line, e.g. under "Dogodki" on the homepage (cream box). Two sign-ups on one page get their own ids, and the thank-you appears at the one that was sent. One e-mail field, a button that says what happens ("Prijava na e-novice") and the required consent with a link to the privacy rules. Success is shown in place (no thank-you page); sign-ups are stored in Forms as form "newsletter" and tracked as <code>sign_up</code>, not as a lead. Apart from this sign-up, the only form on the site is on /posvet.</p>
         <div class="ds-example"><div class="ds-preview content">
 <div class="block--newsletter"><div class="newsletter">
 <div class="newsletter-text"><p class="eyebrow">E-novice</p><p><strong>Ne zamudite naslednjega dogodka.</strong></p><p>Prijavite se na e-novice in prvi izveste za izobraževalne večere.</p></div>
@@ -1583,7 +1583,7 @@ body.ds { background: var(--inc-surface); }
             <li><code>&lt;form class="form" action="/obrazec" data-form="posvet"&gt;</code>. <code>data-form</code> names the form in the email subject and becomes the anchor <code>#obrazec-posvet</code>; use one name per form type (<code>posvet</code>, <code>kontakt</code>, <code>e-novice</code>).</li>
             <li>Field names: <code>ime</code>, <code>email</code>, <code>telefon</code>, <code>sporocilo</code>, plus any others you need (<code>znesek</code>…). At least <code>email</code> or <code>telefon</code> is required, and the <code>consent</code> checkbox is always required.</li>
             <li>The CMS adds spam protection automatically: a hidden honeypot, a signed time token (bots that fill in the form in under 3 s are ignored) and a limit of 5 submissions per IP per 10 min. No CAPTCHA and no cookies.</li>
-            <li>Every submission is <strong>stored</strong> (Admin → Forms) and emailed to the recipients set in Forms → Settings, with the visitor as reply-to. An optional confirmation goes to the visitor. Submissions are deleted after the retention period (GDPR).</li>
+            <li>Every submission is <strong>stored</strong> (Admin → Forms) and emailed to the recipients set in Forms → Settings, with the visitor as reply-to. Per form (Forms → Forms): an optional thank-you e-mail to the visitor and sending to the central lead system (Make), which runs any follow-up e-mails such as the e-book. Submissions are deleted after the retention period (GDPR).</li>
             <li>Afterwards the form is replaced by a success notice (<code>data-success</code> text) or the visitor is sent to the thank-you page set in Settings. Errors (missing consent, invalid email, expired form) appear as an error notice above the form, with the form still filled in.</li>
         </ul>
     </div>
@@ -1849,6 +1849,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.31.0</th><td>11. 12. 2026</td><td>Forms: e-mail automations removed (follow-ups run in the central lead system via Make). Admin → Forms → Forms shows how each form is built, where it is used, whether it goes to the lead system and its thank-you e-mail. The newsletter form moved from Templates to Forms.</td></tr>
         <tr><th>1.30.0</th><td>11. 12. 2026</td><td>Eyebrow without the gold line before it (too common a pattern); slightly bolder instead. Don't add decorative lines before labels or headings. New component: <a href="#c-filter-tabs">Filter tabs</a>.</td></tr>
         <tr><th>1.29.0</th><td>8. 12. 2026</td><td>New component: Photo band (<code>section.is-dark.is-photo</code> + <code>img.section-photo</code>), a dark band with a full-width stock photo and a colour layer. Used for the heroes of the calculators, the market traffic light and Signals Q3. Home "Orodja": list with a photo beside it (<code>.split</code>).</td></tr>
         <tr><th>1.28.0</th><td>8. 12. 2026</td><td>Logo is the icon alone (vector SVG, primary and negative), smaller on the site (header 52 px, footer 64 px). Favicon uses the same shape. Post grid: each card is as tall as its text (no empty space under short excerpts).</td></tr>

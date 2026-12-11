@@ -97,7 +97,7 @@ $previous = array_values(array_filter($keys, fn($k) => !in_array(ApiKeys::state(
             <h2>Create a key</h2>
             <label class="field"><span>Name</span><input type="text" name="name" maxlength="120" required placeholder="Claude - David"><p class="help">Which assistant and who uses it. Shown in the log.</p></label>
             <?php $p = []; include __DIR__ . '/_perms.php'; ?>
-            <p class="help">The defaults suit an outside author: own drafts only, changes to live content reviewed, no e-mail automations. Change them any time with "Edit permissions".</p>
+            <p class="help">The defaults suit an outside author: own drafts only, changes to live content reviewed, no access to the list of forms. Change them any time with "Edit permissions".</p>
             <div class="form-actions"><button class="btn btn-primary">Create key for 1 hour</button></div>
         </form>
     </div>

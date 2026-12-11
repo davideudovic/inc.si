@@ -4,7 +4,6 @@ $currentName = '';
 foreach ($types as $t) { if ($t['form_key'] === $current) $currentName = $t['name']; }
 $all = array_sum(array_column($types, 'total'));
 $qs = fn(array $over) => '?' . http_build_query(array_filter($over + $filters, fn($v) => $v !== '' && $v !== null));
-$mailBadge = ['sent' => ['badge-success', 'E-mail sent'], 'pending' => ['badge-warn', 'E-mail planned'], 'failed' => ['badge-danger', 'E-mail failed'], 'skipped' => ['badge-muted', 'E-mail skipped']];
 ?>
 <div class="page-head">
     <h1>Forms<?= $currentName ? ': ' . View::e($currentName) : '' ?></h1>
@@ -44,7 +43,7 @@ $mailBadge = ['sent' => ['badge-success', 'E-mail sent'], 'pending' => ['badge-w
     <table class="table">
         <thead><tr>
             <th class="w-check"><input type="checkbox" data-check-all></th><th>Date</th><?php if ($current === ''): ?><th>Form</th><?php endif; ?>
-            <?php foreach ($columns as $label): ?><th><?= View::e($label) ?></th><?php endforeach; ?><th>Automation</th><th></th>
+            <?php foreach ($columns as $label): ?><th><?= View::e($label) ?></th><?php endforeach; ?><th>Status</th><th></th>
         </tr></thead>
         <tbody>
         <?php foreach ($rows as $r): $d = json_decode((string) $r['data'], true) ?: []; ?>
@@ -56,9 +55,6 @@ $mailBadge = ['sent' => ['badge-success', 'E-mail sent'], 'pending' => ['badge-w
                     <td class="small break"><?= $k === 'obvescanje' ? ($v === 'da' ? 'Yes' : '<span class="muted">No</span>') : View::e($v !== '' ? $v : '-') ?></td>
                 <?php endforeach; ?>
                 <td class="small">
-                    <?php foreach (array_count_values(array_filter(explode(',', (string) $r['mails']))) as $st => $n): [$cls, $lbl] = $mailBadge[$st]; ?>
-                        <span class="badge <?= $cls ?>"><?= $lbl ?><?= $n > 1 ? " ×{$n}" : '' ?></span>
-                    <?php endforeach; ?>
                     <?php if ($r['mail_status'] === 'failed'): ?><span class="badge badge-danger" title="<?= View::e($r['mail_error']) ?>">Notification failed</span><?php endif; ?>
                     <?php if (($r['webhook_status'] ?? null) === 'sent'): ?><span class="badge badge-success" title="Sent to the central lead system">Lead system</span><?php elseif (($r['webhook_status'] ?? null) === 'failed'): ?><span class="badge badge-danger" title="<?= View::e((string) $r['webhook_error']) ?>">Lead system failed</span><?php endif; ?>
                 </td>
@@ -71,12 +67,6 @@ $mailBadge = ['sent' => ['badge-success', 'E-mail sent'], 'pending' => ['badge-w
 <?php include __DIR__ . '/../partials/pagination.php'; ?>
 <?php endif; ?>
 
-<?php if ($current !== ''): ?>
-<form method="post" action="<?= View::e($base) ?>forms/type" class="card narrow form-rename">
-    <?= Csrf::field() ?>
-    <input type="hidden" name="form_key" value="<?= View::e($current) ?>">
-    <label class="field"><span>Display name of this form</span><input type="text" name="name" value="<?= View::e($currentName) ?>" maxlength="120" required></label>
-    <p class="help">Form key in the page HTML: <code>data-form="<?= View::e($current) ?>"</code>. Automated e-mails: <a href="<?= View::e($base) ?>forms/automations/">E-mail automations</a>.</p>
-    <button class="btn btn-primary">Save form name</button>
-</form>
-<?php endif; ?>
+<?php if ($current !== ''): foreach ($types as $t) if ($t['form_key'] === $current): ?>
+<p class="small muted">Fields, central lead system and thank-you e-mail of this form: <a href="<?= View::e($base) ?>forms/forms/<?= (int) $t['id'] ?>/">Edit form</a>.</p>
+<?php endif; endif; ?>

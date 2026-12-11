@@ -1,6 +1,9 @@
 <?php use App\Core\{View, Csrf};
 $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : ''; ?>
 <div class="page-head"><h1>Form settings</h1></div>
+<?php $cronLast = $s['cron_last_run'] ?? ''; if ($s['lead_webhook_url'] !== '' && (!$cronLast || strtotime($cronLast . ' UTC') < time() - 1800)): ?>
+    <div class="alert-warn">The scheduler (<code>bin/cron.php</code>) has not run in the last 30 minutes, so failed sends to the central lead system are not retried. On the server: <code>*/5 * * * * php /path/to/bin/cron.php</code></div>
+<?php endif; ?>
 <form method="post" action="<?= View::e($base) ?>forms/settings/save" class="card settings-form">
     <?= Csrf::field() ?>
     <h2>Submissions</h2>
@@ -16,17 +19,12 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : ''; ?>
         <label class="field"><span>Keep submissions for (days)</span><input type="number" name="form_retention_days" value="<?= (int) $s['form_retention_days'] ?>" min="30" max="3650">
             <p class="help">GDPR: older submissions are deleted automatically.</p></label>
     </div>
-    <label class="check"><input type="checkbox" name="form_send_confirmation" value="1" <?= $s['form_send_confirmation'] === '1' ? 'checked' : '' ?>> Send a confirmation email to the visitor</label>
-    <label class="field"><span>Confirmation text</span><textarea name="form_confirmation_text" rows="5"><?= View::e($s['form_confirmation_text']) ?></textarea></label>
+    <p class="help">Thank-you e-mails to visitors are set per form in <a href="<?= View::e($base) ?>forms/forms/">Forms</a>.</p>
 
     <h2 id="lead-webhook">Central lead system</h2>
-    <p class="help">Submissions of the forms below are also sent to the central lead system (Make webhook) as JSON: first_name, last_name, email, phone, form_name, form_id, ip, gdpr, plus marketing_consent, message, contact_method, page_url, submitted_at. Failed sends are retried automatically for 2 days; the status is shown in Forms.</p>
-    <div class="grid-2">
-        <label class="field"><span>Webhook URL</span><input type="url" name="lead_webhook_url" value="<?= View::e($s['lead_webhook_url']) ?>" placeholder="https://hook.eu1.make.com/..." autocomplete="off">
-            <p class="help">Leave empty to turn sending off.</p></label>
-        <label class="field"><span>Forms to send</span><input type="text" name="lead_webhook_forms" value="<?= View::e($s['lead_webhook_forms']) ?>" placeholder="posvet">
-            <p class="help">Form keys, comma-separated (posvet, eknjiga-od-zlata-do-bitcoina ...). Keys are listed in Forms.</p></label>
-    </div>
+    <p class="help">Forms with "Send to the central lead system" (see <a href="<?= View::e($base) ?>forms/forms/">Forms</a>) are also sent there as JSON: first_name, last_name, email, phone, form_name, form_id, ip, gdpr, plus marketing_consent, message, contact_method, page_url, submitted_at. Failed sends are retried automatically for 2 days; the status is shown in Submissions.</p>
+    <label class="field"><span>Webhook URL</span><input type="url" name="lead_webhook_url" value="<?= View::e($s['lead_webhook_url']) ?>" placeholder="https://hook.eu1.make.com/..." autocomplete="off">
+        <p class="help">Leave empty to turn sending off.</p></label>
 
     <div class="form-actions"><button class="btn btn-primary">Save settings</button></div>
 </form>

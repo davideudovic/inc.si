@@ -524,7 +524,7 @@ final class SiteController
         }, $html) ?? $html;
     }
 
-    /** Newsletter template as the footer's top row (Templates → Newsletter: "Show in the footer", "Hide on"). Not on error pages. */
+    /** Newsletter form as the footer's top row (Forms → Forms → E-novice: "Show in the footer", "Hide on"). Not on error pages. */
     private function newsletterBand(array $parts, string $path): string
     {
         $t = $parts['newsletter'] ?? null;
@@ -575,6 +575,10 @@ final class SiteController
             $t['body'] = Icons::expand(MediaLibrary::applyAltText(strtr((string) $t['body'], ['{year}' => date('Y'), '{site_name}' => View::e($this->s['site_name'])])));
             $t['data'] = json_decode((string) $t['data'], true) ?: [];
             $out[$t['tkey']] = $t;
+        }
+        if ($n = \App\Cms\Forms::newsletter()) { // newsletter form: Admin → Forms → Forms (footer band and {{block:newsletter}})
+            $n['body'] = Icons::expand(MediaLibrary::applyAltText(strtr($n['body'], ['{year}' => date('Y'), '{site_name}' => View::e($this->s['site_name'])])));
+            $out['newsletter'] = $n + ['tkey' => 'newsletter'];
         }
         return $out;
     }

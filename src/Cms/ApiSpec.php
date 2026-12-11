@@ -53,16 +53,7 @@ final class ApiSpec
                     'get' => $op('getMedia', 'One media file', ['parameters' => [$id]]),
                     'patch' => $op('updateMedia', 'Change alt text or title', ['parameters' => [$id], 'requestBody' => $json('MediaInput')]),
                 ],
-                '/forms' => ['get' => $op('listForms', 'Forms that can trigger automatic e-mails (form_key for automations)')],
-                '/automations' => [
-                    'get' => $op('listAutomations', 'Automatic e-mails sent after a form', ['parameters' => [$q('form', 'form_key filter')]]),
-                    'post' => $op('createAutomation', 'Create an e-mail sequence (inactive unless the key may publish and is_active=true)', ['requestBody' => $json('AutomationInput'), 'responses' => ['201' => $ok('Created')] + $errors]),
-                ],
-                '/automations/{id}' => [
-                    'get' => $op('getAutomation', 'One sequence with all its e-mails', ['parameters' => [$id]]),
-                    'patch' => $op('updateAutomation', 'Change the fields you send', ['parameters' => [$id], 'requestBody' => $json('AutomationInput')]),
-                    'post' => $op('updateAutomationPost', 'Same as PATCH, for clients without PATCH', ['parameters' => [$id], 'requestBody' => $json('AutomationInput')]),
-                ],
+                '/forms' => ['get' => $op('listForms', 'Forms on the site (form_key = data-form in the page HTML)')],
             ],
             'components' => [
                 'securitySchemes' => ['bearer' => ['type' => 'http', 'scheme' => 'bearer', 'description' => '<public id>.<secret> from Admin → API']],
@@ -92,21 +83,6 @@ final class ApiSpec
                         'alt' => ['type' => 'string', 'description' => 'Slovenian alt text'], 'title' => ['type' => 'string'],
                     ]],
                     'MediaInput' => ['type' => 'object', 'properties' => ['alt' => ['type' => 'string'], 'title' => ['type' => 'string']]],
-                    'AutomationInput' => ['type' => 'object', 'properties' => [
-                        'name' => ['type' => 'string', 'description' => 'Internal name. Required when creating.'],
-                        'form_key' => ['type' => 'string', 'description' => 'Form that starts the sequence (GET /forms). Required when creating.'],
-                        'is_active' => ['type' => 'boolean', 'description' => 'Needs a key that may publish'],
-                        'stop_on_forms' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Form keys that end the sequence for a person who also sends them (default posvet)'],
-                        'steps' => ['type' => 'array', 'description' => 'The whole list of e-mails in sending order (required when creating). Items with id change that e-mail, items without id are new, e-mails left out are removed.',
-                            'items' => ['type' => 'object', 'properties' => [
-                                'id' => ['type' => 'integer'],
-                                'delay_minutes' => ['type' => 'integer', 'description' => 'Step 1: after the form (0 = right away). Later steps: after the previous e-mail.'],
-                                'requires_marketing' => ['type' => 'boolean', 'description' => 'Always true for steps after the first'],
-                                'subject' => ['type' => 'string'],
-                                'body' => ['type' => 'string', 'description' => 'Plain text. Placeholders: ' . implode(' ', Automations::PLACEHOLDERS)],
-                                'file_media_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'Up to 5 PDFs, sent as download links at {prenos}'],
-                            ]]],
-                    ]],
                 ],
             ],
         ];

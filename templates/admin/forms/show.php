@@ -1,6 +1,5 @@
 <?php use App\Core\{View, Csrf, Format};
 $labels = ['ime' => 'Ime', 'priimek' => 'Priimek', 'email' => 'E-pošta', 'telefon' => 'Telefon', 'obvescanje' => 'Obveščanje (marketing consent)', 'soglasje' => 'Soglasje'];
-$st = ['sent' => 'badge-success', 'pending' => 'badge-warn', 'failed' => 'badge-danger', 'skipped' => 'badge-muted'];
 ?>
 <div class="page-head">
     <h1>Submission #<?= (int) $row['id'] ?></h1>
@@ -23,31 +22,7 @@ $st = ['sent' => 'badge-success', 'pending' => 'badge-warn', 'failed' => 'badge-
     </dl>
 </div>
 
-<h2>Automated e-mails</h2>
-<?php if (!$queue): ?>
-    <div class="empty">No automated e-mails for this submission.</div>
-<?php else: ?>
-<table class="table">
-    <thead><tr><th>Automation</th><th>To</th><th>Status</th><th>Planned / sent</th><th>Note</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($queue as $q): ?>
-        <tr>
-            <td><a href="<?= View::e($base) ?>forms/automations/<?= (int) $q['automation_id'] ?>/edit/"><?= View::e($q['automation']) ?></a>
-                <br><span class="small muted"><?= $q['position'] !== null ? 'E-mail ' . (int) $q['position'] . ': ' . View::e((string) $q['subject']) : 'Removed e-mail' ?></span></td>
-            <td class="small"><?= View::e($q['to_email']) ?></td>
-            <td><span class="badge <?= $st[$q['status']] ?>"><?= View::e(ucfirst($q['status'])) ?></span><?= $q['attempts'] > 1 ? ' <span class="small muted">' . (int) $q['attempts'] . ' attempts</span>' : '' ?></td>
-            <td class="small"><?= View::e(Format::date($q['sent_at'] ?: $q['send_after'], true)) ?></td>
-            <td class="small break"><?= View::e($q['error'] ?? '') ?></td>
-            <td class="actions"><?php if ($q['status'] === 'failed'): ?>
-                <form method="post" action="<?= View::e($base) ?>forms/queue/<?= (int) $q['id'] ?>/retry"><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Send again</button></form>
-            <?php endif; ?></td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table>
-<?php endif; ?>
-
 <form method="post" action="<?= View::e($base) ?>forms/<?= (int) $row['id'] ?>/delete" class="form-rename">
     <?= Csrf::field() ?>
-    <button class="btn btn-danger" data-confirm-click="Delete this submission and its e-mail log? Personal data is removed for good.">Delete submission</button>
+    <button class="btn btn-danger" data-confirm-click="Delete this submission? Personal data is removed for good.">Delete submission</button>
 </form>

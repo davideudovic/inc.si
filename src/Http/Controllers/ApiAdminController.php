@@ -122,10 +122,9 @@ final class ApiAdminController extends AdminController
     {
         $key = (int) $this->input('key') ?: null;
         $s = Database::connection()->prepare(
-            'SELECT l.id, l.key_id, l.method, l.path, l.status, l.content_id, l.media_id, l.automation_id, l.summary, l.before_json IS NOT NULL AS has_before,
-                    l.restored_at, l.ip, l.created_at, k.name AS key_name, c.title AS content_title, a.name AS automation_name
+            'SELECT l.id, l.key_id, l.method, l.path, l.status, l.content_id, l.media_id, l.summary, l.before_json IS NOT NULL AS has_before,
+                    l.restored_at, l.ip, l.created_at, k.name AS key_name, c.title AS content_title
              FROM api_log l LEFT JOIN api_keys k ON k.id = l.key_id LEFT JOIN content c ON c.id = l.content_id
-             LEFT JOIN email_automations a ON a.id = l.automation_id
              WHERE (? IS NULL OR l.key_id = ?) ORDER BY l.id DESC LIMIT 300'
         );
         $s->execute([$key, $key]);
@@ -144,7 +143,7 @@ final class ApiAdminController extends AdminController
         $row = $q->fetch();
         $before = $row && $row['before_json'] ? json_decode((string) $row['before_json'], true) : null;
         if ($before && ($before['_type'] ?? '') === 'automation') {
-            $this->restoreAutomation($logId, $before);
+            $this->redirect('api/log/', null, 'E-mail automations were removed (they are run by the central lead system now); nothing to restore.');
         }
         $current = $before ? ContentRepo::find((int) $before['id']) : null;
         if (!$before || !$current) {
@@ -169,30 +168,6 @@ final class ApiAdminController extends AdminController
                       json_encode($current, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $_SERVER['REMOTE_ADDR'] ?? null]);
         $db->prepare('UPDATE api_log SET restored_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$logId]);
         $this->redirect('api/log/', "Restored \"{$before['title']}\". The replaced version is in the log, so you can undo this.");
-    }
-
-    /** Same as restore() for an e-mail automation changed through the API. */
-    private function restoreAutomation(int $logId, array $before): never
-    {
-        $db = Database::connection();
-        $q = $db->prepare('SELECT * FROM email_automations WHERE id = ?');
-        $q->execute([(int) $before['id']]);
-        $current = $q->fetch();
-        if (!$current) {
-            $this->redirect('api/log/', null, 'Nothing to restore (the automation no longer exists).');
-        }
-        $db->prepare('UPDATE email_automations SET name = ?, form_key = ?, is_active = ?, stop_on_forms = ? WHERE id = ?')
-           ->execute([$before['name'], $before['form_key'], $before['is_active'], (string) ($before['stop_on_forms'] ?? ''), $current['id']]);
-        [$steps] = \App\Cms\Automations::normalizeSteps((array) ($before['steps'] ?? []));
-        $current['steps'] = \App\Cms\Automations::steps((int) $current['id']);
-        if ($steps) {
-            \App\Cms\Automations::saveSteps((int) $current['id'], $steps);
-        }
-        $db->prepare('INSERT INTO api_log (key_id, method, path, status, automation_id, summary, before_json, ip, created_at) VALUES (NULL, ?, ?, 200, ?, ?, ?, ?, UTC_TIMESTAMP())')
-           ->execute(['ADMIN', 'restore', $current['id'], mb_substr("Restored automation \"{$before['name']}\" to the version before log #{$logId} (by {$this->user['email']})", 0, 255),
-                      json_encode(['_type' => 'automation'] + $current, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $_SERVER['REMOTE_ADDR'] ?? null]);
-        $db->prepare('UPDATE api_log SET restored_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$logId]);
-        $this->redirect('api/log/', "Restored automation \"{$before['name']}\". The replaced version is in the log, so you can undo this.");
     }
 
     public function instructions(): void

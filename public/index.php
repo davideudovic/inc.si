@@ -83,16 +83,11 @@ $r->post("{$a}/404/redirects/{id}/delete",   fn($id) => (new C\NotFoundControlle
 $r->get("{$a}/forms/",                       fn() => (new C\FormsController())->index());
 $r->get("{$a}/forms/export.csv",             fn() => (new C\FormsController())->export());
 $r->post("{$a}/forms/bulk",                  fn() => (new C\FormsController())->bulk());
-$r->post("{$a}/forms/type",                  fn() => (new C\FormsController())->saveType());
+$r->get("{$a}/forms/forms/",                 fn() => (new C\FormsController())->forms());
+$r->get("{$a}/forms/forms/{id}/",            fn($id) => (new C\FormsController())->editForm((int) $id));
+$r->post("{$a}/forms/forms/{id}/save",       fn($id) => (new C\FormsController())->saveForm((int) $id));
 $r->get("{$a}/forms/settings/",              fn() => (new C\FormsController())->settings());
 $r->post("{$a}/forms/settings/save",         fn() => (new C\FormsController())->saveSettings());
-$r->get("{$a}/forms/automations/",           fn() => (new C\FormsController())->automations());
-$r->get("{$a}/forms/automations/new/",       fn() => (new C\FormsController())->createAutomation());
-$r->get("{$a}/forms/automations/{id}/edit/", fn($id) => (new C\FormsController())->editAutomation((int) $id));
-$r->post("{$a}/forms/automations/save",      fn() => (new C\FormsController())->saveAutomation());
-$r->post("{$a}/forms/automations/run",       fn() => (new C\FormsController())->runQueue());
-$r->post("{$a}/forms/automations/{id}/delete", fn($id) => (new C\FormsController())->deleteAutomation((int) $id));
-$r->post("{$a}/forms/queue/{id}/retry",      fn($id) => (new C\FormsController())->retry((int) $id));
 $r->get("{$a}/forms/{id}/",                  fn($id) => (new C\FormsController())->show((int) $id));
 $r->post("{$a}/forms/{id}/delete",           fn($id) => (new C\FormsController())->delete((int) $id));
 
@@ -167,15 +162,10 @@ $r->get('/api/v1/media/{id}',      $api('media.one'));
 $r->patch('/api/v1/media/{id}',    $api('media.one'));
 $r->post('/api/v1/media/{id}',     $api('media.one'));
 $r->get('/api/v1/forms',           $api('forms'));
-$r->get('/api/v1/automations',     $api('automations'));
-$r->post('/api/v1/automations',    $api('automations'));
-$r->get('/api/v1/automations/{id}',   $api('automations.one'));
-$r->patch('/api/v1/automations/{id}', $api('automations.one'));
-$r->post('/api/v1/automations/{id}',  $api('automations.one'));
 
 // ---- Public site -------------------------------------------------------------
 $r->post('/obrazec', fn() => (new C\FormController())->submit());
-$r->get('/odjava',   fn() => (new C\FormController())->unsubscribe());   // marketing e-mail unsubscribe (Automations)
+$r->get('/odjava',   fn() => (new C\FormController())->unsubscribe());   // unsubscribe link ({odjava}) in thank-you e-mails
 $r->post('/odjava',  fn() => (new C\FormController())->unsubscribe());
 $r->get('/robots.txt',  fn() => (new C\SeoController())->robots());   // Settings → SEO
 $r->get('/sitemap.xml', fn() => (new C\SeoController())->sitemap());

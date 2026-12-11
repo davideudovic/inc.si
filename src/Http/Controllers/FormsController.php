@@ -3,13 +3,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Cms\Automations;
+use App\Cms\Forms;
 use App\Core\Database;
+use App\Core\Mailer;
 use App\Core\Settings;
 
 /**
- * Admin → Forms: every sign-up from the public forms, split by form type (posvet, e-novice, e-books …),
- * with detail, CSV export and the automated e-mails (Automations) that follow a submission.
+ * Admin → Forms: Submissions (every sign-up from the public forms, detail, CSV export), Forms (how each form is built,
+ * where it is used, central lead system, thank-you e-mail; the newsletter form markup) and Settings.
  * Personal data → admins only.
  */
 final class FormsController extends AdminController
@@ -22,7 +23,6 @@ final class FormsController extends AdminController
 
     public function index(): void
     {
-        Automations::processDue(25); // fallback when cron is not running
         $db = Database::connection();
         [$where, $args] = $this->filters();
         $total = $db->prepare("SELECT COUNT(*) FROM form_submissions s WHERE {$where}");
@@ -30,17 +30,14 @@ final class FormsController extends AdminController
         $count = (int) $total->fetchColumn();
         $page = max(1, (int) $this->input('page', '1'));
         $rows = $db->prepare(
-            "SELECT s.*, f.name AS form_name,
-                    (SELECT GROUP_CONCAT(q.status) FROM email_queue q WHERE q.submission_id = s.id) AS mails
-             FROM form_submissions s LEFT JOIN forms f ON f.form_key = s.form
+            "SELECT s.*, f.name AS form_name FROM form_submissions s LEFT JOIN forms f ON f.form_key = s.form
              WHERE {$where} ORDER BY s.created_at DESC, s.id DESC LIMIT " . self::PER_PAGE . ' OFFSET ' . (($page - 1) * self::PER_PAGE)
         );
         $rows->execute($args);
-
         $this->render('forms/index', [
             'title' => 'Forms',
             'subActive' => 'list',
-            'types' => $this->types(),
+            'types' => Forms::all(),
             'rows' => $rows->fetchAll(),
             'total' => $count,
             'page' => $page,
@@ -56,18 +53,14 @@ final class FormsController extends AdminController
         $s = $db->prepare('SELECT s.*, f.name AS form_name FROM form_submissions s LEFT JOIN forms f ON f.form_key = s.form WHERE s.id = ?');
         $s->execute([$id]);
         $row = $s->fetch() ?: $this->redirect('forms/', null, 'Submission not found.');
-        $q = $db->prepare('SELECT q.*, a.name AS automation, st.position, st.subject FROM email_queue q JOIN email_automations a ON a.id = q.automation_id
-                            LEFT JOIN email_automation_steps st ON st.id = q.step_id WHERE q.submission_id = ? ORDER BY q.send_after, q.id');
-        $q->execute([$id]);
-        $u = $db->prepare('SELECT created_at FROM email_unsubscribes WHERE email = ?');
         $data = json_decode((string) $row['data'], true) ?: [];
+        $u = $db->prepare('SELECT created_at FROM email_unsubscribes WHERE email = ?');
         $u->execute([strtolower((string) ($data['email'] ?? ''))]);
         $this->render('forms/show', [
             'title' => 'Submission #' . $id,
             'subActive' => 'list',
             'row' => $row,
             'fields' => $data,
-            'queue' => $q->fetchAll(),
             'unsubscribed' => $u->fetchColumn() ?: null,
         ]);
     }
@@ -118,204 +111,83 @@ final class FormsController extends AdminController
         $this->redirect('forms/', 'Submission deleted.');
     }
 
-    public function saveType(): void
+    // ------------------------------------------------------------------ forms
+
+    /** Forms → Forms: every form with its fields, where it is used and what happens after a submission. */
+    public function forms(): void
+    {
+        $items = [];
+        foreach (Forms::all() as $f) {
+            $html = Forms::markup($f['form_key']);
+            $items[] = $f + ['used_on' => Forms::usedOn($f['form_key']), 'structure' => $html ? Forms::structure($html) : null];
+        }
+        $this->render('forms/forms', ['title' => 'Forms', 'subActive' => 'forms', 'items' => $items, 'webhookOn' => \App\Cms\LeadWebhook::url() !== '']);
+    }
+
+    public function editForm(int $id): void
+    {
+        $f = $this->formById($id);
+        $key = (string) $f['form_key'];
+        $html = Forms::markup($key);
+        $this->render('forms/form', [
+            'title' => $f['name'], 'subActive' => 'forms', 'f' => $f,
+            'options' => json_decode((string) $f['options'], true) ?: ['show_footer' => '1', 'hide_paths' => ''],
+            'usedOn' => Forms::usedOn($key),
+            'structure' => $html ? Forms::structure($html) : null,
+            'webhookOn' => \App\Cms\LeadWebhook::url() !== '',
+        ]);
+    }
+
+    public function saveForm(int $id): void
     {
         $this->requireCsrf();
-        $key = $this->input('form_key');
+        $f = $this->formById($id);
+        $key = (string) $f['form_key'];
         $name = mb_substr($this->input('name'), 0, 120);
-        if ($key !== '' && $name !== '') {
-            Database::connection()->prepare('UPDATE forms SET name = ? WHERE form_key = ?')->execute([$name, $key]);
-        }
-        $this->redirect('forms/?form=' . rawurlencode($key), 'Form name saved.');
-    }
-
-    public function retry(int $queueId): void
-    {
-        $this->requireCsrf();
-        $db = Database::connection();
-        $q = $db->prepare('SELECT submission_id FROM email_queue WHERE id = ?');
-        $q->execute([$queueId]);
-        $sid = (int) $q->fetchColumn();
-        $db->prepare("UPDATE email_queue SET status = 'pending', attempts = 0, error = NULL, send_after = UTC_TIMESTAMP() WHERE id = ?")->execute([$queueId]);
-        $r = Automations::processDue(5, $sid);
-        $this->redirect("forms/{$sid}/", $r['sent'] ? 'E-mail sent.' : null, $r['sent'] ? null : 'Not sent - see the error in the e-mail log.');
-    }
-
-    // ------------------------------------------------------------------ automations
-
-    public function automations(): void
-    {
-        Automations::processDue(25);
-        $db = Database::connection();
-        $list = $db->query(
-            "SELECT a.*, f.name AS form_name,
-                    (SELECT GROUP_CONCAT(st.delay_minutes ORDER BY st.position, st.id) FROM email_automation_steps st WHERE st.automation_id = a.id) AS delays,
-                    (SELECT st.subject FROM email_automation_steps st WHERE st.automation_id = a.id ORDER BY st.position, st.id LIMIT 1) AS first_subject,
-                    SUM(q.status = 'sent') sent, SUM(q.status = 'pending') pending, SUM(q.status = 'failed') failed, SUM(q.status = 'skipped') skipped
-             FROM email_automations a LEFT JOIN forms f ON f.form_key = a.form_key LEFT JOIN email_queue q ON q.automation_id = a.id
-             GROUP BY a.id ORDER BY f.name, a.name"
-        )->fetchAll();
-        $this->render('forms/automations', [
-            'title' => 'E-mail automations',
-            'subActive' => 'automations',
-            'list' => $list,
-            'forms' => array_column($this->types(), 'name', 'form_key'),
-            'cronLast' => Settings::get('cron_last_run'),
-            'unsubscribes' => (int) $db->query('SELECT COUNT(*) FROM email_unsubscribes')->fetchColumn(),
-        ]);
-    }
-
-    public function createAutomation(): void
-    {
-        $this->automationForm(['id' => null, 'name' => '', 'form_key' => $this->input('form'), 'is_active' => 1, 'stop_on_forms' => 'posvet'], [
-            ['id' => null, 'delay_minutes' => 0, 'requires_marketing' => 0, 'subject' => '', 'body' => "Pozdravljeni, {ime}!\n\n\n\nLep pozdrav,\nekipa Inc.si", 'attachment_media_ids' => ''],
-        ]);
-    }
-
-    public function editAutomation(int $id): void
-    {
-        $a = $this->findAutomation($id);
-        $steps = Automations::steps($id);
-        if ($this->input('add') === '1' && count($steps) < Automations::MAX_STEPS) {
-            // New e-mail at the end of the sequence; it is stored when the form is saved.
-            $steps[] = ['id' => null, 'delay_minutes' => 3 * 1440, 'requires_marketing' => 1, 'subject' => '', 'attachment_media_ids' => '',
-                        'body' => "Pozdravljeni, {ime}!\n\n\n\nLep pozdrav,\nekipa Inc.si\n\nOdjava od obveščanja: {odjava}"];
-        }
-        $this->automationForm($a, $steps);
-    }
-
-    private function findAutomation(int $id): array
-    {
-        $s = Database::connection()->prepare('SELECT * FROM email_automations WHERE id = ?');
-        $s->execute([$id]);
-        return $s->fetch() ?: $this->redirect('forms/automations/', null, 'Automation not found.');
-    }
-
-    private function automationForm(array $a, array $steps): void
-    {
-        $docs = Database::connection()->query("SELECT id, original_name, title, path, kind, size FROM media WHERE kind = 'document' ORDER BY created_at DESC LIMIT 300")->fetchAll();
-        $stats = [];
-        if ($a['id']) {
-            $q = Database::connection()->prepare("SELECT step_id, SUM(status = 'sent') sent, SUM(status = 'pending') pending, SUM(status = 'skipped') skipped, SUM(status = 'failed') failed
-                                                  FROM email_queue WHERE automation_id = ? AND step_id IS NOT NULL GROUP BY step_id");
-            $q->execute([$a['id']]);
-            foreach ($q->fetchAll() as $r) {
-                $stats[(int) $r['step_id']] = $r;
+        $subject = mb_substr($this->input('thankyou_subject'), 0, 200);
+        $body = trim((string) ($_POST['thankyou_body'] ?? ''));
+        $thanks = isset($_POST['thankyou_enabled']);
+        $e = [];
+        if ($name === '') $e[] = 'Name is required.';
+        if ($thanks && ($subject === '' || $body === '')) $e[] = 'The thank-you e-mail needs a subject and a text.';
+        $markup = $f['markup'];
+        $options = $f['options'];
+        if ($key === Forms::NEWSLETTER) {
+            $markup = trim((string) ($_POST['markup'] ?? ''));
+            if (!preg_match('#<form\b[^>]*action="/obrazec"[^>]*data-form="newsletter"#i', $markup) && !preg_match('#<form\b[^>]*data-form="newsletter"[^>]*action="/obrazec"#i', $markup)) {
+                $e[] = 'The newsletter markup must keep <form action="/obrazec" data-form="newsletter">.';
             }
+            if (!str_contains($markup, 'name="email"') || !str_contains($markup, 'name="consent"')) $e[] = 'The newsletter form needs an email field and the consent checkbox.';
+            $options = json_encode(['show_footer' => isset($_POST['show_footer']) ? '1' : '0', 'hide_paths' => trim((string) ($_POST['hide_paths'] ?? ''))], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
-        $this->render('forms/automation-form', [
-            'title' => $a['id'] ? 'Edit automation' : 'New automation',
-            'subActive' => 'automations',
-            'a' => $a,
-            'steps' => $steps,
-            'stats' => $stats,
-            'types' => $this->types(),
-            'media' => $docs,
-        ]);
+        if ($e) {
+            $this->redirect("forms/forms/{$id}/", null, implode(' ', $e));
+        }
+        Database::connection()->prepare('UPDATE forms SET name = ?, lead_system = ?, thankyou_enabled = ?, thankyou_subject = ?, thankyou_body = ?, markup = ?, options = ?, updated_at = UTC_TIMESTAMP() WHERE form_key = ?')
+            ->execute([$name, isset($_POST['lead_system']) ? 1 : 0, $thanks ? 1 : 0, $subject, $body, $markup, $options, $key]);
+        if ($this->input('test') === '1') {
+            $r = Forms::sendThankYou($key, ['ime' => 'Ana', 'priimek' => 'Novak', 'email' => $this->user['email']], $this->user['email']);
+            $this->redirect("forms/forms/{$id}/", $r && $r[0] ? "Saved. Test e-mail sent to {$this->user['email']}." : null,
+                $r === null ? 'Saved. Switch the thank-you e-mail on to send a test.' : ($r[0] ? null : "Saved, but the test failed: {$r[1]}"));
+        }
+        $this->redirect("forms/forms/{$id}/", 'Form saved.');
     }
 
-    /**
-     * Saves the automation and all its e-mails in one go. The button that was pressed (op) can also
-     * move an e-mail up, remove one, add one, or send a test of one, after the save.
-     */
-    public function saveAutomation(): void
+    private function formById(int $id): array
     {
-        $this->requireCsrf();
-        $db = Database::connection();
-        $id = (int) $this->input('id') ?: null;
-        [$op, $arg] = array_pad(explode(':', $this->input('op') ?: 'save', 2), 2, '');
-        $arg = (int) $arg;
-        $unit = fn(string $u) => ['minutes' => 1, 'hours' => 60, 'days' => 1440][$u] ?? 1;
-        $steps = [];
-        foreach (array_values((array) ($_POST['steps'] ?? [])) as $st) {
-            $steps[] = [
-                'id' => (int) ($st['id'] ?? 0) ?: null,
-                'delay_minutes' => (int) ($st['delay_value'] ?? 0) * $unit((string) ($st['delay_unit'] ?? 'minutes')),
-                'requires_marketing' => !empty($st['requires_marketing']),
-                'subject' => (string) ($st['subject'] ?? ''),
-                'body' => (string) ($st['body'] ?? ''),
-                'attachment_media_ids' => (array) ($st['files'] ?? []),
-            ];
-        }
-        if ($op === 'remove' && isset($steps[$arg]) && count($steps) > 1) {
-            array_splice($steps, $arg, 1);
-        }
-        if ($op === 'up' && $arg > 0 && isset($steps[$arg])) {
-            [$steps[$arg - 1], $steps[$arg]] = [$steps[$arg], $steps[$arg - 1]];
-        }
-        $stop = array_values(array_filter((array) ($_POST['stop_on_forms'] ?? []), fn($k) => is_string($k) && $k !== '' && $k !== $this->input('form_key')));
-        $f = [
-            'name' => str_replace("\u{2014}", '-', mb_substr($this->input('name'), 0, 120)),
-            'form_key' => $this->input('form_key'),
-            'is_active' => isset($_POST['is_active']) ? 1 : 0,
-            'stop_on_forms' => mb_substr(implode(',', $stop), 0, 255),
-        ];
-        $back = $id ? "forms/automations/{$id}/edit/" : 'forms/automations/new/';
-        [$steps, $errors, $notes] = Automations::normalizeSteps($steps);
-        if ($f['name'] === '') {
-            array_unshift($errors, 'Name is required.');
-        }
-        $exists = $db->prepare('SELECT COUNT(*) FROM forms WHERE form_key = ?');
-        $exists->execute([$f['form_key']]);
-        if (!$exists->fetchColumn()) {
-            array_unshift($errors, 'Choose the form that starts the sequence.');
-        }
-        if ($errors) {
-            $this->redirect($back, null, implode(' ', array_unique($errors)));
-        }
-        if ($id) {
-            $db->prepare('UPDATE email_automations SET name = ?, form_key = ?, is_active = ?, stop_on_forms = ? WHERE id = ?')->execute([...array_values($f), $id]);
-        } else {
-            $db->prepare('INSERT INTO email_automations (name, form_key, is_active, stop_on_forms) VALUES (?, ?, ?, ?)')->execute(array_values($f));
-            $id = (int) $db->lastInsertId();
-        }
-        Automations::saveSteps($id, $steps);
-        $note = $notes ? ' ' . implode(' ', $notes) : '';
-        if ($op === 'add') {
-            $this->redirect("forms/automations/{$id}/edit/?add=1#step-" . (count($steps) + 1), 'Saved. Fill in the new e-mail and save again.' . $note);
-        }
-        if ($op === 'test') {
-            $this->sendTest($id, $arg);
-        }
-        $this->redirect("forms/automations/{$id}/edit/", 'Automation saved. It applies to new submissions from now on; people already in the sequence get the changed e-mails that are still ahead of them.' . $note);
+        $q = Database::connection()->prepare('SELECT * FROM forms WHERE id = ?');
+        $q->execute([$id]);
+        return $q->fetch() ?: $this->redirect('forms/forms/', null, 'Form not found.');
     }
 
-    public function deleteAutomation(int $id): void
-    {
-        $this->requireCsrf();
-        Database::connection()->prepare('DELETE FROM email_automations WHERE id = ?')->execute([$id]);
-        $this->redirect('forms/automations/', 'Automation deleted (its e-mails and send log too).');
-    }
+    // ------------------------------------------------------------------ settings
 
-    /** Sends e-mail number $index (0-based) of the saved sequence to the signed-in admin with sample data. */
-    private function sendTest(int $id, int $index): never
-    {
-        $step = Automations::steps($id)[$index] ?? null;
-        $to = (string) ($this->user['email'] ?? '');
-        if (!$step || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
-            $this->redirect("forms/automations/{$id}/edit/", null, $step ? 'Your account has no e-mail address (My account).' : 'E-mail not found.');
-        }
-        [$ok, $err] = Automations::send($step, ['ime' => 'Ana', 'priimek' => 'Novak', 'email' => $to, 'telefon' => '041 123 456', 'obvescanje' => 'da'], $to);
-        $n = $index + 1;
-        $this->redirect("forms/automations/{$id}/edit/#step-{$n}", $ok ? "Saved. Test of e-mail {$n} sent to {$to}." : null, $ok ? null : "Saved, but the test failed: {$err}");
-    }
-
-    public function runQueue(): void
-    {
-        $this->requireCsrf();
-        $r = Automations::processDue(100);
-        $this->redirect('forms/automations/', "Queue processed: {$r['sent']} sent, {$r['failed']} failed, {$r['skipped']} skipped.");
-    }
-
-    // ------------------------------------------------------------------ helpers
-
-    /** @return list<array{form_key: string, name: string, total: int, last: ?string}> */
-/** Forms > Settings: recipients, thank-you page, confirmation e-mail, retention, central lead system. */
+    /** Forms → Settings: recipients, thank-you page, retention, central lead system URL. */
     public function settings(): void
     {
         $this->render('forms/settings', [
-            'title' => 'Form settings', 'subActive' => 'settings', 's' => \App\Core\Settings::all(),
-            'pages' => \App\Core\Database::connection()->query(
+            'title' => 'Form settings', 'subActive' => 'settings', 's' => Settings::all(),
+            'pages' => Database::connection()->query(
                 "SELECT c.id, c.title, c.path FROM content c JOIN categories cat ON cat.id = c.category_id
                  WHERE c.status = 'published' ORDER BY cat.sort_order, c.title")->fetchAll(),
         ]);
@@ -325,33 +197,24 @@ final class FormsController extends AdminController
     {
         $this->requireCsrf();
         $v = [];
-        foreach (['form_recipients', 'form_success_content_id', 'form_confirmation_text', 'form_retention_days', 'lead_webhook_url', 'lead_webhook_forms'] as $k) {
+        foreach (['form_recipients', 'form_success_content_id', 'form_retention_days', 'lead_webhook_url'] as $k) {
             $v[$k] = trim((string) ($_POST[$k] ?? ''));
         }
-        $v['form_send_confirmation'] = isset($_POST['form_send_confirmation']) ? '1' : '0';
         $e = [];
-        $list = \App\Core\Mailer::parseList($v['form_recipients']);
+        $list = Mailer::parseList($v['form_recipients']);
         if (!$list) $e[] = 'Add at least one valid form recipient.';
         $v['form_recipients'] = implode(', ', $list);
         $v['form_success_content_id'] = $v['form_success_content_id'] === '' ? '' : (string) (int) $v['form_success_content_id'];
         $v['form_retention_days'] = (string) max(30, min(3650, (int) $v['form_retention_days']));
         if ($v['lead_webhook_url'] !== '' && !preg_match('#^https://[^\s/]+/\S*$#', $v['lead_webhook_url'])) $e[] = 'Central lead system: the webhook URL must start with https://.';
-        $v['lead_webhook_forms'] = implode(', ', array_unique(array_filter(array_map(fn($f) => preg_replace('/[^\w-]/', '', $f), preg_split('/[,\s]+/', $v['lead_webhook_forms']) ?: []))));
         if ($e) {
             $this->redirect('forms/settings/', null, implode(' ', $e));
         }
-        \App\Core\Settings::save($v);
+        Settings::save($v);
         $this->redirect('forms/settings/', 'Settings saved.');
     }
 
-        private function types(): array
-    {
-        return Database::connection()->query(
-            "SELECT f.form_key, f.name, COUNT(s.id) total, MAX(s.created_at) last
-             FROM forms f LEFT JOIN form_submissions s ON s.form = f.form_key AND s.mail_status <> 'spam'
-             GROUP BY f.id ORDER BY total DESC, f.name"
-        )->fetchAll();
-    }
+    // ------------------------------------------------------------------ helpers
 
     /** @return array{0: string, 1: list<mixed>} */
     private function filters(): array

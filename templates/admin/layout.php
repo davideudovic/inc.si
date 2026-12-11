@@ -14,7 +14,7 @@ $nav = [
 ];
 $sub = [
     'content' => ['list' => ['All content', 'content/'], 'new' => ['Add new', 'content/new/'], 'templates' => ['Templates', 'templates/']],
-    'forms'   => ['list' => ['Submissions', 'forms/'], 'automations' => ['E-mail automations', 'forms/automations/'], 'settings' => ['Settings', 'forms/settings/']],
+    'forms'   => ['list' => ['Submissions', 'forms/'], 'forms' => ['Forms', 'forms/forms/'], 'settings' => ['Settings', 'forms/settings/']],
     'api'     => ['list' => ['Access keys', 'api/'], 'connect' => ['Connect AI', 'api/connect/'], 'log' => ['Log', 'api/log/'], 'instructions' => ['Instructions for AI', 'api/instructions/']],
     'media'   => ['list' => ['Library', 'media/'], 'categories' => ['Categories', 'media/categories/'], 'icons' => ['Icons', 'media/icons/']],
 ];

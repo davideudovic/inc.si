@@ -17,7 +17,6 @@ final class TemplateController extends AdminController
         'header' => ['logo_media_id', 'sticky', 'phone', 'cta_label', 'cta_url'],
         'menu' => [],
         'footer' => [],
-        'newsletter' => ['show_footer', 'hide_paths'],
         'cookie-notice' => ['accept_label', 'reject_label', 'settings_label', 'save_label', 'policy_label', 'policy_content_id', 'position', 'blocks_analytics', 'analytics_text', 'marketing_text'],
     ];
 

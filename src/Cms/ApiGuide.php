@@ -13,7 +13,7 @@ use App\Core\Settings;
  */
 final class ApiGuide
 {
-    public const VERSION = '1.5';
+    public const VERSION = '1.6';
     /** Design-system sections included (as text) in the instructions, in this order. */
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
@@ -28,7 +28,6 @@ final class ApiGuide
 - Images: upload them through POST /api/v1/media (they are converted to WebP automatically), write a meaningful Slovenian alt text, then use the returned "html" snippet. Never hotlink images from other sites.
 - New content is created as a draft. A person reviews it in the admin before it goes live, unless your key may publish.
 - Do not change pages you were not asked to change. Before editing, read the current version (GET /api/v1/content/{id}) and keep everything you do not need to change.
-- E-mail automations reach real people. Write them as plain text in Slovenian, keep the legal footer and the investment warning, never attach files (PDFs go out as download links via {prenos}). New automations stay inactive until a person checks them, unless your key may publish.
 TXT;
 
     public static function rules(): string
@@ -68,14 +67,8 @@ TXT;
             . "6. Create: `POST /api/v1/content` with JSON. Edit: `PATCH /api/v1/content/{id}` (or POST to the same URL) with only the fields you change.\n"
             . "7. Check the response: `warnings` lists problems (unknown classes, missing alt, em dashes replaced, …). Fix them with another PATCH.\n"
             . "8. Report back to the person: title, status and `edit_url` (where they review and publish it).\n\n"
-            . (!$key['can_automations'] ? "E-mails and forms: your key has no access to forms and e-mail automations.\n\n" : "E-mails: the automatic e-mails after a form are *automations*. Each automation is a **sequence**: it starts when its form is sent and holds one or more e-mails (`steps`) in order. "
-            . "List the forms with `GET /api/v1/forms`, the automations with `GET /api/v1/automations`, read one with `GET /api/v1/automations/{id}` and change it with `PATCH /api/v1/automations/{id}`. "
-            . "Automation fields: `name` (internal), `form_key` (the form that starts it), `is_active`, `stop_on_forms` (form keys that end the sequence for a person who also sends them, default `posvet`), `steps`. "
-            . "Each step: `id` (keep it to change an existing e-mail; leave it out for a new one), `delay_minutes` (step 1: after the form, 0 = right away; every later step: after the previous e-mail), "
-            . "`requires_marketing`, `subject`, `body` (plain text, not HTML), `file_media_ids` (up to 5 PDFs from the media library, sent as download links). "
-            . "When you send `steps`, send the whole list in sending order: e-mails you leave out are removed. Steps after the first are follow-ups: they only go to people with marketing consent and get an unsubscribe link. "
-            . "Placeholders: " . implode(' ', Automations::PLACEHOLDERS) . " (`{prenos}` = the download links, `{odjava}` = unsubscribe link). "
-            . ($key['can_publish'] ? "Your key may switch automations on and off and edit active ones; do so only when asked." : "Your key may create and edit inactive automations only; active ones are read-only for you.") . "\n\n")
+            . "Forms: e-mails after a form (e-books, follow-ups) are sent by the central lead system, not through this API. "
+            . ($key['can_automations'] ? "`GET /api/v1/forms` lists the forms and their `form_key` (the `data-form` in the page HTML).\n\n" : "Your key has no access to the list of forms.\n\n")
             . "HTML and CSS only: a key that may publish publishes directly. JavaScript (`js`): it never runs until an administrator approves it in the admin; if you ask to publish an item that has new JavaScript, "
             . "it stays a draft and is published when they approve (`awaiting_approval` in the response). Changed JavaScript on a published page waits the same way while the page keeps its previous JavaScript. "
             . "Executable code in the body (<script>, onclick=…, javascript: links, foreign iframes and forms, meta refresh) is removed, CSS that loads other sites or runs code is removed, and input that looks like "
@@ -104,11 +97,7 @@ TXT;
             . "| GET | /media/{id} | One file |\n"
             . "| POST | /media | Upload an image or PDF |\n"
             . "| PATCH or POST | /media/{id} | Change alt text or title |\n"
-            . "| GET | /forms | Forms that can trigger e-mails |\n"
-            . "| GET | /automations | E-mail automations (`form` filter) |\n"
-            . "| GET | /automations/{id} | One sequence with all its e-mails |\n"
-            . "| POST | /automations | Create a sequence (inactive by default) |\n"
-            . "| PATCH or POST | /automations/{id} | Update the fields you send (`steps` = the whole list) |\n";
+            . "| GET | /forms | Forms on the site (form keys) |\n";
         return str_replace("\u{2014}", '-', $md);
     }
 

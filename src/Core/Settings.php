@@ -63,7 +63,6 @@ final class Settings
         'mail_reply_to'        => '',
         'approval_email'       => 'spletnastran@inc.si', // content from the API that waits for approval
         'lead_webhook_url'     => '',                    // central lead system (Make webhook); empty = off
-        'lead_webhook_forms'   => 'posvet',              // form keys sent there, comma-separated
         'stats_salt'           => '',                    // Stats: today's salt for visitor hashes (replaced daily)
         'smtp_host'            => '127.0.0.1',     // local default: DDEV Mailpit
         'smtp_port'            => '1025',
@@ -72,12 +71,10 @@ final class Settings
         'smtp_password'        => '',              // stored encrypted (Crypto)
         'form_recipients'      => 'info@incrementum.si',
         'form_success_content_id' => '',
-        'form_send_confirmation'  => '0',
-        'form_confirmation_text'  => "Spoštovani,\n\nhvala za vaše sporočilo. Odgovorili vam bomo v enem delovnem dnevu.\n\nLep pozdrav,\nekipa Inc.si",
         'form_retention_days'  => '365',
         'market_last_run'      => '',   // MarketData::update (UTC)
         'market_log'           => '',
-        'cron_last_run'        => '',   // bin/cron.php (UTC); Forms → Automations warns when it is stale
+        'cron_last_run'        => '',   // bin/cron.php (UTC); Forms → Settings warns when it is stale (lead system retries)
         // 404
         'log_404'              => '1',
         'log_404_ignore'       => "/wp-*\n*.php\n/.env\n/.git*",

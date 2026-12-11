@@ -44,7 +44,7 @@ $sel = ApiKeys::categories($p);
 </fieldset>
 
 <fieldset class="api-perms">
-    <legend>Forms and e-mails</legend>
-    <label class="check"><input type="checkbox" name="can_automations" value="1" <?= $p['can_automations'] ? 'checked' : '' ?>> May read forms and edit the automatic e-mails after forms</label>
-    <p class="help">These e-mails reach real people. Keep it off for outside authors.</p>
+    <legend>Forms</legend>
+    <label class="check"><input type="checkbox" name="can_automations" value="1" <?= $p['can_automations'] ? 'checked' : '' ?>> May list the forms (form keys for pages)</label>
+    <p class="help">Read-only. E-mails after forms are run by the central lead system.</p>
 </fieldset>

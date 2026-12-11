@@ -98,19 +98,6 @@ $d = fn(string $k, string $def = '') => View::e($tdata[$k] ?? $def);
                     <label class="check"><input type="checkbox" name="blocks_analytics" value="1" <?= ($tdata['blocks_analytics'] ?? '1') === '1' ? 'checked' : '' ?>>
                         Load Google Analytics / Tag Manager only after the visitor accepts (GDPR). Advertising trackers always wait for consent.</label>
 
-                <?php elseif ($key === 'newsletter'): ?>
-                    <h2>Newsletter sign-up</h2>
-                    <div class="field">
-                        <span class="label">Block content</span>
-                        <?php $editorName = 'body'; $editorValue = $item['body'] ?? ''; include __DIR__ . '/../partials/editor.php'; ?>
-                        <p class="help">Keep the <code>&lt;form action="/obrazec" data-form="newsletter"&gt;</code> with an <code>email</code> field and the required <code>consent</code> checkbox. <code>data-success</code> is the thank-you text shown in place. Sign-ups are stored in Forms (form "newsletter") and e-mailed to Settings → Email recipients.</p>
-                    </div>
-                    <input type="hidden" name="show_footer" value="0">
-                    <label class="check"><input type="checkbox" name="show_footer" value="1" <?= ($tdata['show_footer'] ?? '1') === '1' ? 'checked' : '' ?>>
-                        Show in the footer on every page</label>
-                    <label class="field"><span>Hide on</span><textarea name="hide_paths" rows="3" class="mono" placeholder="/posvet"><?= $d('hide_paths') ?></textarea>
-                        <p class="help">One path per line; <code>/novice/*</code> hides it on a whole section. Insert it in a page's content too with <code>{{block:newsletter}}</code> (e.g. homepage Dogodki); the footer keeps its own copy.</p></label>
-
                 <?php else: ?>
                     <label class="field"><span>Name</span><input type="text" name="name" value="<?= View::e($item['name']) ?>" required></label>
                     <?php if (!$item['id']): ?>

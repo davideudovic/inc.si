@@ -115,7 +115,7 @@ final class ApiKeys
             $k['can_publish'] ? 'May publish' : 'Drafts only (a person publishes)',
             $k['review_live'] ? 'Changes to published content wait for approval' : null,
             $k['lock_seo'] ? 'URL of existing content locked' : null,
-            $k['can_automations'] ? 'May edit e-mail automations and read forms' : 'No access to forms and e-mail automations',
+            $k['can_automations'] ? 'May list the forms' : 'No access to the list of forms',
             $k['notify_admins'] ? 'Administrators get an e-mail on every change' : null,
         ]));
     }

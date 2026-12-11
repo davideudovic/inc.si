@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Cms\Automations;
+use App\Cms\Forms;
+use App\Cms\LeadWebhook;
 use App\Core\Crypto;
 use App\Core\Database;
 use App\Core\Mailer;
@@ -15,7 +16,8 @@ use App\Core\Settings;
  * Anti-spam without CAPTCHA/cookies: honeypot + signed time token + per-IP rate limit.
  * Every submission is stored (so a lead is never lost if email fails), then emailed to Settings → Email recipients.
  * Forms with data-success (newsletter, e-books) show their thank-you in place; others go to the thank-you page.
- * Automated e-mails to the visitor (e.g. the e-book PDF) come from Admin → Forms → Automations (App\Cms\Automations).
+ * Per form (Admin → Forms → Forms): an optional thank-you e-mail to the visitor and sending to the central lead system
+ * (Make, LeadWebhook), which runs any further e-mails.
  */
 final class FormController
 {
@@ -92,8 +94,8 @@ final class FormController
         }
         $signup = in_array($form, self::SIGNUP, true);
         $inline = ($_POST['_inline'] ?? '') === '1';
-        $automated = Automations::hasActive($form);
-        if (($inline || $automated) && $email === '') {
+        $thanks = (bool) (Forms::find($form)['thankyou_enabled'] ?? false);
+        if (($inline || $thanks) && $email === '') {
             $this->back($page, $form, 'napaka', 'email');
         }
         if ($email === '' && ($data['telefon'] ?? '') === '') {
@@ -103,8 +105,8 @@ final class FormController
 
         // --- send
         $recipients = Mailer::parseList((string) $s['form_recipients']);
-        Automations::ensureForm($form);
-        $label = Automations::formName($form);
+        Forms::ensure($form);
+        $label = Forms::name($form);
         $lines = ["Obrazec: {$label}", 'Stran: ' . rtrim($s['site_url'], '/') . $page, 'Čas: ' . (new \DateTimeImmutable('now', new \DateTimeZone($s['timezone'])))->format('j. n. Y H:i'), ''];
         foreach ($data as $k => $v) {
             $lines[] = mb_convert_case(str_replace(['_', '-'], ' ', $k), MB_CASE_TITLE) . ': ' . $v;
@@ -114,16 +116,11 @@ final class FormController
             ? Mailer::send($recipients, ($signup ? "Nova prijava na e-novice – {$s['site_name']}: {$email}" : "{$label} – {$s['site_name']}" . ($name ? ": {$name}" : '')), implode("\n", $lines), $email ?: null, $name)
             : [false, 'No recipients configured (Settings → Email).'];
         $id = $this->store($form, $data, $page, $ip, $ok ? 'sent' : 'failed', $ok ? null : $err);
-        if (\App\Cms\LeadWebhook::enabledFor($form)) {
-            \App\Cms\LeadWebhook::send($id); // central lead system (Make); failures are retried by bin/cron.php
+        if (LeadWebhook::enabledFor($form)) {
+            LeadWebhook::send($id); // central lead system (Make); failures are retried by bin/cron.php
         }
-        if ($automated) {
-            Automations::enqueue($id, $form, $data);
-            Automations::processDue(10, $id); // immediate e-mails (e.g. the e-book) go out now; delayed ones via bin/cron.php
-        }
-
-        if ($ok && !$inline && !$automated && $email !== '' && $s['form_send_confirmation'] === '1') {
-            Mailer::send([$email], "Prejeli smo vaše sporočilo – {$s['site_name']}", (string) $s['form_confirmation_text']);
+        if ($thanks) {
+            Forms::sendThankYou($form, $data); // Admin → Forms → Forms → thank-you e-mail
         }
 
         // The lead is stored even if email failed → the visitor always sees success.
@@ -147,12 +144,12 @@ final class FormController
         $token = (string) ($_REQUEST['t'] ?? '');
         $site = new SiteController();
         $e = static fn($v) => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !hash_equals(Automations::token($email), $token)) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !hash_equals(Forms::token($email), $token)) {
             $site->message('Povezava ni veljavna', '<p>Povezava za odjavo je nepopolna ali napačna. Za odjavo nam pišite na <a href="mailto:info@incrementum.si">info@incrementum.si</a>.</p>', 400);
             return;
         }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            Automations::unsubscribe($email);
+            Forms::unsubscribe($email);
             $site->message('Odjava je uspela', '<p>Naslova <strong>' . $e($email) . '</strong> ne bomo več obveščali. Če ste se odjavili po pomoti, se lahko kadarkoli znova prijavite na e-novice.</p><div class="hero-actions"><a class="btn btn-primary" href="/">Na domačo stran</a></div>');
             return;
         }

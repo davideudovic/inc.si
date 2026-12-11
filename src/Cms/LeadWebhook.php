@@ -8,7 +8,7 @@ use App\Core\Settings;
 
 /**
  * Forwards form submissions to the central lead system (a Make.com webhook), Forms > Settings.
- * Only forms listed in lead_webhook_forms are sent (default: posvet). The submission is stored first, so a failed
+ * Only forms with "Send to the central lead system" (Admin → Forms → Forms) are sent. The submission is stored first, so a failed
  * call is retried by bin/cron.php (up to MAX_TRIES within 2 days) and nothing is lost.
  *
  * Payload (JSON): first_name, last_name, email, phone, form_name, form_id, ip, gdpr (required by the receiver),
@@ -21,13 +21,7 @@ final class LeadWebhook
 
     public static function enabledFor(string $form): bool
     {
-        return self::url() !== '' && in_array($form, self::forms(), true);
-    }
-
-    /** @return list<string> form keys */
-    public static function forms(): array
-    {
-        return array_values(array_filter(array_map('trim', preg_split('/[,\s]+/', (string) Settings::get('lead_webhook_forms')) ?: [])));
+        return self::url() !== '' && (bool) (Forms::find($form)['lead_system'] ?? false);
     }
 
     public static function url(): string
@@ -79,7 +73,7 @@ final class LeadWebhook
             'last_name' => $last,
             'email' => (string) ($d['email'] ?? ''),
             'phone' => (string) ($d['telefon'] ?? $d['phone'] ?? ''),
-            'form_name' => Automations::formName((string) $row['form']),
+            'form_name' => Forms::name((string) $row['form']),
             'form_id' => (string) $row['form'],
             'ip' => (string) $row['ip'],
             'gdpr' => ($d['consent'] ?? '') !== '',

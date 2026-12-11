@@ -9,7 +9,7 @@
         <button class="btn btn-secondary">Show requests</button>
     </form>
 </div>
-<p class="muted">Every request from an assistant (last 300). For each change to an article, page or e-mail automation the version before it is kept: <strong>Restore previous version</strong> puts it back, and the replaced version is logged again, so a restore can be undone too.</p>
+<p class="muted">Every request from an assistant (last 300). For each change to an article or page the version before it is kept: <strong>Restore previous version</strong> puts it back, and the replaced version is logged again, so a restore can be undone too.</p>
 <?php if (!$rows): ?>
     <div class="empty">No requests yet.</div>
 <?php else: ?>
@@ -25,9 +25,8 @@
             <td class="small"><?= View::e((string) $r['summary']) ?>
                 <?php if ($r['content_id']): ?><br><a href="<?= View::e($base) ?>content/<?= (int) $r['content_id'] ?>/edit/">Open “<?= View::e((string) $r['content_title']) ?>” in the editor</a><?php endif; ?>
                 <?php if ($r['media_id']): ?><br><a href="<?= View::e($base) ?>media/<?= (int) $r['media_id'] ?>/">Open the file in Media</a><?php endif; ?>
-                <?php if ($r['automation_id'] && $r['automation_name'] !== null): ?><br><a href="<?= View::e($base) ?>forms/automations/<?= (int) $r['automation_id'] ?>/edit/">Open automation “<?= View::e((string) $r['automation_name']) ?>”</a><?php endif; ?></td>
             <td class="actions">
-                <?php $target = $r['content_title'] ?? $r['automation_name']; if ($r['has_before'] && $target !== null): ?>
+                <?php $target = $r['content_title']; if ($r['has_before'] && $target !== null): ?>
                     <?php if ($r['restored_at']): ?><span class="small muted">Restored <?= View::e(Format::date($r['restored_at'], true)) ?></span><?php endif; ?>
                     <form method="post" action="<?= View::e($base) ?>api/log/<?= (int) $r['id'] ?>/restore" data-confirm="Replace the current version of “<?= View::e((string) $target) ?>” with the version before this change?"><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Restore previous version</button></form>
                 <?php endif; ?>
