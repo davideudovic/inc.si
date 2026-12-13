@@ -535,9 +535,9 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .article-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--inc-slate); margin: var(--inc-space-3) 0 0; }
 .article-meta > * + *::before { content: "·"; margin-right: 16px; color: var(--inc-grey-light); }
 @media (max-width: 640px) { /* phones: author · date · reading time on one line, on a tinted strip */
-    .article-meta { flex-wrap: nowrap; gap: 0 8px; padding: 10px 14px; background: var(--inc-surface); border-radius: var(--inc-radius); font-size: 13px; white-space: nowrap; }
-    .article-meta > * + *::before { margin-right: 8px; }
-    .article-meta > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* a very long name shortens, the date stays */
+    .article-header .article-meta { flex-wrap: nowrap; gap: 0 8px; padding: 10px 14px; background: var(--inc-surface); border-radius: var(--inc-radius); font-size: 13px; white-space: nowrap; }
+    .article-header .article-meta > * + *::before { margin-right: 8px; }
+    .article-header .article-meta > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* a very long name shortens, the date stays */
 }
 .article-hero { max-width: var(--inc-prose); margin: 0 auto var(--inc-space-6); } /* same column as the text */
 .article-hero img { width: 100%; height: auto; display: block; } /* natural proportions, never cropped or stretched */
@@ -616,7 +616,9 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .post-card { position: relative; }
 .post-card:hover h3 a { color: var(--inc-slate); }
 .post-card p { margin: 0; color: var(--inc-slate); font-size: 15px; }
-.post-card .article-meta { padding-top: 8px; font-size: 13px; }
+.post-card .article-meta { padding-top: 8px; font-size: 13px; flex-wrap: nowrap; gap: 0 8px; white-space: nowrap; } /* one line */
+.post-card .article-meta > * + *::before { margin-right: 8px; }
+.post-card .article-meta > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* a narrow card shortens the category, never wraps */
 .related { margin-top: var(--inc-space-8); }
 /* Article sidebar (Templates → Article sidebar): under the article on phones and tablets; from 1100px a 300px right
    column that sticks under the header. --aside-top is set by site.js: a sidebar taller than the window scrolls with the
