@@ -24,7 +24,7 @@ final class SettingsController extends AdminController
         'general' => ['site_name', 'site_tagline', 'site_url', 'homepage_content_id', 'posts_per_page', 'contact_email'],
         'localization' => ['site_language', 'timezone', 'date_format', 'time_format', 'decimal_separator', 'thousands_separator', 'currency'],
         'seo' => ['title_template', 'default_meta_description', 'default_og_media_id', 'org_name', 'org_logo_media_id', 'social_profiles', 'robots_txt_extra',
-                  'org_street', 'org_postcode', 'org_city', 'org_country', 'org_phone', 'org_email', 'org_license', 'org_founded'],
+                  'org_street', 'org_postcode', 'org_city', 'org_country', 'org_phone', 'org_email', 'org_license', 'org_founded', 'security_email'],
         'email' => ['mail_transport', 'mail_from_email', 'mail_from_name', 'mail_reply_to', 'approval_email', 'smtp_host', 'smtp_port', 'smtp_encryption',
                     'smtp_username'],
         'integrations' => ['google_site_verification', 'bing_site_verification', 'ga4_measurement_id', 'gtm_container_id',
@@ -126,6 +126,7 @@ final class SettingsController extends AdminController
             $v['posts_per_page'] = (string) max(1, min(100, (int) $v['posts_per_page']));
             if ($v['contact_email'] !== '' && !filter_var($v['contact_email'], FILTER_VALIDATE_EMAIL)) $e[] = 'Contact email is not valid.';
         }
+        if ($tab === 'seo' && $v['security_email'] !== '' && !filter_var($v['security_email'], FILTER_VALIDATE_EMAIL)) $e[] = 'Security contact must be an e-mail address.';
         if ($tab === 'localization') {
             if (!array_key_exists($v['site_language'], self::LANGUAGES)) $e[] = 'Unknown language.';
             if (!in_array($v['timezone'], \DateTimeZone::listIdentifiers(), true)) $e[] = 'Unknown timezone.';

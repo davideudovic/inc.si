@@ -99,6 +99,9 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
     <p class="help">Lists published pages that can be indexed: their category has "Include in XML sitemap" on, they are not noindex and their canonical URL doesn't point elsewhere. Category pages (/novice, /izobrazevalno, ...) are included. Off = /sitemap.xml returns 404.</p>
     <label class="field"><span>Extra robots.txt rules</span><textarea name="robots_txt_extra" rows="3" class="mono" placeholder="Disallow: /private/"><?= View::e($s['robots_txt_extra']) ?></textarea>
         <p class="help">Added to <a href="/robots.txt" target="_blank" rel="noopener"><code>/robots.txt</code></a> for all crawlers, one rule per line. The admin path is never listed there (that would reveal it). While "Hide the whole site" is on, robots.txt blocks everything and names no sitemap.</p></label>
+    <label class="field"><span>Security contact</span><input type="email" name="security_email" value="<?= View::e($s['security_email']) ?>" placeholder="spletnastran@inc.si">
+        <p class="help">Published in <a href="/.well-known/security.txt" target="_blank" rel="noopener"><code>/.well-known/security.txt</code></a> (RFC 9116): where security researchers report vulnerabilities. Its expiry date renews itself. Empty = no security.txt.</p></label>
+    <p class="help">AI assistants: <a href="/llms.txt" target="_blank" rel="noopener"><code>/llms.txt</code></a> summarises the site and lists the indexable pages and the newest 25 articles per category with their meta descriptions. It is built automatically and hidden while "Hide the whole site" is on.</p>
 
 <?php elseif ($tab === 'email'): ?>
     <h2>Sender</h2>

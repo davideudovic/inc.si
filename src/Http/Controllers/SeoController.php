@@ -14,6 +14,8 @@ use App\Core\Settings;
  * The sitemap lists published content that is indexable: category "Include in XML sitemap" on, not noindex
  * (own robots or category), no canonical pointing elsewhere; plus category listing pages (/novice, ...).
  * The admin path is deliberately not listed in robots.txt (it would reveal it); admin sends noindex itself.
+ * Also /.well-known/security.txt (RFC 9116, contact from Settings → SEO) and /llms.txt (site summary for AI assistants,
+ * built from the same indexable content as the sitemap).
  */
 final class SeoController
 {
@@ -97,6 +99,72 @@ final class SeoController
             echo '  <url><loc>' . $e($this->url($loc)) . '</loc>' . ($lastmod ? "<lastmod>{$lastmod}</lastmod>" : '') . "</url>\n";
         }
         echo "</urlset>\n";
+    }
+
+    /** RFC 9116. Expires is always about a year ahead, so the file never goes stale. */
+    public function securityTxt(): void
+    {
+        $email = trim((string) ($this->s['security_email'] ?? ''));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            (new SiteController())->handle('GET', '/.well-known/security.txt');
+            return;
+        }
+        $expires = gmdate('Y-m-d', strtotime('+364 days')) . 'T00:00:00.000Z';
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Cache-Control: public, max-age=86400');
+        echo "Contact: mailto:{$email}\nExpires: {$expires}\nPreferred-Languages: sl, en\n"
+            . 'Canonical: ' . $this->url('/.well-known/security.txt') . "\n";
+    }
+
+    /**
+     * /llms.txt (llmstxt.org): what the site is and its main pages, as Markdown links with their descriptions.
+     * Same rules as the sitemap (published, indexable, in the sitemap). Articles: the newest per category.
+     * Hidden from search engines (Settings → SEO) = 404, like the sitemap.
+     */
+    public function llmsTxt(): void
+    {
+        if ($this->s['discourage_indexing'] === '1') {
+            (new SiteController())->handle('GET', '/llms.txt');
+            return;
+        }
+        $db = Database::connection();
+        $home = (int) $this->s['homepage_content_id'];
+        $rows = $db->query(
+            "SELECT c.id, c.title, c.path, c.meta_description, c.excerpt, c.published_at, cat.name AS category, cat.show_date, cat.sort_order
+             FROM content c JOIN categories cat ON cat.id = c.category_id
+             WHERE c.status = 'published' AND c.published_at <= UTC_TIMESTAMP() AND cat.in_sitemap = 1
+               AND (c.robots = 'index' OR (c.robots = 'inherit' AND cat.noindex = 0))
+               AND (c.canonical_url = '' OR c.canonical_url IS NULL)
+             ORDER BY cat.sort_order, IF(cat.show_date = 1, c.published_at, NULL) DESC, c.title"
+        )->fetchAll();
+        $one = static fn(?string $t): string => trim(mb_substr(preg_replace('/\s+/u', ' ', strip_tags((string) $t)) ?? '', 0, 220));
+        $groups = [];
+        $homeDesc = '';
+        foreach ($rows as $r) {
+            if ((int) $r['id'] === $home) {
+                $homeDesc = $one($r['meta_description'] ?: $r['excerpt']);
+                continue; // the summary above stands for the homepage
+            }
+            if ($r['show_date'] && count($groups[$r['category']] ?? []) >= 25) {
+                continue;
+            }
+            $desc = $one($r['meta_description'] ?: $r['excerpt']);
+            $groups[$r['category']][] = '- [' . str_replace(['[', ']'], ['(', ')'], $r['title']) . '](' . $this->url($r['path']) . ')' . ($desc !== '' ? ": {$desc}" : '');
+        }
+        $name = (string) $this->s['site_name'];
+        $summary = $one($this->s['default_meta_description'] ?: $this->s['site_tagline']) ?: $homeDesc;
+        $about = array_filter([
+            $this->s['org_name'] ? "Spletno mesto upravlja {$this->s['org_name']}" . ($this->s['org_city'] ? ", {$this->s['org_city']}" : '') . '.' : '',
+            $this->s['org_license'] ? 'Dovoljenje: ' . rtrim($one($this->s['org_license']), '.') . '.' : '',
+            'Vsebine so v slovenščini in so splošne informacije, ne naložbeni nasvet. Vsi članki: ' . $this->url(SiteController::POSTS_PATH) . '.',
+        ]);
+        $out = "# {$name}\n\n" . ($summary !== '' ? "> {$summary}\n\n" : '') . implode(' ', $about) . "\n";
+        foreach ($groups as $cat => $lines) {
+            $out .= "\n## {$cat}\n\n" . implode("\n", $lines) . "\n";
+        }
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Cache-Control: public, max-age=3600');
+        echo $out;
     }
 
     private function url(string $path): string

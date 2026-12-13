@@ -174,6 +174,9 @@ $r->get('/odjava',   fn() => (new C\FormController())->unsubscribe());   // unsu
 $r->post('/odjava',  fn() => (new C\FormController())->unsubscribe());
 $r->get('/robots.txt',  fn() => (new C\SeoController())->robots());   // Settings → SEO
 $r->get('/sitemap.xml', fn() => (new C\SeoController())->sitemap());
+$r->get('/.well-known/security.txt', fn() => (new C\SeoController())->securityTxt()); // RFC 9116, Settings → SEO
+$r->get('/security.txt',             fn() => (new C\SeoController())->securityTxt());
+$r->get('/llms.txt',    fn() => (new C\SeoController())->llmsTxt());  // site summary for AI assistants (llmstxt.org)
 // Everything else: published content -> redirects -> logged 404.
 $r->fallback(fn(string $method, string $path) => (new C\SiteController())->handle($method, $path));
 

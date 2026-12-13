@@ -79,6 +79,7 @@ final class Settings
         'notrack_ips'          => '',   // our offices: no statistics, 404 log or trackers
         'blacklist_ips'        => '',   // no access to the site (403)
         // 404
+        'security_email'       => 'spletnastran@inc.si', // /.well-known/security.txt (Settings → SEO)
         'log_404'              => '1',
         'log_404_ignore'       => "/wp-*\n*.php\n/.env\n/.git*",
     ];
