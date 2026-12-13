@@ -119,7 +119,7 @@ $cta = trim((string) ($hd['cta_label'] ?? '')) !== '' ? ['label' => $hd['cta_lab
 </header>
 
 <main class="site-main" id="vsebina" tabindex="-1"<?= !empty($pageId) ? ' data-page="' . (int) $pageId . '"' : '' ?>>
-    <?php if (!empty($crumbs)): ?><?php include __DIR__ . '/partials/breadcrumbs.php'; ?><?php endif; ?>
+    <?php if (!empty($crumbs) && empty($crumbsInArticle)): ?><?php include __DIR__ . '/partials/breadcrumbs.php'; ?><?php endif; ?>
     <?= $content ?>
 </main>
 

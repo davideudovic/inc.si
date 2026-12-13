@@ -197,6 +197,7 @@ final class SiteController
             'readingTime' => max(1, (int) round(str_word_count(strip_tags($body)) / 200)),
             'featured' => $featured,
             'crumbs' => $isHome ? [] : $crumbs,
+            'crumbsInArticle' => $isArticle && !$profile, // article.php prints them over the article column
             'related' => $related,
             'aside' => $isArticle && !$profile ? $this->articleAside($item['path']) : '',
             'author' => $profile,

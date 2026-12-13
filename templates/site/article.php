@@ -4,6 +4,7 @@ $discreet = empty($item['author_contact_enabled']); // not "Available to contact
 $authorUrl = $discreet ? null : ($item['author_url'] ?? null); // discreet author: no links to the profile ?>
 <div class="article-layout<?= $aside ? '' : ' article-layout--single' ?>">
 <article class="content">
+    <?php if (!empty($crumbs)) include __DIR__ . '/partials/breadcrumbs.php'; ?>
     <header class="article-header">
         <h1 class="page-title"><?= View::e($item['title']) ?></h1>
         <?php if ($item['excerpt']): ?><p class="lead"><?= View::e($item['excerpt']) ?></p><?php endif; ?>
