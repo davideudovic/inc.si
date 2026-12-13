@@ -112,6 +112,8 @@ code { background: var(--info-bg); padding: 1px 5px; border-radius: 3px; font-si
 .card.narrow, .narrow { max-width: 720px; }
 .empty { background: var(--white); border: 1px dashed var(--line); border-radius: var(--radius); padding: 40px; text-align: center; color: var(--muted); }
 .grid-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.form-section { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.contact-fields[hidden] { display: none; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
 .align-start { align-items: start; gap: 20px; }

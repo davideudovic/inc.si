@@ -1,4 +1,4 @@
-<?php use App\Core\{View, Format};
+<?php use App\Core\{View, Format, Icons};
 $url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']); ?>
 <article class="content">
     <header class="article-header">
@@ -19,12 +19,14 @@ $url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']);
     <?php endif; ?>
     <div class="prose"><?= $body ?></div>
     <div class="share">
-        <span>Deli:</span>
-        <a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= $enc ?>" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://www.facebook.com/sharer/sharer.php?u=<?= $enc ?>" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://twitter.com/intent/tweet?url=<?= $enc ?>&amp;text=<?= $t ?>" target="_blank" rel="noopener">X</a>
-        <a href="mailto:?subject=<?= $t ?>&amp;body=<?= $enc ?>">E-pošta</a>
-        <button type="button" data-copy-link>Kopiraj povezavo</button>
+        <p class="share-label" id="share-label">Deli članek</p>
+        <ul class="share-list" aria-labelledby="share-label">
+            <li><a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= $enc ?>" target="_blank" rel="noopener" aria-label="Deli na LinkedInu" title="LinkedIn"><?= Icons::svg('brand-linkedin', 20) ?></a></li>
+            <li><a href="https://www.facebook.com/sharer/sharer.php?u=<?= $enc ?>" target="_blank" rel="noopener" aria-label="Deli na Facebooku" title="Facebook"><?= Icons::svg('brand-facebook', 20) ?></a></li>
+            <li><a href="https://twitter.com/intent/tweet?url=<?= $enc ?>&amp;text=<?= $t ?>" target="_blank" rel="noopener" aria-label="Deli na omrežju X" title="X"><?= Icons::svg('brand-x', 20) ?></a></li>
+            <li><a href="mailto:?subject=<?= $t ?>&amp;body=<?= $enc ?>" aria-label="Pošlji po e-pošti" title="E-pošta"><?= Icons::svg('mail', 20) ?></a></li>
+            <li><button type="button" data-copy-link aria-label="Kopiraj povezavo do članka" title="Kopiraj povezavo"><?= Icons::svg('link', 20) ?></button></li>
+        </ul>
     </div>
     <?php if ($item['author_name']): $av = ['name' => $item['author_name'], 'image' => $item['author_image'] ?? null]; $avSize = 'sm'; ?>
     <aside class="author-box" aria-label="Avtor">
@@ -33,6 +35,8 @@ $url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']);
             <strong><?php if (!empty($item['author_url'])): ?><a href="<?= View::e($item['author_url']) ?>" rel="author"><?= View::e($item['author_name']) ?></a><?php else: ?><?= View::e($item['author_name']) ?><?php endif; ?></strong>
             <span><?= View::e(($item['author_title'] ?? '') ?: $s['org_name']) ?></span>
             <?php if (!empty($item['author_bio'])): ?><p><?= View::e($item['author_bio']) ?></p><?php endif; ?>
+            <?php $contactLinks = \App\Cms\AuthorContact::links(['contact_enabled' => $item['author_contact_enabled'] ?? 0, 'contact' => $item['author_contact'] ?? null]);
+            $contactCompact = true; include __DIR__ . '/partials/author-contact.php'; ?>
             <?php if (!empty($item['author_url'])): ?><a class="more" href="<?= View::e($item['author_url']) ?>">Vsi članki avtorja</a><?php endif; ?>
         </div>
     </aside>

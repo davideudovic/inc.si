@@ -23,8 +23,8 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.31.0",
-  "updated": "2026-12-04",
+  "version": "1.33.0",
+  "updated": "2026-12-13",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
     "brand": {
@@ -522,7 +522,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.31.0 · 11. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.33.0 · 13. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1688,7 +1688,8 @@ body.ds { background: var(--inc-surface); }
 
 <section class="ds-block" id="articles">
     <h2>Article page<span class="ds-status ds-status--stable">stable</span></h2>
-    <p>Every item in a category with "Show publish date" (Izobraževalno, Novice) uses this layout automatically. You write the title, the excerpt (shown as the lead), the featured image and the body. The CMS adds the eyebrow (category), author · date · reading time, a table of contents (3 or more H2s; each H2 gets an anchor), share links (no tracking scripts), an author box, 3 related articles and <code>Article</code> structured data. Body text is set at 18px in a 680px column. The featured image sits in the same 680px column, in its natural proportions (never cropped or stretched); upload it at least 1360px wide so it stays sharp on high-resolution screens.</p>
+    <p>Every item in a category with "Show publish date" (Izobraževalno, Novice) uses this layout automatically. You write the title, the excerpt (shown as the lead), the featured image and the body. The CMS adds the eyebrow (category), author · date · reading time, a table of contents (3 or more H2s; each H2 gets an anchor), the share box, an author box, 3 related articles and <code>Article</code> structured data. Body text is set at 18px in a 680px column. The featured image sits in the same 680px column, in its natural proportions (never cropped or stretched); upload it at least 1360px wide so it stays sharp on high-resolution screens.</p>
+    <p><span class="ds-tag">.share</span><span class="ds-tag">p.share-label</span><span class="ds-tag">ul.share-list</span> <strong>Share box.</strong> Rendered by the CMS under every article. Label "Deli članek" in eyebrow style, then icons (Tabler, 20 px: LinkedIn, Facebook, X, e-mail, copy link) in 44 × 44 px squares with a <code>--inc-line</code> border; on hover a gold border and cream background. Thin lines above and below. Each icon has an <code>aria-label</code> and a <code>title</code>; copying the link is confirmed with a toast. No tracking scripts and no share counters.</p>
     <h3>Elements inside an article body</h3>
     <div class="ds-example"><div class="ds-preview content"><div class="prose" style="margin:0">
 <p>Kriptosredstva so v Sloveniji za fizične osebe praviloma neobdavčena, če trgovanje ne predstavlja dejavnosti.<sup><a href="#fn1" id="r1">1</a></sup></p>
@@ -1712,7 +1713,7 @@ body.ds { background: var(--inc-surface); }
 
 <div class="ds-block" id="c-authors">
     <h2>Authors<span class="ds-status ds-status--stable">stable</span></h2>
-    <p><span class="ds-tag">.author-avatar</span><span class="ds-tag">.author-box</span><span class="ds-tag">.author-hero</span><span class="ds-tag">ul.author-grid &gt; li.author-card</span> Rendered by the CMS, never written by hand. Authors are managed under Users (role "Author" = public profile only, no sign-in); each has an optional photo, title and short description and a profile page in the category <em>Avtorji</em> (<code>/avtorji/ime-priimek</code>). The profile page shows the header (photo, name, title, short description), then the page body (longer text, edited like any page), then the author's articles. <code>/avtorji</code> is a grid of all published profiles (people by surname, the company last). Under every article: the author box with photo, title, short description and a link to the profile. Without a photo the initials are shown. Photos are cropped to a circle with the focus near the top (faces); upload them square, at least 400 px. If an author is deleted, their content moves to the author chosen at deletion and the profile URL redirects (301) to <code>/avtorji</code>.</p>
+    <p><span class="ds-tag">.author-avatar</span><span class="ds-tag">.author-box</span><span class="ds-tag">.author-hero</span><span class="ds-tag">ul.author-grid &gt; li.author-card</span> Rendered by the CMS, never written by hand. Authors are managed under Users (role "Author" = public profile only, no sign-in); each has an optional photo, title and short description and a profile page in the category <em>Avtorji</em> (<code>/avtorji/ime-priimek</code>). The profile page shows the header (photo, name, title, short description), then the page body (longer text, edited like any page), then the author's articles. <code>/avtorji</code> is a grid of all published profiles (people by surname, the company last). Under every article: the author box with photo, title, short description and a link to the profile. <strong>Contact</strong> (<span class="ds-tag">ul.contact-list</span>): an author marked "Available to contact" (Users → Contact) shows their e-mail, phone, WhatsApp, Viber, Telegram, Signal, LinkedIn, X or booking link on the profile page (icon + text, under "Kontakt") and as icons in the author box; 44 px targets, styled like the share box. Phone numbers without a country code are Slovenian. Clicks are tracked as <code>contact</code> with the channel as method. Switched off, nothing is shown. Without a photo the initials are shown. Photos are cropped to a circle with the focus near the top (faces); upload them square, at least 400 px. If an author is deleted, their content moves to the author chosen at deletion and the profile URL redirects (301) to <code>/avtorji</code>.</p>
     <div class="ds-example"><div class="ds-preview content">
 <ul class="author-grid">
 <li class="author-card"><span class="author-avatar author-avatar--lg" aria-hidden="true">JN</span><h2><a href="#c-authors">Janez Novak</a></h2><p class="author-role">Strokovnjak za tehnično analizo</p><p>Na trgih kriptosredstev je aktiven od leta 2017.</p><p class="author-count">12 objav</p></li>
@@ -1849,6 +1850,8 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.33.0</th><td>13. 12. 2026</td><td>Author contact: optional "Available to contact" per user, with e-mail, phone, messaging apps, LinkedIn, X and a booking link, shown on the profile page and in the author box. See <a href="#c-authors">Authors</a>.</td></tr>
+        <tr><th>1.32.0</th><td>13. 12. 2026</td><td>Article share box: icons in 44 × 44 px squares instead of text links, label "Deli članek" in eyebrow style, thin lines above and below. See <a href="#articles">Article page</a>.</td></tr>
         <tr><th>1.31.0</th><td>11. 12. 2026</td><td>Forms: e-mail automations removed (follow-ups run in the central lead system via Make). Admin → Forms → Forms shows how each form is built, where it is used, whether it goes to the lead system and its thank-you e-mail. The newsletter form moved from Templates to Forms.</td></tr>
         <tr><th>1.30.0</th><td>11. 12. 2026</td><td>Eyebrow without the gold line before it (too common a pattern); slightly bolder instead. Don't add decorative lines before labels or headings. New component: <a href="#c-filter-tabs">Filter tabs</a>.</td></tr>
         <tr><th>1.29.0</th><td>8. 12. 2026</td><td>New component: Photo band (<code>section.is-dark.is-photo</code> + <code>img.section-photo</code>), a dark band with a full-width stock photo and a colour layer. Used for the heroes of the calculators, the market traffic light and Signals Q3. Home "Orodja": list with a photo beside it (<code>.split</code>).</td></tr>

@@ -92,6 +92,7 @@ final class SiteController
         $s = Database::connection()->prepare(
             "SELECT c.*, cat.name AS category_name, cat.url_prefix, cat.noindex AS cat_noindex, cat.show_date,
                     u.name AS author_name, u.job_title AS author_title, u.bio AS author_bio, u.is_organization AS author_is_org,
+                    u.contact_enabled AS author_contact_enabled, u.contact AS author_contact,
                     am.path AS author_image, IF(ap.status = 'published' AND ap.published_at <= UTC_TIMESTAMP(), ap.path, NULL) AS author_url
              FROM content c JOIN categories cat ON cat.id = c.category_id LEFT JOIN users u ON u.id = c.author_id
              LEFT JOIN media am ON am.id = u.avatar_media_id LEFT JOIN content ap ON ap.id = u.profile_content_id
@@ -600,7 +601,7 @@ final class SiteController
                 'description' => $profile['bio'] ?: null,
                 'image' => $profile['image'] ? $this->url($profile['image']) : null,
                 'worksFor' => ['@id' => $this->url('/') . '#organization'],
-            ]);
+            ] + \App\Cms\AuthorContact::schema($profile));
         } elseif ($profile) {
             $page['mainEntity'] = ['@id' => $this->url('/') . '#organization'];
         }

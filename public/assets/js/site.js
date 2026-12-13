@@ -320,10 +320,10 @@ $$('[data-cookie-settings]').forEach((el) => {
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); consent.open(); } });
 });
 
-/* Automatic events: phone / e-mail clicks, [data-track] elements, first use of each calculator. */
+/* Automatic events: phone / e-mail / author contact clicks (data-contact = method), [data-track] elements, first use of each calculator. */
 document.addEventListener('click', (e) => {
-    const a = e.target.closest?.('a[href^="tel:"], a[href^="mailto:"]');
-    if (a) track('contact', { method: a.protocol === 'tel:' ? 'phone' : 'email' });
+    const a = e.target.closest?.('a[data-contact], a[href^="tel:"], a[href^="mailto:"]');
+    if (a) track('contact', { method: a.dataset.contact || (a.protocol === 'tel:' ? 'phone' : 'email') });
     const t = e.target.closest?.('[data-track]');
     if (t) track('cta', { label: t.dataset.track || t.textContent.trim().slice(0, 60) });
 });

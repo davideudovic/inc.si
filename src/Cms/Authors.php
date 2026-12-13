@@ -49,7 +49,7 @@ final class Authors
     public static function forProfile(int $contentId): ?array
     {
         $s = Database::connection()->prepare(
-            'SELECT u.id, u.name, u.job_title, u.bio, u.is_organization, m.path AS image, m.alt AS image_alt, m.width, m.height
+            'SELECT u.id, u.name, u.job_title, u.bio, u.is_organization, u.contact_enabled, u.contact, m.path AS image, m.alt AS image_alt, m.width, m.height
              FROM users u LEFT JOIN media m ON m.id = u.avatar_media_id WHERE u.profile_content_id = ?'
         );
         $s->execute([$contentId]);

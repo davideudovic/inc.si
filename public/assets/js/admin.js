@@ -448,6 +448,12 @@ $$('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
 }));
 
 /* ---------- User form: "Author" role = profile only (no email/password required) ---------- */
+/* Users: "Available to contact" shows the contact fields (values are kept and saved while hidden) */
+$$('[data-contact-toggle]').forEach((box) => {
+    const fields = box.form.querySelector('[data-contact-fields]');
+    box.addEventListener('change', () => { fields.hidden = !box.checked; });
+});
+
 $$('[data-role-select]').forEach((sel) => {
     const form = sel.form;
     const sync = () => {

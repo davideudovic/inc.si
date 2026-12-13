@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Cms\AuthorContact;
 use App\Cms\Authors;
 use App\Cms\MediaLibrary;
 use App\Core\Database;
@@ -36,7 +37,7 @@ final class UserController extends AdminController
         $role = $this->input('role') === 'author' ? 'author' : 'editor';
         $this->render('users/form', ['title' => $role === 'author' ? 'Add author' : 'Add user', 'item' => [
             'id' => null, 'email' => '', 'name' => '', 'role' => $role, 'is_active' => 1, 'job_title' => '', 'bio' => '',
-            'avatar_media_id' => null, 'is_organization' => 0, 'profile_content_id' => null, 'needs_password' => 0,
+            'avatar_media_id' => null, 'is_organization' => 0, 'contact_enabled' => 0, 'contact' => null, 'profile_content_id' => null, 'needs_password' => 0,
         ], 'roles' => self::ROLES, 'avatar' => null, 'profile' => null, 'link' => null]);
     }
 
@@ -72,6 +73,16 @@ final class UserController extends AdminController
             'avatar_media_id' => $avatar,
             'is_organization' => isset($_POST['is_organization']) ? 1 : 0,
         ];
+        // Public contact details: kept even while switched off, shown on the site only with "Available to contact".
+        [$contact, $contactError] = AuthorContact::fromInput((array) ($_POST['contact'] ?? []));
+        $extra['contact_enabled'] = isset($_POST['contact_enabled']) ? 1 : 0;
+        $extra['contact'] = $contact ? json_encode($contact, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+        if ($contactError !== null) {
+            $this->redirect($back . '#contact', null, $contactError);
+        }
+        if ($extra['contact_enabled'] && !$contact) {
+            $this->redirect($back . '#contact', null, 'Available to contact: add at least one contact detail, or switch it off.');
+        }
         $canSignIn = $role !== 'author';
         // Someone who signs in needs a password; an author promoted to editor gets one now.
         $needsPassword = $canSignIn && (!$id || ($old['password_hash'] ?? '') === '');
@@ -103,7 +114,7 @@ final class UserController extends AdminController
             $this->redirect($back, null, 'You cannot demote or deactivate your own account.');
         }
 
-        $set = 'email = ?, name = ?, role = ?, is_active = ?, job_title = ?, bio = ?, avatar_media_id = ?, is_organization = ?';
+        $set = 'email = ?, name = ?, role = ?, is_active = ?, job_title = ?, bio = ?, avatar_media_id = ?, is_organization = ?, contact_enabled = ?, contact = ?';
         $values = [$email, $name ?: null, $role, $active, ...array_values($extra)];
         if ($id) {
             $db->prepare("UPDATE users SET {$set} WHERE id = ?")->execute([...$values, $id]);

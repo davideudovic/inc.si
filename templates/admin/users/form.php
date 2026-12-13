@@ -1,4 +1,5 @@
 <?php use App\Core\{View, Csrf, PasswordPolicy};
+use App\Cms\AuthorContact;
 $isAuthor = $item['role'] === 'author';
 $hasPassword = ($item['password_hash'] ?? '') !== '' && !($item['needs_password'] ?? 0); ?>
 <div class="page-head">
@@ -52,6 +53,25 @@ $hasPassword = ($item['password_hash'] ?? '') !== '' && !($item['needs_password'
     <?php else: ?>
         <label class="check"><input type="checkbox" name="has_profile" value="1" <?= $item['id'] ? '' : 'checked' ?>> Create a public profile page (category Avtorji, published)</label>
     <?php endif; ?>
+
+    <section class="form-section" id="contact" aria-labelledby="contact-title">
+        <h2 class="h3" id="contact-title">Contact</h2>
+        <label class="check"><input type="checkbox" name="contact_enabled" value="1" data-contact-toggle <?= !empty($item['contact_enabled']) ? 'checked' : '' ?>> Available to contact
+            <span class="help">Readers see the details below on the profile page and in the author box under articles, as links that open the e-mail, phone or app. Switched off, nothing is shown, but the details are kept.</span></label>
+        <?php $contact = AuthorContact::decode($item['contact'] ?? null);
+        $patterns = ['phone' => '\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'telegram' => '@[A-Za-z0-9_]{5,32}|\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'x' => '@?[A-Za-z0-9_]{1,15}', 'url' => 'https://.+']; ?>
+        <div class="contact-fields" data-contact-fields <?= !empty($item['contact_enabled']) ? '' : 'hidden' ?>>
+        <div class="grid-2">
+            <?php foreach (AuthorContact::CHANNELS as $key => [$label, $kind, , , $placeholder]):
+                $type = ['email' => 'email', 'url' => 'url', 'phone' => 'tel', 'telegram' => 'text', 'handle' => 'text'][$kind];
+                $pattern = $patterns[$kind === 'handle' ? 'x' : $kind] ?? null; ?>
+            <label class="field"><span><?= View::e($label) ?></span>
+                <input type="<?= $type ?>" name="contact[<?= $key ?>]" maxlength="300" value="<?= View::e($contact[$key] ?? '') ?>" placeholder="<?= View::e($placeholder) ?>"<?= $pattern ? ' pattern="' . View::e($pattern) . '"' : '' ?>></label>
+            <?php endforeach; ?>
+        </div>
+        <p class="help">All optional. Phone numbers without a country code are Slovenian (031 373 776 = +386 31 373 776). WhatsApp, Viber and Signal open a chat with that number; Telegram takes a number or a @username. This e-mail is public and separate from the sign-in e-mail.</p>
+        </div>
+    </section>
 
     <div class="form-actions"><a class="btn btn-secondary" href="<?= View::e($base) ?>users/">Back to users</a><button class="btn btn-primary">Save user</button></div>
 </form>
