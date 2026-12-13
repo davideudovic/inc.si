@@ -148,6 +148,7 @@ img, video { max-width: 100%; height: auto; }
     .site-logo img { width: 44px; }
     .site-header.is-scrolled .site-logo img { width: 40px; }
     .header-cta { display: none !important; }
+    .header-phone { display: none; } /* the number is in the menu panel (.nav-extra-phone) */
     .nav-toggle { display: inline-flex; }
     .header-actions { gap: 8px; }
     .site-nav { position: fixed; left: 0; right: 0; top: var(--hdr-h, 72px); bottom: 0; z-index: 99; background: var(--inc-white); overflow-y: auto; overscroll-behavior: contain;
@@ -329,6 +330,10 @@ a.btn:not([href]) { cursor: default; }
 .breadcrumbs li + li::before { content: "›"; margin-right: 8px; color: var(--inc-grey-light); }
 .breadcrumbs a { color: var(--inc-slate); text-decoration: none; } .breadcrumbs a:hover { text-decoration: underline; }
 .breadcrumbs [aria-current="page"] { color: var(--inc-ink); }
+@media (max-width: 640px) { /* phones: the page title is the H1 right below, so the trail ends at the parent */
+    .breadcrumbs li:has(> [aria-current="page"]) { display: none; }
+    .breadcrumbs:has(li:nth-child(2):last-child) { display: none; } /* only "Domov" would be left */
+}
 
 /* ===== 5c. Links ============================================================ */
 .content a:not(.btn) { color: var(--inc-slate); text-decoration: underline; text-decoration-color: var(--inc-slate-light); text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -530,9 +535,13 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 
 /* ===== 5h. Articles (posts) ================================================= */
 .article-header { max-width: var(--inc-prose); margin: 0 auto var(--inc-space-5); }
-.article-header .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; font-weight: 600; color: var(--inc-slate); margin: 0; }
 .article-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--inc-slate); margin: var(--inc-space-3) 0 0; }
 .article-meta > * + *::before { content: "·"; margin-right: 16px; color: var(--inc-grey-light); }
+@media (max-width: 640px) { /* phones: author · date · reading time on one line, on a tinted strip */
+    .article-meta { flex-wrap: nowrap; gap: 0 8px; padding: 10px 14px; background: var(--inc-surface); border-radius: var(--inc-radius); font-size: 13px; white-space: nowrap; }
+    .article-meta > * + *::before { margin-right: 8px; }
+    .article-meta > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* a very long name shortens, the date stays */
+}
 .article-hero { max-width: var(--inc-prose); margin: 0 auto var(--inc-space-6); } /* same column as the text */
 .article-hero img { width: 100%; height: auto; display: block; } /* natural proportions, never cropped or stretched */
 .prose { max-width: var(--inc-prose); margin: 0 auto; font-size: 17px; line-height: 1.7; }
@@ -551,7 +560,7 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .toc { max-width: var(--inc-prose); margin: 0 auto var(--inc-space-6); padding: var(--inc-space-4) var(--inc-space-5); background: var(--inc-surface); }
 .toc p { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--inc-slate); }
 .toc ol { margin: 0; padding-left: 1.2em; } .toc li { margin: 4px 0; } .toc a { color: var(--inc-ink); }
-.author-box { max-width: var(--inc-prose); margin: var(--inc-space-7) auto 0; display: flex; gap: var(--inc-space-4); align-items: center; padding: var(--inc-space-5) 0; border-top: 1px solid var(--inc-line); border-bottom: 1px solid var(--inc-line); }
+.author-box { max-width: var(--inc-prose); margin: var(--inc-space-6) auto 0; display: flex; gap: var(--inc-space-4); align-items: center; padding: var(--inc-space-5); background: var(--inc-surface); border-radius: var(--inc-radius); } /* tinted panel, no rules */
 .author-box img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
 .author-box strong { display: block; color: var(--inc-ink); } .author-box span { font-size: 14px; color: var(--inc-slate); }
 .author-box { align-items: flex-start; }
@@ -562,6 +571,10 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 /* Authors: round photo or initials; profile header; /avtorji grid */
 .author-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--inc-slate); color: var(--inc-white); font: 600 18px/1 var(--inc-font-sans); letter-spacing: .04em; }
 .author-avatar--lg { width: 160px; height: 160px; font-size: 44px; }
+/* Discreet author (not "Available to contact" in Users): small photo, name and title only */
+.author-box--discreet { align-items: center; gap: 12px; padding: var(--inc-space-4) var(--inc-space-5); }
+.author-box--discreet .author-avatar { width: 40px; height: 40px; font-size: 13px; }
+.author-box--discreet strong { font-size: 15px; }
 .author-hero { max-width: 960px; margin: var(--inc-space-5) auto var(--inc-space-7); display: flex; align-items: center; gap: var(--inc-space-6); }
 .author-hero .page-title { margin-top: 0; }
 .author-hero .lead { margin: var(--inc-space-3) 0 0; max-width: 40rem; }
@@ -589,8 +602,8 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
     .author-hero { flex-direction: column; align-items: flex-start; gap: var(--inc-space-4); }
     .author-hero .author-avatar--lg { width: 112px; height: 112px; font-size: 32px; }
 }
-/* Share box: icon buttons under the article (.share-* scoped under .share to beat .content p / .content a) */
-.share { max-width: var(--inc-prose); margin: var(--inc-space-5) auto 0; padding: 16px 0; border-top: 1px solid var(--inc-line); border-bottom: 1px solid var(--inc-line); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+/* Share box: icon buttons under the article, set apart by space only (.share-* scoped under .share to beat .content p / .content a) */
+.share { max-width: var(--inc-prose); margin: var(--inc-space-7) auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .share .share-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--inc-slate); }
 .share .share-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .share .share-list a, .share .share-list button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--inc-line); border-radius: var(--inc-radius); background: var(--inc-white); color: var(--inc-slate); cursor: pointer; text-decoration: none; transition: border-color .15s, background-color .15s, color .15s; }
@@ -608,6 +621,37 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .post-card p { margin: 0; color: var(--inc-slate); font-size: 15px; }
 .post-card .article-meta { padding-top: 8px; font-size: 13px; }
 .related { margin-top: var(--inc-space-8); }
+/* Article sidebar (Templates → Article sidebar): under the article on phones and tablets; from 1100px a 300px right
+   column that sticks under the header. --aside-top is set by site.js: a sidebar taller than the window scrolls with the
+   page until its end is visible, then sticks. */
+.article-aside { max-width: var(--inc-prose); margin: var(--inc-space-7) auto 0; }
+.article-aside-inner { display: grid; gap: var(--inc-space-5); }
+@media (min-width: 640px) and (max-width: 1099px) { .article-aside-inner { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (min-width: 1100px) {
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--inc-space-7); align-items: stretch; }
+    .article-layout--single { display: block; }
+    .article-aside { margin: var(--inc-space-5) 0 0; max-width: none; }
+    .article-aside-inner { position: sticky; top: var(--aside-top, 96px); }
+}
+.aside-card { background: var(--inc-white); border: 1px solid var(--inc-line-soft); border-top: 3px solid var(--inc-gold); }
+.aside-card > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 35%; }
+.aside-card--newsletter > img { aspect-ratio: 3 / 1; }
+.aside-card-body { padding: var(--inc-space-4) var(--inc-space-5) var(--inc-space-5); }
+.aside-card .eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--inc-slate); }
+.aside-card h2 { margin: 0 0 8px; font: 500 22px/1.2 var(--inc-font-serif); color: var(--inc-ink); }
+.aside-card p { margin: 0 0 var(--inc-space-4); font-size: 15px; line-height: 1.55; color: var(--inc-grey-dark); }
+.aside-card .btn { width: 100%; }
+.aside-card .newsletter { display: block; }
+.aside-card .newsletter-text > :last-child { margin-bottom: var(--inc-space-4); }
+.aside-card .newsletter-fields { flex-direction: column; align-items: stretch; gap: 10px; }
+.aside-card .newsletter-form .form-consent { font-size: 12px; line-height: 1.45; }
+.aside-card .newsletter-form .form-consent span { color: var(--inc-slate); }
+@media (min-width: 1100px) { /* compact beside the article, so both cards fit a laptop screen */
+    .aside-card > img { aspect-ratio: 2 / 1; }
+    .aside-card--newsletter > img { aspect-ratio: 4 / 1; }
+    .aside-card .newsletter-text > p:not(.eyebrow) { display: none; } /* the heading is enough here */
+    .aside-card .newsletter-text > h2 { margin-bottom: var(--inc-space-4); }
+}
 .pagination { display: flex; justify-content: center; gap: 6px; margin: var(--inc-space-6) 0; }
 .pagination a, .pagination span { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--inc-line); color: var(--inc-ink); text-decoration: none; }
 .pagination [aria-current="page"] { background: var(--inc-ink); color: var(--inc-white); border-color: var(--inc-ink); }

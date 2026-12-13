@@ -1,12 +1,14 @@
 <?php use App\Core\{View, Format, Icons};
-$url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']); ?>
+$url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']);
+$discreet = empty($item['author_contact_enabled']); // not "Available to contact" = shown discreetly
+$authorUrl = $discreet ? null : ($item['author_url'] ?? null); // discreet author: no links to the profile ?>
+<div class="article-layout<?= $aside ? '' : ' article-layout--single' ?>">
 <article class="content">
     <header class="article-header">
-        <p class="eyebrow"><?= View::e($item['category_name']) ?></p>
         <h1 class="page-title"><?= View::e($item['title']) ?></h1>
         <?php if ($item['excerpt']): ?><p class="lead"><?= View::e($item['excerpt']) ?></p><?php endif; ?>
         <p class="article-meta">
-            <?php if ($item['author_name']): ?><span><?php if (!empty($item['author_url'])): ?><a href="<?= View::e($item['author_url']) ?>" rel="author"><?= View::e($item['author_name']) ?></a><?php else: ?><?= View::e($item['author_name']) ?><?php endif; ?></span><?php endif; ?>
+            <?php if ($item['author_name']): ?><span><?php if ($authorUrl): ?><a href="<?= View::e($authorUrl) ?>" rel="author"><?= View::e($item['author_name']) ?></a><?php else: ?><?= View::e($item['author_name']) ?><?php endif; ?></span><?php endif; ?>
             <?php if ($item['published_at']): ?><time datetime="<?= View::e(date('c', strtotime($item['published_at'] . ' UTC'))) ?>"><?= View::e(Format::date($item['published_at'])) ?></time><?php endif; ?>
             <span><?= (int) $readingTime ?> min branja</span>
         </p>
@@ -29,19 +31,23 @@ $url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']);
         </ul>
     </div>
     <?php if ($item['author_name']): $av = ['name' => $item['author_name'], 'image' => $item['author_image'] ?? null]; $avSize = 'sm'; ?>
-    <aside class="author-box" aria-label="Avtor">
+    <aside class="author-box<?= $discreet ? ' author-box--discreet' : '' ?>" aria-label="Avtor">
         <?php include __DIR__ . '/partials/author-avatar.php'; ?>
         <div>
-            <strong><?php if (!empty($item['author_url'])): ?><a href="<?= View::e($item['author_url']) ?>" rel="author"><?= View::e($item['author_name']) ?></a><?php else: ?><?= View::e($item['author_name']) ?><?php endif; ?></strong>
+            <strong><?php if ($authorUrl): ?><a href="<?= View::e($authorUrl) ?>" rel="author"><?= View::e($item['author_name']) ?></a><?php else: ?><?= View::e($item['author_name']) ?><?php endif; ?></strong>
             <span><?= View::e(($item['author_title'] ?? '') ?: $s['org_name']) ?></span>
-            <?php if (!empty($item['author_bio'])): ?><p><?= View::e($item['author_bio']) ?></p><?php endif; ?>
+            <?php if (!$discreet && !empty($item['author_bio'])): ?><p><?= View::e($item['author_bio']) ?></p><?php endif; ?>
             <?php $contactLinks = \App\Cms\AuthorContact::links(['contact_enabled' => $item['author_contact_enabled'] ?? 0, 'contact' => $item['author_contact'] ?? null]);
             $contactLabelId = null; include __DIR__ . '/partials/author-contact.php'; ?>
-            <?php if (!empty($item['author_url'])): ?><a class="more" href="<?= View::e($item['author_url']) ?>">Vsi članki avtorja</a><?php endif; ?>
+            <?php if ($authorUrl): ?><a class="more" href="<?= View::e($authorUrl) ?>">Vsi članki avtorja</a><?php endif; ?>
         </div>
     </aside>
     <?php endif; ?>
 </article>
+<?php if ($aside): ?>
+<aside class="article-aside" aria-label="Posvet in e-novice"><div class="article-aside-inner"><?= $aside ?></div></aside>
+<?php endif; ?>
+</div>
 <?php if ($related): ?>
 <section class="related" aria-labelledby="related-title">
     <div class="content"><p class="eyebrow">Preberite še</p><h2 id="related-title">Sorodni članki</h2></div>

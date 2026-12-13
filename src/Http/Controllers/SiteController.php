@@ -198,6 +198,7 @@ final class SiteController
             'featured' => $featured,
             'crumbs' => $isHome ? [] : $crumbs,
             'related' => $related,
+            'aside' => $isArticle && !$profile ? $this->articleAside($item['path']) : '',
             'author' => $profile,
             'authored' => $authored,
             'jsonld' => $this->jsonLd($item, $canonical, $crumbs, $featured, $body, $isHome, $profile),
@@ -523,6 +524,14 @@ final class SiteController
             }
             return '<div class="block--' . $m[1] . '">' . $parts[$m[1]]['body'] . '</div>';
         }, $html) ?? $html;
+    }
+
+    /** Sidebar beside articles (Templates → Article sidebar): posvet invitation + {{block:newsletter}}. Empty when switched off. */
+    private function articleAside(string $path): string
+    {
+        $t = $this->templates()['article-aside'] ?? null;
+        $html = $t ? trim($this->expandBlocks((string) $t['body'])) : '';
+        return $html === '' ? '' : $this->prepareForms($html, $path);
     }
 
     /** Newsletter form as the footer's top row (Forms → Forms → E-novice: "Show in the footer", "Hide on"). Not on error pages. */

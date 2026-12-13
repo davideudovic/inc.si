@@ -383,6 +383,19 @@ function toast(msg, ms = 4000) {
     setTimeout(() => t.remove(), ms);
 }
 
+/* ---------- Article sidebar: sticks under the header; taller than the window = scrolls to its end first ---------- */
+const asideInner = $('.article-aside-inner');
+if (asideInner) {
+    const fit = () => {
+        const hdr = $('.site-header.is-sticky');
+        const top = (hdr ? hdr.offsetHeight : 0) + 24;
+        asideInner.style.setProperty('--aside-top', Math.min(top, innerHeight - asideInner.offsetHeight - 24) + 'px');
+    };
+    fit();
+    addEventListener('resize', fit);
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(asideInner);
+}
+
 /* ---------- Share: copy link ---------- */
 $$('[data-copy-link]').forEach((b) => b.addEventListener('click', () => {
     navigator.clipboard.writeText(location.href).then(() => toast('Povezava je kopirana.'));
