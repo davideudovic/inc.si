@@ -76,6 +76,9 @@ final class Stats
     /** A page was served by the CMS (SiteController): log it when a bot loaded it. Humans are counted by the script. */
     public static function pageServed(string $path): void
     {
+        if (\App\Core\IpRules::isNoTrack()) {
+            return; // Settings → IPs → Notrack
+        }
         if (($b = self::bot((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) !== null) {
             self::logBot($b[0], $b[1], $path);
         }

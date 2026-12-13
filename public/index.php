@@ -13,6 +13,10 @@ Config::load(BASE_PATH . '/config/config.php');
 ini_set('display_errors', Config::get('app.debug') ? '1' : '0');
 error_reporting(E_ALL);
 App\Core\ClientIp::fromCloudflare(); // real visitor IP behind Cloudflare (before anything reads REMOTE_ADDR)
+try { // Settings → IPs → Blacklisted IPs: no access at all (site, admin, API)
+    if (App\Core\IpRules::isBlocked()) App\Core\IpRules::deny();
+} catch (Throwable) { // database not reachable: never block on an error
+}
 
 // Baseline security headers for every response (admin screens add a strict CSP on top).
 // HSTS: browsers use only HTTPS for a year (not for subdomains: webinar.inc.si is a separate service).

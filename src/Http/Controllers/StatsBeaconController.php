@@ -15,7 +15,7 @@ final class StatsBeaconController
         header('Cache-Control: no-store');
         header('X-Robots-Tag: noindex');
         $in = json_decode(file_get_contents('php://input') ?: '', true);
-        if (!is_array($in) || $this->isAdmin() || !$this->sameSite()) {
+        if (!is_array($in) || $this->isAdmin() || !$this->sameSite() || \App\Core\IpRules::isNoTrack()) {
             http_response_code(204);
             exit;
         }
@@ -36,7 +36,7 @@ final class StatsBeaconController
     public function time(): void
     {
         $in = json_decode(file_get_contents('php://input') ?: '', true);
-        if (is_array($in)) {
+        if (is_array($in) && !\App\Core\IpRules::isNoTrack()) {
             try {
                 Stats::engaged((int) ($in['v'] ?? 0), (string) ($in['t'] ?? ''), (int) ($in['ms'] ?? 0));
             } catch (\Throwable) {

@@ -131,9 +131,14 @@ $cta = trim((string) ($hd['cta_label'] ?? '')) !== '' ? ['label' => $hd['cta_lab
 <?php
 $cd = $cookie['data'] ?? [];
 $tracking = \App\Core\Tracking::config($s);
+$noTrack = \App\Core\IpRules::isNoTrack(); // Settings → IPs → Notrack: our offices
+if ($noTrack) { // every tracker behaves like a placeholder: no script loads, no event is sent
+    foreach ($tracking['trackers'] as &$t) { $t['dry'] = true; }
+    unset($t);
+}
 $blocksAnalytics = ($cd['blocks_analytics'] ?? '1') === '1';
 $consentCfg = $tracking + ['blocksAnalytics' => $blocksAnalytics, 'disabled' => !$cookie, 'preview' => !empty($item['_preview']),
-                           'debug' => (bool) \App\Core\Config::get('app.debug')];
+                           'debug' => (bool) \App\Core\Config::get('app.debug'), 'noTrack' => $noTrack];
 $policy = !empty($cd['policy_content_id']) ? \App\Core\Database::connection()->query('SELECT path FROM content WHERE id = ' . (int) $cd['policy_content_id'] . " AND status = 'published'")->fetchColumn() : null;
 $cats = ['analytics' => ['Analitični', $cd['analytics_text'] ?? 'Statistika obiska.'], 'marketing' => ['Oglaševalski', $cd['marketing_text'] ?? 'Merjenje uspešnosti oglasov.']];
 ?>

@@ -7,7 +7,7 @@ final class NotFoundLogger
 {
     public static function log(string $path): void
     {
-        if (Settings::get('log_404') !== '1' || strlen($path) > 500 || self::isIgnored($path)) {
+        if (Settings::get('log_404') !== '1' || strlen($path) > 500 || self::isIgnored($path) || IpRules::isNoTrack()) {
             return;
         }
         Database::connection()->prepare(

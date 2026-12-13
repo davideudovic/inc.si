@@ -12,7 +12,7 @@ final class SettingsController extends AdminController
     public const SECTION = 'settings';
     protected ?string $requiredRole = 'admin';
 
-    public const TABS = ['general' => 'General', 'localization' => 'Language & formats', 'seo' => 'SEO', 'email' => 'Email', 'integrations' => 'Integrations', 'media' => 'Media', '404' => '404 tracking'];
+    public const TABS = ['general' => 'General', 'localization' => 'Language & formats', 'seo' => 'SEO', 'email' => 'Email', 'integrations' => 'Integrations', 'media' => 'Media', 'ips' => 'IPs', '404' => '404 tracking'];
     public const LANGUAGES = ['sl' => 'Slovenščina', 'en' => 'English', 'de' => 'Deutsch', 'hr' => 'Hrvatski', 'sr' => 'Srpski', 'bs' => 'Bosanski',
                               'it' => 'Italiano', 'hu' => 'Magyar', 'fr' => 'Français', 'es' => 'Español'];
     public const DATE_FORMATS = ['j. n. Y', 'd. m. Y', 'j. F Y', 'd.m.Y', 'Y-m-d', 'd/m/Y', 'm/d/Y', 'F j, Y'];
@@ -30,6 +30,7 @@ final class SettingsController extends AdminController
         'integrations' => ['google_site_verification', 'bing_site_verification', 'ga4_measurement_id', 'gtm_container_id',
                            'meta_pixel_id', 'google_ads_id', 'google_ads_lead_label', 'linkedin_partner_id', 'linkedin_lead_conversion_id', 'uet_tag_id', 'fred_api_key'],
         'media' => ['image_max_width', 'image_quality'],
+        'ips' => ['notrack_ips', 'blacklist_ips'],
         '404' => ['log_404_ignore'],
     ];
     private const CHECKBOXES = ['seo' => ['discourage_indexing', 'sitemap_enabled'], '404' => ['log_404'], 'media' => ['image_optimize'], 'email' => []];
@@ -105,6 +106,19 @@ final class SettingsController extends AdminController
     private function validate(string $tab, array &$v): array
     {
         $e = [];
+        if ($tab === 'ips') {
+            foreach (['notrack_ips' => 'Notrack IPs', 'blacklist_ips' => 'Blacklisted IPs'] as $k => $label) {
+                $v[$k] = trim(str_replace("\r", '', $v[$k]));
+                foreach (\App\Core\IpRules::parse($v[$k]) as $row) {
+                    if ($row['error']) $e[] = "{$label}, line {$row['line']} (\"{$row['text']}\"): {$row['error']}.";
+                }
+            }
+            $mine = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+            $ranges = array_filter(array_column(\App\Core\IpRules::parse($v['blacklist_ips']), 'cidr'));
+            if (!$e && $mine !== '' && $ranges && \App\Core\ClientIp::inRanges($mine, $ranges)) {
+                $e[] = "Blacklisted IPs include your own address ({$mine}): you would lock yourself out. Remove it first.";
+            }
+        }
         if ($tab === 'general') {
             if ($v['site_name'] === '') $e[] = 'Site name is required.';
             if (!filter_var($v['site_url'], FILTER_VALIDATE_URL)) $e[] = 'Site URL must be a full URL (https://…).';

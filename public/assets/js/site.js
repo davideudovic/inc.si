@@ -245,7 +245,7 @@ function applyConsent() {
 /** Inc.track(name, params): lead | contact | calculator | cta | any custom GA4 event. Sent only to trackers the visitor allowed. */
 function track(name, p = {}) {
     window.dataLayer = window.dataLayer || [];
-    if (!cfg.preview) window.dataLayer.push({ event: `inc_${name}`, ...p });
+    if (!cfg.preview && !cfg.noTrack) window.dataLayer.push({ event: `inc_${name}`, ...p });
     const a = granted('analytics'), m = granted('marketing');
     const sent = [];
     const send = (k, fn) => { if (!T[k]) return; sent.push(T[k].dry ? `${k} (placeholder)` : k); if (!T[k].dry) fn(); };
@@ -496,7 +496,7 @@ $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print
  * Time on page = time the tab is visible and the reader was active (scroll, mouse, keys, touch) in the last 30 s.
  */
 (() => {
-    if (cfg.preview || window.top !== window.self || !window.fetch || /^\/(humanadminportal|oauth)\b/.test(location.pathname)) return;
+    if (cfg.preview || cfg.noTrack || window.top !== window.self || !window.fetch || /^\/(humanadminportal|oauth)\b/.test(location.pathname)) return;
     let view = null, active = 0, lastTick = 0, lastInput = Date.now();
     const vid = () => {
         if (!granted('analytics')) { try { localStorage.removeItem('inc_vid'); } catch (e) { /* private mode */ } return undefined; }

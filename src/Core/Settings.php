@@ -75,6 +75,9 @@ final class Settings
         'market_last_run'      => '',   // MarketData::update (UTC)
         'market_log'           => '',
         'cron_last_run'        => '',   // bin/cron.php (UTC); Forms → Settings warns when it is stale (lead system retries)
+        // IPs (Settings → IPs, App\Core\IpRules): one address or CIDR range per line, "# note" allowed
+        'notrack_ips'          => '',   // our offices: no statistics, 404 log or trackers
+        'blacklist_ips'        => '',   // no access to the site (403)
         // 404
         'log_404'              => '1',
         'log_404_ignore'       => "/wp-*\n*.php\n/.env\n/.git*",

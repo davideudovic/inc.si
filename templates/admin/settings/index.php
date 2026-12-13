@@ -198,6 +198,15 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
         <label class="field"><span>WebP quality</span><input type="number" name="image_quality" min="50" max="95" value="<?= View::e($s['image_quality']) ?>"><p class="help">82 is a good balance of size and sharpness. 50 to 95.</p></label>
     </div>
 
+<?php elseif ($tab === 'ips'): $myIp = (string) ($_SERVER['REMOTE_ADDR'] ?? ''); ?>
+    <p class="help">One address or range per line, e.g. <code>213.172.234.77</code>, <code>213.172.234.0/24</code> or an IPv6 address. Add a note after <code>#</code>.
+        Your current address: <code class="mono"><?= View::e($myIp) ?></code><?php if (\App\Core\IpRules::isNoTrack()): ?> <span class="badge">notrack</span><?php endif; ?>
+        (behind Cloudflare this is the visitor's real address).</p>
+    <label class="field"><span>Notrack IPs</span><textarea name="notrack_ips" rows="5" class="mono" placeholder="213.172.234.77 # pisarna"><?= View::e($s['notrack_ips']) ?></textarea>
+        <p class="help">Where we work from. Visits from these addresses are not counted in Statistics (views, visitors, time on page, active users, bots), are not written to the 404 log, and no tracker loads: GA4, Tag Manager, Meta Pixel, Google Ads, LinkedIn and Microsoft get no page views or events. Forms still work and their submissions are stored and sent as usual.</p></label>
+    <label class="field"><span>Blacklisted IPs</span><textarea name="blacklist_ips" rows="5" class="mono" placeholder="203.0.113.5 # spam"><?= View::e($s['blacklist_ips']) ?></textarea>
+        <p class="help">No access to the site: every page, the admin and the API answer "403 Dostop ni mogoč". Your own address can not be added. Blocking whole countries or large attacks is better done in Cloudflare (Security → WAF).</p></label>
+
 <?php else: ?>
     <label class="check"><input type="checkbox" name="log_404" value="1" <?= $s['log_404'] === '1' ? 'checked' : '' ?>> Record URLs that return 404</label>
     <label class="field"><span>Ignore patterns</span><textarea name="log_404_ignore" rows="6" class="mono"><?= View::e($s['log_404_ignore']) ?></textarea>
