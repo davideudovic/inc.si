@@ -11,7 +11,9 @@ DirectoryIndex index.php
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Certificate checks (AutoSSL / Let's Encrypt) use public_html/.well-known directly.
+    # Certificate checks (AutoSSL / Let's Encrypt) use files in public_html/.well-known directly. Anything else under
+    # /.well-known (security.txt, OAuth discovery for the MCP connector) is answered by the site in public/.
+    RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^\.well-known/ - [L]
 
     # One address only: https://inc.si
