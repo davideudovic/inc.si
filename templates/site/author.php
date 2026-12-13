@@ -1,6 +1,6 @@
 <?php use App\Core\View;
 /** Author profile: header from the user record, page body = longer text, then the author's articles. */
-$av = $author; $avSize = 'lg'; $contactLinks = \App\Cms\AuthorContact::links($author); $contactCompact = false; ?>
+$av = $author; $avSize = 'lg'; $contactLinks = \App\Cms\AuthorContact::links($author); $contactLabelId = 'author-contact-label'; ?>
 <article class="content">
     <header class="author-hero">
         <?php include __DIR__ . '/partials/author-avatar.php'; ?>
@@ -10,10 +10,10 @@ $av = $author; $avSize = 'lg'; $contactLinks = \App\Cms\AuthorContact::links($au
             <?php if ($author['job_title']): ?><p class="author-role"><?= View::e($author['job_title']) ?></p><?php endif; ?>
             <?php if ($author['bio']): ?><p class="lead"><?= View::e($author['bio']) ?></p><?php endif; ?>
             <?php if ($contactLinks): ?>
-            <section class="author-contact" aria-labelledby="author-contact-title">
-                <h2 class="author-contact-title" id="author-contact-title">Kontakt</h2>
+            <div class="author-contact">
+                <p class="author-contact-label" id="author-contact-label">Kontakt</p>
                 <?php include __DIR__ . '/partials/author-contact.php'; ?>
-            </section>
+            </div>
             <?php endif; ?>
         </div>
     </header>

@@ -36,7 +36,7 @@ $url = $canonical; $enc = rawurlencode($url); $t = rawurlencode($item['title']);
             <span><?= View::e(($item['author_title'] ?? '') ?: $s['org_name']) ?></span>
             <?php if (!empty($item['author_bio'])): ?><p><?= View::e($item['author_bio']) ?></p><?php endif; ?>
             <?php $contactLinks = \App\Cms\AuthorContact::links(['contact_enabled' => $item['author_contact_enabled'] ?? 0, 'contact' => $item['author_contact'] ?? null]);
-            $contactCompact = true; include __DIR__ . '/partials/author-contact.php'; ?>
+            $contactLabelId = null; include __DIR__ . '/partials/author-contact.php'; ?>
             <?php if (!empty($item['author_url'])): ?><a class="more" href="<?= View::e($item['author_url']) ?>">Vsi članki avtorja</a><?php endif; ?>
         </div>
     </aside>

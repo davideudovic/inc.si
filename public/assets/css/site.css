@@ -336,7 +336,7 @@ a.btn:not([href]) { cursor: default; }
 .content a.link-arrow { font-weight: 600; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
 .content a.link-arrow::after { content: "→"; transition: transform .2s; }
 .content a.link-arrow:hover::after { transform: translateX(3px); }
-.content a[target="_blank"]:not(.btn):not(.link-arrow):not(.share-list a):not(.contact-list a)::after { content: "↗"; font-size: .8em; margin-left: 2px; }
+.content a[target="_blank"]:not(.btn):not(.link-arrow):not(.share-list a):not(.author-links a)::after { content: "↗"; font-size: .8em; margin-left: 2px; }
 
 /* ===== 5d. Notices ========================================================== */
 .notice { border-left: 3px solid var(--inc-info); background: var(--inc-info-bg); color: var(--inc-ink); padding: 14px 18px; margin: var(--inc-space-5) 0; font-size: 15px; }
@@ -566,15 +566,14 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .author-hero .page-title { margin-top: 0; }
 .author-hero .lead { margin: var(--inc-space-3) 0 0; max-width: 40rem; }
 .author-role { margin: 0; font-size: 15px; font-weight: 600; color: var(--inc-slate); }
-/* Author contact: profile page (icon + text) and author box under articles (icons only, like the share box) */
-.author-contact { margin-top: var(--inc-space-4); }
-.author-contact .author-contact-title { margin: 0 0 8px; font: 600 12px/1.4 var(--inc-font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--inc-slate); }
-.contact-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.author-box .contact-list { margin-top: 12px; }
-.content .contact-list a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--inc-line); border-radius: var(--inc-radius); background: var(--inc-white); color: var(--inc-slate); font-size: 14px; font-weight: 600; text-decoration: none; transition: border-color .15s, background-color .15s, color .15s; }
-.content .contact-list--icons a { width: 44px; padding: 0; justify-content: center; }
-.content .contact-list a:hover { border-color: var(--inc-gold); background: var(--inc-cream); color: var(--inc-ink); }
-.contact-list svg { width: 20px; height: 20px; flex: none; }
+/* Author contact: one row of 44 px icon buttons (profile header with an inline label, author box under articles); like the share box */
+.author-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: var(--inc-space-4); }
+.content .author-contact .author-contact-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--inc-slate); }
+.author-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.author-box .author-links { margin-top: 12px; }
+.content .author-links a { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--inc-line); border-radius: var(--inc-radius); background: var(--inc-white); color: var(--inc-slate); text-decoration: none; transition: border-color .15s, background-color .15s, color .15s; }
+.content .author-links a:hover { border-color: var(--inc-gold); background: var(--inc-cream); color: var(--inc-ink); }
+.author-links svg { width: 20px; height: 20px; }
 .author-about { margin-bottom: var(--inc-space-7); }
 .content .author-posts h2 { text-align: center; }
 .author-grid { list-style: none; margin: 0 0 var(--inc-space-7); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--inc-space-6); }
@@ -950,7 +949,7 @@ table[data-sortable] th[aria-sort="descending"] button::after { content: "↓"; 
     .footer-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .site-header-inner, .site-logo img, .btn, .btn::after, .faq-item > summary::after, .content a.link-arrow::after, .share .share-list a, .share .share-list button, .content .contact-list a { transition: none; }
+    .site-header-inner, .site-logo img, .btn, .btn::after, .faq-item > summary::after, .content a.link-arrow::after, .share .share-list a, .share .share-list button, .content .author-links a { transition: none; }
     .skeleton, .toast { animation: none; }
 }
 @media (max-width: 560px) { .content .card { padding: var(--inc-space-5); } .content .metrics > div { padding: 12px 10px; } .content .metrics dt { font-size: 11px; letter-spacing: .06em; } }
