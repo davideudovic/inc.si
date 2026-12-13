@@ -57,7 +57,7 @@ $hasPassword = ($item['password_hash'] ?? '') !== '' && !($item['needs_password'
     <section class="form-section" id="contact" aria-labelledby="contact-title">
         <h2 class="h3" id="contact-title">Contact</h2>
         <label class="check"><input type="checkbox" name="contact_enabled" value="1" data-contact-toggle <?= !empty($item['contact_enabled']) ? 'checked' : '' ?>> Available to contact
-            <span class="help">Readers see the details below on the profile page and in the author box under articles, as links that open the e-mail, phone or app. Switched off, the author is shown discreetly under articles: small photo, name and title only (no short description, no links to the profile or "Vsi članki avtorja"); the details are kept.</span></label>
+            <span class="help">Readers see the details below on the profile page and in the author box under articles, as links that open the e-mail, phone or app. Switched off, the author is shown discreetly under articles: small photo, name and title only (no short description, no links to the profile or "Vsi članki avtorja in kontakt"); the details are kept.</span></label>
         <?php $contact = AuthorContact::decode($item['contact'] ?? null);
         $patterns = ['phone' => '\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'telegram' => '@[A-Za-z0-9_]{5,32}|\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'x' => '@?[A-Za-z0-9_]{1,15}', 'url' => 'https://.+']; ?>
         <div class="contact-fields" data-contact-fields <?= !empty($item['contact_enabled']) ? '' : 'hidden' ?>>

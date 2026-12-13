@@ -39,7 +39,7 @@ $authorUrl = $discreet ? null : ($item['author_url'] ?? null); // discreet autho
             <?php if (!$discreet && !empty($item['author_bio'])): ?><p><?= View::e($item['author_bio']) ?></p><?php endif; ?>
             <?php $contactLinks = \App\Cms\AuthorContact::links(['contact_enabled' => $item['author_contact_enabled'] ?? 0, 'contact' => $item['author_contact'] ?? null]);
             $contactLabelId = null; include __DIR__ . '/partials/author-contact.php'; ?>
-            <?php if ($authorUrl): ?><a class="more" href="<?= View::e($authorUrl) ?>">Vsi članki avtorja</a><?php endif; ?>
+            <?php if ($authorUrl): /* shown only for authors "Available to contact" */ ?><a class="more" href="<?= View::e($authorUrl) ?>">Vsi članki avtorja in kontakt</a><?php endif; ?>
         </div>
     </aside>
     <?php endif; ?>
