@@ -19,10 +19,10 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : ''; ?>
         <label class="field"><span>Keep submissions for (days)</span><input type="number" name="form_retention_days" value="<?= (int) $s['form_retention_days'] ?>" min="30" max="3650">
             <p class="help">GDPR: older submissions are deleted automatically.</p></label>
     </div>
-    <p class="help">Thank-you e-mails to visitors are set per form in <a href="<?= View::e($base) ?>forms/forms/">Forms</a>.</p>
+    <p class="help">Each form's follow-up (Make OR a thank-you e-mail from this site) is set per form in <a href="<?= View::e($base) ?>forms/forms/">Forms</a>.</p>
 
     <h2 id="lead-webhook">Central lead system</h2>
-    <p class="help">Forms with "Send to the central lead system" (see <a href="<?= View::e($base) ?>forms/forms/">Forms</a>) are also sent there as JSON: first_name, last_name, email, phone, form_name, form_id, ip, gdpr, plus marketing_consent, message, contact_method, page_url, submitted_at. Failed sends are retried automatically for 2 days; the status is shown in Submissions.</p>
+    <p class="help">Forms whose flow is "Central lead system (Make)" (see <a href="<?= View::e($base) ?>forms/forms/">Forms</a>) are sent there as JSON and get no e-mail from this site: first_name, last_name, email, phone, form_name ("inc.si-..."), form_id, ip, gdpr and gdpr_text (both carry the consent wording the visitor ticked, as text), gdpr_at, plus marketing_consent, marketing_consent_text, message, contact_method, page_url, submitted_at. Failed sends are retried automatically for 2 days; the status is shown in Submissions.</p>
     <label class="field"><span>Webhook URL</span><input type="url" name="lead_webhook_url" value="<?= View::e($s['lead_webhook_url']) ?>" placeholder="https://hook.eu1.make.com/..." autocomplete="off">
         <p class="help">Leave empty to turn sending off.</p></label>
 

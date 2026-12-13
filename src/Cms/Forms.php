@@ -11,41 +11,80 @@ use App\Core\Settings;
 /**
  * Public forms (Admin → Forms → Forms). A form is any <form action="/obrazec" data-form="KEY"> in a page, plus the
  * newsletter form, whose markup lives here (shown in the footer and with {{block:newsletter}}).
- * Per form: display name, "send to the central lead system" (LeadWebhook, Make) and an optional thank-you e-mail to
- * the visitor. Follow-up e-mail sequences are run by the central system, not by the CMS.
+ * Per form: display name (always shown and sent as "inc.si-<name>", see PREFIX) and ONE follow-up flow (flow()):
+ * the central lead system (LeadWebhook, Make, which sends any e-mails), the CMS's own thank-you e-mail, or nothing.
+ * Never both: a form that goes to Make gets no e-mail from the CMS.
+ * The consent texts the visitor ticked are read from the form markup on the server and stored with the submission
+ * (consentTexts()), so the GDPR record holds the actual wording, not just "yes" (gdpr_text, sent to Make as gdpr and gdpr_text).
  */
 final class Forms
 {
     public const NEWSLETTER = 'newsletter';
-    public const PLACEHOLDERS = ['{ime}', '{priimek}', '{ime_priimek}', '{email}', '{site_name}', '{odjava}'];
+    public const PLACEHOLDERS = ['{ime}', '{priimek}', '{ime_priimek}', '{email}', '{gdpr_text}', '{site_name}', '{odjava}'];
+    /** Every form name starts with this, wherever it is shown or sent. Stored names are kept without it. */
+    public const PREFIX = 'inc.si-';
+    /** gdpr_text when the consent wording could not be read from the form (never left empty). */
+    public const GDPR_FALLBACK = 'Soglasje potrjeno (besedila obrazca ni bilo mogoče prebrati).';
+    public const FLOW_MAKE = 'make';
+    public const FLOW_EMAIL = 'email';
+    public const FLOW_NONE = 'none';
+
+    /** "inc.si-" + the name, whatever is stored (a stored prefix is not doubled). */
+    public static function label(string $name): string
+    {
+        return self::PREFIX . self::bare($name);
+    }
+
+    /** The name without the prefix (as stored and edited). */
+    public static function bare(string $name): string
+    {
+        $name = trim($name);
+        while (stripos($name, self::PREFIX) === 0) {
+            $name = ltrim(substr($name, strlen(self::PREFIX)));
+        }
+        return $name;
+    }
+
+    /** What happens after a submission: make (central lead system), email (CMS thank-you e-mail) or none. Make wins. */
+    public static function flow(?array $f): string
+    {
+        return match (true) {
+            !$f => self::FLOW_NONE,
+            (bool) $f['lead_system'] => self::FLOW_MAKE,
+            (bool) $f['thankyou_enabled'] => self::FLOW_EMAIL,
+            default => self::FLOW_NONE,
+        };
+    }
 
     /** Form keys get a row the first time they are used. */
     public static function ensure(string $key): void
     {
-        Database::connection()->prepare('INSERT IGNORE INTO forms (form_key, name) VALUES (?, ?)')->execute([$key, $key]);
+        Database::connection()->prepare('INSERT IGNORE INTO forms (form_key, name) VALUES (?, ?)')->execute([$key, self::bare($key)]);
     }
 
     public static function find(string $key): ?array
     {
         $q = Database::connection()->prepare('SELECT * FROM forms WHERE form_key = ?');
         $q->execute([$key]);
-        return $q->fetch() ?: null;
+        $f = $q->fetch() ?: null;
+        return $f ? ['name' => self::label((string) $f['name'])] + $f : null;
     }
 
-    /** Display name (falls back to the key). */
+    /** Display name with the prefix (falls back to the key). */
     public static function name(string $key): string
     {
-        return (string) (self::find($key)['name'] ?? $key);
+        return self::label((string) (self::find($key)['name'] ?? $key));
     }
 
     /** All forms with submission counts. */
     public static function all(): array
     {
-        return Database::connection()->query(
+        $rows = Database::connection()->query(
             "SELECT f.*, COUNT(s.id) AS total, MAX(s.created_at) AS last
              FROM forms f LEFT JOIN form_submissions s ON s.form = f.form_key AND s.mail_status <> 'spam'
              GROUP BY f.id ORDER BY total DESC, f.name"
         )->fetchAll();
+        return array_map(fn($f) => ['name' => self::label((string) $f['name'])] + $f, $rows);
     }
 
     /** Newsletter markup + options (show_footer, hide_paths) for the site. */
@@ -120,9 +159,63 @@ final class Forms
                     $options[] = trim($o->textContent);
                 }
             }
-            $out['fields'][] = ['name' => $name, 'label' => mb_strimwidth($label, 0, 140, '…'), 'type' => $type, 'required' => $el->hasAttribute('required'), 'options' => $options];
+            $out['fields'][] = ['name' => $name, 'label' => in_array($name, ['consent', 'obvescanje'], true) ? $label : mb_strimwidth($label, 0, 140, '…'), /* consent wording in full */ 'type' => $type, 'required' => $el->hasAttribute('required'), 'options' => $options];
         }
         return $out;
+    }
+
+    // ---- consent wording ----------------------------------------------------------------------
+
+    /**
+     * The text of the consent checkboxes (consent = GDPR, obvescanje = marketing) as the visitor saw them, read on the
+     * server from the form on the page it was sent from (the newsletter from its own markup), never from the request.
+     * Links are kept as "text (URL)". @return array<string, string> field name => text
+     */
+    public static function consentTexts(string $key, string $page): array
+    {
+        $html = null;
+        if ($key !== self::NEWSLETTER) {
+            $path = '/' . trim((string) parse_url($page, PHP_URL_PATH), '/');
+            $q = Database::connection()->prepare('SELECT body FROM content WHERE path = ? AND body LIKE ? LIMIT 1');
+            $q->execute([$path, '%data-form="' . addcslashes($key, '%_\\') . '"%']);
+            if (($body = $q->fetchColumn()) !== false && preg_match('#<form\b[^>]*data-form="' . preg_quote($key, '#') . '"[^>]*>.*?</form>#is', (string) $body, $m)) {
+                $html = $m[0];
+            }
+        }
+        $html ??= self::markup($key);
+        if (!$html) {
+            return [];
+        }
+        $site = rtrim((string) Settings::get('site_url'), '/');
+        $doc = \Dom\HTMLDocument::createFromString('<!doctype html><html><body>' . $html . '</body></html>', LIBXML_NOERROR);
+        $out = [];
+        foreach (['consent', 'obvescanje'] as $name) {
+            $input = $doc->body->querySelector('input[name="' . $name . '"]');
+            for ($p = $input?->parentElement; $p && strtolower($p->localName) !== 'label'; $p = $p->parentElement);
+            if ($p) {
+                $text = trim(preg_replace('/\s+/u', ' ', self::text($p, $site)) ?? '');
+                if ($text !== '') {
+                    $out[$name] = $text;
+                }
+            }
+        }
+        return $out;
+    }
+
+    private static function text(\Dom\Node $node, string $site): string
+    {
+        $t = '';
+        foreach ($node->childNodes as $c) {
+            if ($c instanceof \Dom\Text) {
+                $t .= $c->textContent;
+            } elseif ($c instanceof \Dom\Element && !$c->classList->contains('req') && !in_array(strtolower($c->localName), ['input', 'script', 'style'], true)) {
+                $t .= self::text($c, $site);
+                if (strtolower($c->localName) === 'a' && ($href = (string) $c->getAttribute('href')) !== '') {
+                    $t .= ' (' . (str_starts_with($href, '/') && !str_starts_with($href, '//') ? $site . $href : $href) . ')';
+                }
+            }
+        }
+        return $t;
     }
 
     // ---- thank-you e-mail -------------------------------------------------------------------
@@ -132,7 +225,7 @@ final class Forms
     {
         $f = self::find($key);
         $to ??= strtolower(trim((string) ($data['email'] ?? '')));
-        if (!$f || !$f['thankyou_enabled'] || trim((string) $f['thankyou_body']) === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        if (self::flow($f) !== self::FLOW_EMAIL || trim((string) $f['thankyou_body']) === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
             return null;
         }
         return Mailer::send([$to], self::render((string) $f['thankyou_subject'], $data, $to), self::render((string) $f['thankyou_body'], $data, $to));
@@ -144,7 +237,7 @@ final class Forms
         $last = trim((string) ($data['priimek'] ?? ''));
         return strtr($text, [
             '{ime}' => $first, '{priimek}' => $last, '{ime_priimek}' => trim("{$first} {$last}"),
-            '{email}' => $email, '{site_name}' => (string) Settings::get('site_name'), '{odjava}' => self::unsubscribeUrl($email),
+            '{email}' => $email, '{gdpr_text}' => (string) ($data['gdpr_text'] ?? ''), '{site_name}' => (string) Settings::get('site_name'), '{odjava}' => self::unsubscribeUrl($email),
         ]);
     }
 

@@ -720,8 +720,9 @@ final class ApiController
     private function listForms(): void
     {
         $rows = Database::connection()->query('SELECT form_key, name, lead_system, thankyou_enabled FROM forms ORDER BY name')->fetchAll();
-        $this->out(['forms' => array_map(fn($r) => ['form_key' => $r['form_key'], 'name' => $r['name'],
-            'sent_to_lead_system' => (bool) $r['lead_system'], 'thank_you_email' => (bool) $r['thankyou_enabled']], $rows)]);
+        $this->out(['forms' => array_map(fn($r) => ['form_key' => $r['form_key'], 'name' => \App\Cms\Forms::label((string) $r['name']),
+            'flow' => $flow = \App\Cms\Forms::flow($r),
+            'sent_to_lead_system' => $flow === \App\Cms\Forms::FLOW_MAKE, 'thank_you_email' => $flow === \App\Cms\Forms::FLOW_EMAIL], $rows)]);
     }
 
     // ---- Plumbing ----------------------------------------------------------------

@@ -1,14 +1,14 @@
 <?php use App\Core\{View, Csrf, Format};
-$labels = ['ime' => 'Ime', 'priimek' => 'Priimek', 'email' => 'E-pošta', 'telefon' => 'Telefon', 'obvescanje' => 'Obveščanje (marketing consent)', 'soglasje' => 'Soglasje'];
+$labels = ['ime' => 'Ime', 'priimek' => 'Priimek', 'email' => 'E-pošta', 'telefon' => 'Telefon', 'obvescanje' => 'Obveščanje (marketing consent)', 'consent' => 'GDPR consent', 'gdpr_text' => 'gdpr_text (consent wording as ticked)', 'marketing_consent_text' => 'marketing_consent_text'];
 ?>
 <div class="page-head">
     <h1>Submission #<?= (int) $row['id'] ?></h1>
-    <a class="btn btn-secondary" href="<?= View::e($base) ?>forms/?form=<?= View::e(urlencode($row['form'])) ?>">Back to <?= View::e($row['form_name'] ?: $row['form']) ?></a>
+    <a class="btn btn-secondary" href="<?= View::e($base) ?>forms/?form=<?= View::e(urlencode($row['form'])) ?>">Back to <?= View::e($row['form_name']) ?></a>
 </div>
 
 <div class="card narrow">
     <dl class="kv">
-        <dt>Form</dt><dd><?= View::e($row['form_name'] ?: $row['form']) ?></dd>
+        <dt>Form</dt><dd><?= View::e($row['form_name']) ?></dd>
         <dt>Received</dt><dd><?= View::e(Format::date($row['created_at'], true)) ?></dd>
         <?php foreach ($fields as $k => $v): ?>
             <dt><?= View::e($labels[$k] ?? $k) ?></dt>

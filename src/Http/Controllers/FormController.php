@@ -16,8 +16,9 @@ use App\Core\Settings;
  * Anti-spam without CAPTCHA/cookies: honeypot + signed time token + per-IP rate limit.
  * Every submission is stored (so a lead is never lost if email fails), then emailed to Settings → Email recipients.
  * Forms with data-success (newsletter, e-books) show their thank-you in place; others go to the thank-you page.
- * Per form (Admin → Forms → Forms): an optional thank-you e-mail to the visitor and sending to the central lead system
- * (Make, LeadWebhook), which runs any further e-mails.
+ * Per form (Admin → Forms → Forms) exactly one follow-up flow: the central lead system (Make, LeadWebhook), which runs
+ * any e-mails to the visitor, OR the CMS's own thank-you e-mail, OR nothing (Forms::flow). Never both.
+ * The consent wording the visitor ticked is stored with the submission (gdpr_text, marketing_consent_text).
  */
 final class FormController
 {
@@ -80,6 +81,9 @@ final class FormController
                 continue;
             }
             $key = mb_substr(preg_replace('/[^\w-]/u', '', (string) $k) ?: 'polje', 0, 60);
+            if (in_array($key, ['gdpr_text', 'marketing_consent_text'], true)) {
+                continue; // set by the server below, never taken from the request
+            }
             $val = is_array($v) ? implode(', ', array_map('strval', $v)) : (string) $v;
             $data[$key] = mb_substr(trim($val), 0, self::MAX_LEN);
         }
@@ -94,33 +98,40 @@ final class FormController
         }
         $signup = in_array($form, self::SIGNUP, true);
         $inline = ($_POST['_inline'] ?? '') === '1';
-        $thanks = (bool) (Forms::find($form)['thankyou_enabled'] ?? false);
-        if (($inline || $thanks) && $email === '') {
+        $flow = Forms::flow(Forms::find($form));
+        if (($inline || $flow === Forms::FLOW_EMAIL) && $email === '') {
             $this->back($page, $form, 'napaka', 'email');
         }
         if ($email === '' && ($data['telefon'] ?? '') === '') {
             $this->back($page, $form, 'napaka', 'kontakt');
         }
         $data['consent'] = 'da (' . gmdate('Y-m-d H:i') . ' UTC)';
+        $texts = Forms::consentTexts($form, $page);
+        $data['gdpr_text'] = $texts['consent'] ?? Forms::GDPR_FALLBACK; // the wording the visitor ticked (sent to Make as gdpr)
+        if (($data['obvescanje'] ?? '') === 'da') {
+            $data['marketing_consent_text'] = $texts['obvescanje'] ?? '';
+        }
 
         // --- send
         $recipients = Mailer::parseList((string) $s['form_recipients']);
         Forms::ensure($form);
         $label = Forms::name($form);
         $lines = ["Obrazec: {$label}", 'Stran: ' . rtrim($s['site_url'], '/') . $page, 'Čas: ' . (new \DateTimeImmutable('now', new \DateTimeZone($s['timezone'])))->format('j. n. Y H:i'), ''];
+        $known = ['consent' => 'Soglasje (GDPR)', 'gdpr_text' => 'Besedilo soglasja (gdpr_text)', 'obvescanje' => 'Obveščanje', 'marketing_consent_text' => 'Besedilo soglasja za obveščanje (marketing_consent_text)'];
         foreach ($data as $k => $v) {
-            $lines[] = mb_convert_case(str_replace(['_', '-'], ' ', $k), MB_CASE_TITLE) . ': ' . $v;
+            $lines[] = ($known[$k] ?? mb_convert_case(str_replace(['_', '-'], ' ', $k), MB_CASE_TITLE)) . ': ' . $v;
         }
         $name = trim(($data['ime'] ?? $data['name'] ?? '') . ' ' . ($data['priimek'] ?? ''));
         [$ok, $err] = $recipients
             ? Mailer::send($recipients, ($signup ? "Nova prijava na e-novice – {$s['site_name']}: {$email}" : "{$label} – {$s['site_name']}" . ($name ? ": {$name}" : '')), implode("\n", $lines), $email ?: null, $name)
             : [false, 'No recipients configured (Settings → Email).'];
         $id = $this->store($form, $data, $page, $ip, $ok ? 'sent' : 'failed', $ok ? null : $err);
-        if (LeadWebhook::enabledFor($form)) {
-            LeadWebhook::send($id); // central lead system (Make); failures are retried by bin/cron.php
-        }
-        if ($thanks) {
-            Forms::sendThankYou($form, $data); // Admin → Forms → Forms → thank-you e-mail
+        if ($flow === Forms::FLOW_MAKE) {
+            if (LeadWebhook::url() !== '') {
+                LeadWebhook::send($id); // central lead system (Make); failures are retried by bin/cron.php
+            }
+        } elseif ($flow === Forms::FLOW_EMAIL) {
+            Forms::sendThankYou($form, $data); // the CMS's own thank-you e-mail
         }
 
         // The lead is stored even if email failed → the visitor always sees success.

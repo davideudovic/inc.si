@@ -50,7 +50,7 @@ $qs = fn(array $over) => '?' . http_build_query(array_filter($over + $filters, f
             <tr>
                 <td><input type="checkbox" name="ids[]" value="<?= (int) $r['id'] ?>"></td>
                 <td class="small nowrap"><?= View::e(Format::date($r['created_at'], true)) ?></td>
-                <?php if ($current === ''): ?><td><span class="badge"><?= View::e($r['form_name'] ?: $r['form']) ?></span></td><?php endif; ?>
+                <?php if ($current === ''): ?><td><span class="badge"><?= View::e($r['form_name']) ?></span></td><?php endif; ?>
                 <?php foreach (array_keys($columns) as $k): $v = (string) ($d[$k] ?? ''); ?>
                     <td class="small break"><?= $k === 'obvescanje' ? ($v === 'da' ? 'Yes' : '<span class="muted">No</span>') : View::e($v !== '' ? $v : '-') ?></td>
                 <?php endforeach; ?>

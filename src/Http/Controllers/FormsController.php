@@ -38,7 +38,7 @@ final class FormsController extends AdminController
             'title' => 'Forms',
             'subActive' => 'list',
             'types' => Forms::all(),
-            'rows' => $rows->fetchAll(),
+            'rows' => array_map(self::labelRow(...), $rows->fetchAll()),
             'total' => $count,
             'page' => $page,
             'pages' => (int) ceil($count / self::PER_PAGE),
@@ -52,7 +52,7 @@ final class FormsController extends AdminController
         $db = Database::connection();
         $s = $db->prepare('SELECT s.*, f.name AS form_name FROM form_submissions s LEFT JOIN forms f ON f.form_key = s.form WHERE s.id = ?');
         $s->execute([$id]);
-        $row = $s->fetch() ?: $this->redirect('forms/', null, 'Submission not found.');
+        $row = self::labelRow($s->fetch() ?: $this->redirect('forms/', null, 'Submission not found.'));
         $data = json_decode((string) $row['data'], true) ?: [];
         $u = $db->prepare('SELECT created_at FROM email_unsubscribes WHERE email = ?');
         $u->execute([strtolower((string) ($data['email'] ?? ''))]);
@@ -72,7 +72,7 @@ final class FormsController extends AdminController
         $db = Database::connection();
         $rows = $db->prepare("SELECT s.*, f.name AS form_name FROM form_submissions s LEFT JOIN forms f ON f.form_key = s.form WHERE {$where} ORDER BY s.created_at DESC");
         $rows->execute($args);
-        $rows = $rows->fetchAll();
+        $rows = array_map(self::labelRow(...), $rows->fetchAll());
         $cols = $this->columns($form, $rows);
 
         header('Content-Type: text/csv; charset=utf-8');
@@ -82,7 +82,7 @@ final class FormsController extends AdminController
         fputcsv($out, array_merge(['Datum', 'Obrazec'], array_values($cols), ['Stran']), ';', '"', '');
         foreach ($rows as $r) {
             $d = json_decode((string) $r['data'], true) ?: [];
-            $line = [\App\Core\Format::date($r['created_at'], true), $r['form_name'] ?: $r['form']];
+            $line = [\App\Core\Format::date($r['created_at'], true), $r['form_name']];
             foreach (array_keys($cols) as $k) {
                 $line[] = $d[$k] ?? '';
             }
@@ -130,7 +130,7 @@ final class FormsController extends AdminController
         $key = (string) $f['form_key'];
         $html = Forms::markup($key);
         $this->render('forms/form', [
-            'title' => $f['name'], 'subActive' => 'forms', 'f' => $f,
+            'title' => Forms::label((string) $f['name']), 'subActive' => 'forms', 'f' => $f, 'flow' => Forms::flow($f),
             'options' => json_decode((string) $f['options'], true) ?: ['show_footer' => '1', 'hide_paths' => ''],
             'usedOn' => Forms::usedOn($key),
             'structure' => $html ? Forms::structure($html) : null,
@@ -143,10 +143,11 @@ final class FormsController extends AdminController
         $this->requireCsrf();
         $f = $this->formById($id);
         $key = (string) $f['form_key'];
-        $name = mb_substr($this->input('name'), 0, 120);
+        $name = mb_substr(Forms::bare($this->input('name')), 0, 120); // stored without "inc.si-", which is always added
+        $flow = in_array($this->input('flow'), [Forms::FLOW_MAKE, Forms::FLOW_EMAIL, Forms::FLOW_NONE], true) ? $this->input('flow') : Forms::FLOW_NONE;
         $subject = mb_substr($this->input('thankyou_subject'), 0, 200);
         $body = trim((string) ($_POST['thankyou_body'] ?? ''));
-        $thanks = isset($_POST['thankyou_enabled']);
+        $thanks = $flow === Forms::FLOW_EMAIL;
         $e = [];
         if ($name === '') $e[] = 'Name is required.';
         if ($thanks && ($subject === '' || $body === '')) $e[] = 'The thank-you e-mail needs a subject and a text.';
@@ -164,13 +165,20 @@ final class FormsController extends AdminController
             $this->redirect("forms/forms/{$id}/", null, implode(' ', $e));
         }
         Database::connection()->prepare('UPDATE forms SET name = ?, lead_system = ?, thankyou_enabled = ?, thankyou_subject = ?, thankyou_body = ?, markup = ?, options = ?, updated_at = UTC_TIMESTAMP() WHERE form_key = ?')
-            ->execute([$name, isset($_POST['lead_system']) ? 1 : 0, $thanks ? 1 : 0, $subject, $body, $markup, $options, $key]);
+            ->execute([$name, $flow === Forms::FLOW_MAKE ? 1 : 0, $thanks ? 1 : 0, $subject, $body, $markup, $options, $key]);
         if ($this->input('test') === '1') {
             $r = Forms::sendThankYou($key, ['ime' => 'Ana', 'priimek' => 'Novak', 'email' => $this->user['email']], $this->user['email']);
             $this->redirect("forms/forms/{$id}/", $r && $r[0] ? "Saved. Test e-mail sent to {$this->user['email']}." : null,
-                $r === null ? 'Saved. Switch the thank-you e-mail on to send a test.' : ($r[0] ? null : "Saved, but the test failed: {$r[1]}"));
+                $r === null ? 'Saved. A test is only sent when the form uses the thank-you e-mail from this site.' : ($r[0] ? null : "Saved, but the test failed: {$r[1]}"));
         }
         $this->redirect("forms/forms/{$id}/", 'Form saved.');
+    }
+
+    /** Submission row with the form's display name ("inc.si-..."). */
+    private static function labelRow(array $r): array
+    {
+        $r['form_name'] = Forms::label((string) ($r['form_name'] ?: $r['form']));
+        return $r;
     }
 
     private function formById(int $id): array
@@ -252,7 +260,7 @@ final class FormsController extends AdminController
         }
         foreach ($rows as $r) {
             foreach (array_keys(json_decode((string) $r['data'], true) ?: []) as $k) {
-                $cols[$k] ??= mb_convert_case(str_replace(['_', '-'], ' ', $k), MB_CASE_TITLE);
+                $cols[$k] ??= ['consent' => 'Soglasje', 'gdpr_text' => 'gdpr_text', 'obvescanje' => 'Obveščanje', 'marketing_consent_text' => 'marketing_consent_text'][$k] ?? mb_convert_case(str_replace(['_', '-'], ' ', $k), MB_CASE_TITLE);
             }
         }
         return $cols;

@@ -11,8 +11,9 @@ use App\Core\Settings;
  * Only forms with "Send to the central lead system" (Admin → Forms → Forms) are sent. The submission is stored first, so a failed
  * call is retried by bin/cron.php (up to MAX_TRIES within 2 days) and nothing is lost.
  *
- * Payload (JSON): first_name, last_name, email, phone, form_name, form_id, ip, gdpr (required by the receiver),
- * plus marketing_consent, message, contact_method, page_url, submitted_at, submission_id, source.
+ * Payload (JSON): first_name, last_name, email, phone, form_name ("inc.si-..."), form_id, ip,
+ * gdpr and gdpr_text (both = the consent wording the visitor ticked, as text; required by the receiver), gdpr_at, marketing_consent, marketing_consent_text, message,
+ * contact_method, page_url, submitted_at, submission_id, source.
  * A single name field ("ime" = full name) goes to first_name with last_name empty; the receiver accepts that.
  */
 final class LeadWebhook
@@ -21,7 +22,7 @@ final class LeadWebhook
 
     public static function enabledFor(string $form): bool
     {
-        return self::url() !== '' && (bool) (Forms::find($form)['lead_system'] ?? false);
+        return self::url() !== '' && Forms::flow(Forms::find($form)) === Forms::FLOW_MAKE;
     }
 
     public static function url(): string
@@ -67,6 +68,7 @@ final class LeadWebhook
         $first = trim((string) ($d['ime'] ?? $d['first_name'] ?? $d['name'] ?? ''));
         $last = trim((string) ($d['priimek'] ?? $d['last_name'] ?? ''));
         $site = rtrim((string) Settings::get('site_url'), '/');
+        $gdpr = trim((string) ($d['gdpr_text'] ?? '')) ?: Forms::GDPR_FALLBACK; // older submissions have no stored wording
         $consentAt = preg_match('/\((\d{4}-\d\d-\d\d \d\d:\d\d) UTC\)/', (string) ($d['consent'] ?? ''), $m) ? $m[1] . ':00' : (string) $row['created_at'];
         return [
             'first_name' => $first,
@@ -76,9 +78,11 @@ final class LeadWebhook
             'form_name' => Forms::name((string) $row['form']),
             'form_id' => (string) $row['form'],
             'ip' => (string) $row['ip'],
-            'gdpr' => ($d['consent'] ?? '') !== '',
+            'gdpr' => $gdpr,
+            'gdpr_text' => $gdpr,
             'gdpr_at' => gmdate('c', strtotime($consentAt . ' UTC')),
             'marketing_consent' => ($d['obvescanje'] ?? '') === 'da',
+            'marketing_consent_text' => ($d['obvescanje'] ?? '') === 'da' ? (string) ($d['marketing_consent_text'] ?? '') : '',
             'message' => (string) ($d['sporocilo'] ?? $d['message'] ?? ''),
             'contact_method' => (string) ($d['oblika'] ?? ''),
             'page_url' => $site . (string) $row['page'],

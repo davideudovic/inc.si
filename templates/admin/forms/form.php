@@ -2,28 +2,37 @@
 use App\Cms\Forms;
 $isNews = $f['form_key'] === Forms::NEWSLETTER; ?>
 <div class="page-head">
-    <h1><?= View::e($f['name']) ?></h1>
+    <h1><?= View::e(Forms::label((string) $f['name'])) ?></h1>
     <a class="btn btn-secondary" href="<?= View::e($base) ?>forms/forms/">Back to forms</a>
 </div>
 
 <form method="post" action="<?= View::e($base) ?>forms/forms/<?= (int) $f['id'] ?>/save" class="card settings-form">
     <?= Csrf::field() ?>
     <div class="grid-2">
-        <label class="field"><span>Display name</span><input type="text" name="name" value="<?= View::e($f['name']) ?>" maxlength="120" required>
-            <p class="help">Shown in Submissions, e-mail notifications and sent to the lead system as <code>form_name</code>.</p></label>
+        <label class="field"><span>Display name</span>
+            <span class="input-prefix"><span class="mono"><?= View::e(Forms::PREFIX) ?></span><input type="text" name="name" value="<?= View::e(Forms::bare((string) $f['name'])) ?>" maxlength="120" required></span>
+            <p class="help">"<?= View::e(Forms::PREFIX) ?>" is always added in front. The full name is shown in Submissions and e-mail notifications and sent to the lead system as <code>form_name</code>.</p></label>
         <div class="field"><span>Form key</span><p class="mono"><?= View::e($f['form_key']) ?></p>
             <p class="help">In the page HTML: <code>data-form="<?= View::e($f['form_key']) ?>"</code>; sent as <code>form_id</code>.</p></div>
     </div>
 
     <h2>After a submission</h2>
-    <p class="help">Every submission is stored in Submissions and e-mailed to the recipients in Forms &gt; Settings.</p>
-    <label class="check"><input type="checkbox" name="lead_system" value="1" <?= $f['lead_system'] ? 'checked' : '' ?>> Send to the central lead system (Make)</label>
-    <p class="help"><?= $webhookOn ? 'The central system handles follow-ups (e.g. sends the e-book). It needs first_name, email and phone, so use it for forms that ask for a phone number.' : 'Off until the webhook URL is set in Forms &gt; Settings.' ?></p>
+    <p class="help">Every submission is stored in Submissions and e-mailed to the team (recipients in Forms &gt; Settings). Then exactly one of these follows:</p>
+    <div class="flow-choice">
+        <label class="check"><input type="radio" name="flow" value="<?= Forms::FLOW_MAKE ?>" <?= $flow === Forms::FLOW_MAKE ? 'checked' : '' ?>>
+            <span><strong>Central lead system (Make)</strong><br><span class="help">The submission is sent to Make, which sends every e-mail to the visitor (e-book, sequences). This site sends the visitor nothing.<?= $webhookOn ? '' : ' <strong>Off until the webhook URL is set in Forms &gt; Settings.</strong>' ?></span></span></label>
+        <label class="check"><input type="radio" name="flow" value="<?= Forms::FLOW_EMAIL ?>" <?= $flow === Forms::FLOW_EMAIL ? 'checked' : '' ?>>
+            <span><strong>Thank-you e-mail from this site</strong><br><span class="help">Not sent to Make. This site sends the visitor the e-mail below right after the form.</span></span></label>
+        <label class="check"><input type="radio" name="flow" value="<?= Forms::FLOW_NONE ?>" <?= $flow === Forms::FLOW_NONE ? 'checked' : '' ?>>
+            <span><strong>Nothing</strong><br><span class="help">Only stored and e-mailed to the team.</span></span></label>
+    </div>
 
-    <label class="check"><input type="checkbox" name="thankyou_enabled" value="1" <?= $f['thankyou_enabled'] ? 'checked' : '' ?>> Send a thank-you e-mail to the visitor</label>
-    <label class="field"><span>Subject</span><input type="text" name="thankyou_subject" value="<?= View::e($f['thankyou_subject']) ?>" maxlength="200"></label>
-    <label class="field"><span>Text</span><textarea name="thankyou_body" rows="12"><?= View::e((string) $f['thankyou_body']) ?></textarea>
-        <p class="help">Plain text. Placeholders: <?= View::e(implode(' ', Forms::PLACEHOLDERS)) ?> ({odjava} = unsubscribe link). Sent right after the form, from the sender in Settings &gt; Email.</p></label>
+    <fieldset class="flow-email">
+        <legend>Thank-you e-mail from this site</legend>
+        <label class="field"><span>Subject</span><input type="text" name="thankyou_subject" value="<?= View::e($f['thankyou_subject']) ?>" maxlength="200"></label>
+        <label class="field"><span>Text</span><textarea name="thankyou_body" rows="12"><?= View::e((string) $f['thankyou_body']) ?></textarea>
+            <p class="help">Plain text. Placeholders: <?= View::e(implode(' ', Forms::PLACEHOLDERS)) ?> ({gdpr_text} = the consent wording the visitor ticked, {odjava} = unsubscribe link). Sent right after the form, from the sender in Settings &gt; Email.</p></label>
+    </fieldset>
 
     <?php if ($isNews): ?>
     <h2>Newsletter form</h2>
@@ -35,8 +44,8 @@ $isNews = $f['form_key'] === Forms::NEWSLETTER; ?>
     <?php endif; ?>
 
     <div class="form-actions">
-        <button class="btn btn-secondary" name="test" value="1">Save and send test e-mail to me</button>
         <button class="btn btn-primary">Save form</button>
+        <button class="btn btn-secondary flow-email-only" name="test" value="1">Save and send test e-mail to me</button>
     </div>
 </form>
 

@@ -1,7 +1,7 @@
 <?php use App\Core\View;
 /** Fields of a form (Forms::structure). Expects $structure. */
 $types = ['text' => 'Text', 'email' => 'E-mail', 'tel' => 'Phone', 'select' => 'Choice', 'textarea' => 'Long text', 'checkbox' => 'Checkbox', 'number' => 'Number', 'date' => 'Date', 'radio' => 'Option', 'url' => 'Link'];
-$known = ['consent' => 'GDPR consent (required by /obrazec)', 'obvescanje' => 'Marketing consent', 'ime' => 'Name', 'priimek' => 'Surname', 'email' => 'E-mail', 'telefon' => 'Phone'];
+$known = ['consent' => 'GDPR consent (required by /obrazec); its wording is stored and sent to Make as gdpr_text', 'obvescanje' => 'Marketing consent', 'ime' => 'Name', 'priimek' => 'Surname', 'email' => 'E-mail', 'telefon' => 'Phone'];
 ?>
 <?php if (!$structure || !$structure['fields']): ?>
     <p class="muted small">The form was not found in any page, so its fields can't be shown.</p>
