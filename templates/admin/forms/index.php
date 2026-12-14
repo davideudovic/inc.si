@@ -43,7 +43,7 @@ $qs = fn(array $over) => '?' . http_build_query(array_filter($over + $filters, f
     <table class="table">
         <thead><tr>
             <th class="w-check"><input type="checkbox" data-check-all></th><th>Date</th><?php if ($current === ''): ?><th>Form</th><?php endif; ?>
-            <?php foreach ($columns as $label): ?><th><?= View::e($label) ?></th><?php endforeach; ?><th>Status</th><th></th>
+            <?php foreach ($columns as $label): ?><th><?= View::e($label) ?></th><?php endforeach; ?><th>IP address</th><th>Status</th><th></th>
         </tr></thead>
         <tbody>
         <?php foreach ($rows as $r): $d = json_decode((string) $r['data'], true) ?: []; ?>
@@ -54,6 +54,7 @@ $qs = fn(array $over) => '?' . http_build_query(array_filter($over + $filters, f
                 <?php foreach (array_keys($columns) as $k): $v = (string) ($d[$k] ?? ''); ?>
                     <td class="small break"><?= $k === 'obvescanje' ? ($v === 'da' ? 'Yes' : '<span class="muted">No</span>') : View::e($v !== '' ? $v : '-') ?></td>
                 <?php endforeach; ?>
+                <td class="small mono nowrap"><?= View::e((string) ($r['ip'] ?? '') ?: '-') ?></td>
                 <td class="small">
                     <?php if ($r['mail_status'] === 'failed'): ?><span class="badge badge-danger" title="<?= View::e($r['mail_error']) ?>">Notification failed</span><?php endif; ?>
                     <?php if (($r['webhook_status'] ?? null) === 'sent'): ?><span class="badge badge-success" title="Sent to the central lead system">Lead system</span><?php elseif (($r['webhook_status'] ?? null) === 'failed'): ?><span class="badge badge-danger" title="<?= View::e((string) $r['webhook_error']) ?>">Lead system failed</span><?php endif; ?>

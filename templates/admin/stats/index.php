@@ -10,7 +10,6 @@ $sum = static fn(array $rows, string $k) => array_sum(array_map('intval', array_
         <?php endforeach; ?>
     </nav>
 </div>
-<?php $statsTab = 'overview'; include __DIR__ . '/_tabs.php'; ?>
 <p class="muted small"><?php if ($day): ?><strong><?= View::e(date('j. n. Y', strtotime($day))) ?><?= $period === 'today' ? ', so far' : '' ?>.</strong> <?php endif; ?>People only: bots are counted separately at the bottom. No cookies are used for counting, so a visitor is recognised for one day
     (someone who comes on three days counts as three visitors). Signed-in admin users are not counted.</p>
 

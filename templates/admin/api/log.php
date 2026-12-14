@@ -14,12 +14,13 @@
     <div class="empty">No requests yet.</div>
 <?php else: ?>
 <table class="table">
-    <thead><tr><th>Time</th><th>Key</th><th>Request</th><th>Result</th><th>What happened</th><th></th></tr></thead>
+    <thead><tr><th>Time</th><th>Key</th><th>IP address</th><th>Request</th><th>Result</th><th>What happened</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): $ok = $r['status'] < 400; ?>
         <tr>
             <td class="small nowrap"><?= View::e(Format::date($r['created_at'], true)) ?></td>
             <td class="small"><?= View::e($r['key_name'] ?? ($r['method'] === 'ADMIN' ? 'Admin' : '-')) ?></td>
+            <td class="small mono nowrap"><?= View::e((string) ($r['ip'] ?? '') ?: '-') ?></td>
             <td class="small mono"><?= View::e($r['method'] . ' ' . $r['path']) ?></td>
             <td><span class="badge <?= $ok ? 'badge-success' : 'badge-danger' ?>"><?= (int) $r['status'] ?></span></td>
             <td class="small"><?= View::e((string) $r['summary']) ?>

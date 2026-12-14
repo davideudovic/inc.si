@@ -22,7 +22,7 @@ final class StatsController extends AdminController
     /** Statistics → Visitors: the latest 100 sessions with their pages. */
     public function visitors(): void
     {
-        $this->render('stats/visitors', ['title' => 'Visitors', 'sessions' => Stats::sessions(100)]);
+        $this->render('stats/visitors', ['title' => 'Visitors', 'subActive' => 'visitors', 'sessions' => Stats::sessions(100)]);
     }
 
     public function index(): void

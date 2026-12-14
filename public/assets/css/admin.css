@@ -451,10 +451,8 @@ form:not(:has(input[name="flow"][value="email"]:checked)) :is(.flow-email, .flow
 .form-item-body { padding: 0 18px 16px; border-top: 1px solid var(--line); }
 
 /* 404 & Redirects: path opens its latest hits in the row below */
-.nf-toggle { all: unset; cursor: pointer; color: var(--brand); text-decoration: underline dotted; text-underline-offset: 3px; word-break: break-all; }
+.nf-toggle { all: unset; cursor: pointer; word-break: break-all; }
 .nf-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.nf-toggle::before { content: "▸ "; display: inline-block; transition: transform .2s; text-decoration: none; }
-.nf-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
 .table tr.nf-hits:hover { background: none; }
 .table tr.nf-hits > td { background: #FAFBFB; padding-top: 0; }
 .nf-hits-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
@@ -463,7 +461,7 @@ form:not(:has(input[name="flow"][value="email"]:checked)) :is(.flow-email, .flow
 .nf-hits-body.is-open > * { margin-top: 10px; }
 .hits-table th, .hits-table td { padding: 6px 10px; }
 .hits-table td.break { max-width: 320px; }
-@media (prefers-reduced-motion: reduce) { .nf-hits-body, .nf-toggle::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nf-hits-body { transition: none; } }
 
 /* Statistics → Visitors: sessions with their pages */
 .sessions-table td { vertical-align: top; }

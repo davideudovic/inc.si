@@ -11,7 +11,8 @@ use App\Core\Settings;
  *
  * Counting without cookies: the page script reports each view (POST /stats/hit) once the page is visible; the visitor
  * is sha256(daily salt + IP + user agent), the salt changes every day and the old one is thrown away, so visitors can
- * not be followed across days and the IP is never stored. A session = views of one visitor less than 30 minutes apart.
+ * not be linked across days by the hash. The IP is stored with each view (decision 14. 12. 2026, GDPR basis at company level)
+ * for Statistics → Visitors and the blacklist. A session = views of one visitor less than 30 minutes apart.
  * Visitors who allow analytics cookies also send a random long-term id (new vs returning).
  * Time on page: the script counts time while the tab is visible and the reader was active in the last 30 s.
  * Bots: crawlers are recognised by user agent when they load a page (they rarely run scripts) and kept apart in
@@ -118,14 +119,14 @@ final class Stats
         [$device, $browser, $os] = self::client($ua, (int) ($in['w'] ?? 0));
         $rid = preg_match('/^[a-f0-9]{16}$/', (string) ($in['vid'] ?? '')) ? (string) $in['vid'] : null;
         $token = bin2hex(random_bytes(8));
-        $db->prepare('INSERT INTO stat_views (day, created_at, path, content_id, visitor, session, session_start, returning_id, source, referrer_host, utm_source, utm_medium, utm_campaign, device, browser, os, token)
-                      VALUES (?, UTC_TIMESTAMP(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-           ->execute([$day, $path, self::contentId($path), $visitor, $session, (int) $new, $rid, $source,
+        $db->prepare('INSERT INTO stat_views (day, created_at, path, content_id, visitor, ip, session, session_start, returning_id, source, referrer_host, utm_source, utm_medium, utm_campaign, device, browser, os, token)
+                      VALUES (?, UTC_TIMESTAMP(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+           ->execute([$day, $path, self::contentId($path), $visitor, mb_substr($ip, 0, 45) ?: null, $session, (int) $new, $rid, $source,
                       $refHost, $utm['utm_source'] ?? null, $utm['utm_medium'] ?? null, $utm['utm_campaign'] ?? null, $device, $browser, $os, $token]);
         return [(int) $db->lastInsertId(), $token];
     }
 
-    /** The daily visitor id: hash of today's salt, IP and browser (the IP itself is never stored). Also used for votes. */
+    /** The daily visitor id: hash of today's salt, IP and browser. Also used for votes. */
     public static function visitorHash(string $ip, string $ua, string $siteHost): string
     {
         return substr(hash('sha256', self::salt() . "|{$ip}|{$ua}|{$siteHost}"), 0, 16);
@@ -330,7 +331,7 @@ final class Stats
             return [];
         }
         $in = implode(',', array_fill(0, count($ids), '?'));
-        $q = $db->prepare("SELECT v.id, v.session, v.visitor, v.created_at, v.path, v.content_id, v.engaged_ms, v.session_start, v.source, v.referrer_host,
+        $q = $db->prepare("SELECT v.id, v.session, v.visitor, v.ip, v.created_at, v.path, v.content_id, v.engaged_ms, v.session_start, v.source, v.referrer_host,
                                   v.utm_source, v.utm_campaign, v.device, v.browser, v.os, v.returning_id, c.title
                            FROM stat_views v LEFT JOIN content c ON c.id = v.content_id WHERE v.session IN ({$in}) ORDER BY v.id");
         $q->execute($ids);
@@ -349,7 +350,7 @@ final class Stats
             $start = strtotime($first['created_at'] . ' UTC');
             $end = strtotime($lastView['created_at'] . ' UTC') + intdiv((int) $lastView['engaged_ms'], 1000);
             $out[] = [
-                'session' => $sid, 'visitor' => $first['visitor'], 'start' => $start, 'end' => $end, 'duration' => max(0, $end - $start),
+                'session' => $sid, 'visitor' => $first['visitor'], 'ip' => $first['ip'], 'start' => $start, 'end' => $end, 'duration' => max(0, $end - $start),
                 'active' => $now - strtotime($lastView['created_at'] . ' UTC') < 300,
                 'source' => $entry['source'], 'referrer' => $entry['referrer_host'], 'campaign' => $entry['utm_campaign'] ?: $entry['utm_source'],
                 'device' => $first['device'], 'browser' => $first['browser'], 'os' => $first['os'], 'consented' => $first['returning_id'] !== null,

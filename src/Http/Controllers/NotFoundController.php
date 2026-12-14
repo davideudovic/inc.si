@@ -73,14 +73,14 @@ final class NotFoundController extends AdminController
         exit;
     }
 
-    /** POST 404/blacklist: add one IP from the hit list to Settings → IPs → Blacklisted IPs. */
+    /** POST 404/blacklist: add one IP (404 hits, Statistics → Visitors) to Settings → IPs → Blacklisted IPs. */
     public function blacklist(): void
     {
         $this->requireCsrf();
         $ip = trim($this->input('ip'));
-        $path = mb_substr($this->input('path'), 0, 80);
-        $back = '404/' . ($this->input('ignored') === '1' ? '?ignored=1' : '');
-        $error = IpRules::add(IpRules::BLACKLIST, $ip, trim('404 ' . $path . ' ' . gmdate('Y-m-d')));
+        $note = mb_substr($this->input('path'), 0, 80);
+        $back = $this->input('back') === 'visitors' ? 'stats/visitors/' : '404/' . ($this->input('ignored') === '1' ? '?ignored=1' : '');
+        $error = IpRules::add(IpRules::BLACKLIST, $ip, trim(($this->input('back') === 'visitors' ? 'obisk ' : '404 ') . $note . ' ' . gmdate('Y-m-d')));
         if ($error) {
             $this->redirect($back, null, $error);
         }

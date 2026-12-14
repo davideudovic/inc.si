@@ -7,7 +7,7 @@ use App\Core\Database;
 
 /**
  * Reader feedback under articles: like (1) / dislike (-1). Decision 14. 12. 2026: counts are shown only in the admin
- * (content list, edit page, Statistics); no cookie and no IP: the voter is the daily visitor hash from Stats, and the
+ * (content list, edit page, Statistics); no cookie: the voter is the daily visitor hash from Stats (the IP is stored too), and the
  * browser remembers its own vote in localStorage so the buttons show it again. One vote per article, voter and day;
  * voting again changes it, 0 takes it back.
  */
@@ -39,8 +39,8 @@ final class Votes
         if ((int) $n->fetchColumn() >= self::MAX_PER_DAY) {
             return false;
         }
-        $db->prepare('INSERT INTO content_votes (content_id, day, voter, vote, created_at) VALUES (?, ?, ?, ?, UTC_TIMESTAMP())
-                      ON DUPLICATE KEY UPDATE vote = VALUES(vote)')->execute([$contentId, $day, $voter, $vote]);
+        $db->prepare('INSERT INTO content_votes (content_id, day, voter, ip, vote, created_at) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())
+                      ON DUPLICATE KEY UPDATE vote = VALUES(vote), ip = VALUES(ip)')->execute([$contentId, $day, $voter, mb_substr($ip, 0, 45) ?: null, $vote]);
         return true;
     }
 
