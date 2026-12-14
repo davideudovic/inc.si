@@ -17,7 +17,7 @@ final class ApiGuide
     /** Design-system sections included (as text) in the instructions, in this order. */
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
-    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice', 'druzbena-omrezja'];
+    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice'];
     /** Media categories whose images an assistant may reuse (listed in the instructions with how often they are used). */
     public const LIBRARY_CATEGORIES = ['stock', 'ikone'];
 
@@ -114,7 +114,6 @@ TXT;
                 'noindex' => 'pages hidden from search engines (thank-you pages, campaign pages)',
                 'izobrazevalno' => 'educational articles (evergreen explainers, guides)',
                 'novice' => 'news and commentary (dated)',
-                'druzbena-omrezja' => 'posts from our social media profiles, published as dated articles',
                 default => '',
             };
             $out[] = "- `{$c['slug']}` | {$c['name']} | URL {$prefix} | {$use}";
@@ -315,7 +314,7 @@ TXT;
         $out = [
             ['syntax' => '{icon:name 24}', 'description' => 'Inline icon from the icon set (sizes 16, 20, 24, 32, 40, 48). Find names with GET /api/v1/icons?q=.'],
             ['syntax' => '{{market:value BTC 0}}', 'description' => 'Live market value (keys BTC, GOLD, SP500, FG, VIX, BTCD; optional decimals). Derived: BTC.sma200, BTC.ratio200, BTC.chg30.'],
-            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno, druzbena-omrezja or all; 1-12 items). On its own line.'],
+            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno or all; 1-12 items). On its own line.'],
             ['syntax' => '{{market:date BTC}}', 'description' => 'Date of the latest market value.'],
             ['syntax' => '{{market:source BTC}}', 'description' => 'Source name of a market series (for captions).'],
             ['syntax' => '{{market:table BTC,GOLD 1y indeks}}', 'description' => 'Data table for a chart (period 1m, 3m, 6m, 1y, 3y, 5y; "indeks" = rebased to 100). Put it inside figure.chart, see the Charts section.'],

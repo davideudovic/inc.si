@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS content_votes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3) New public, dated article section "Družbena omrežja" (/druzbena-omrezja), listed in /objave like Novice.
+--    Withdrawn the same day (idea not ready): removed again by 050_remove_druzbena_omrezja.sql.
 INSERT INTO categories (name, slug, url_prefix, description, noindex, in_sitemap, show_date, per_page, sort_order)
 SELECT 'Družbena omrežja', 'druzbena-omrezja', 'druzbena-omrezja', 'Objave Incrementuma z družbenih omrežij.', 0, 1, 1, 9, 6
 WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = 'druzbena-omrezja' OR url_prefix = 'druzbena-omrezja');

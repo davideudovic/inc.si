@@ -32,7 +32,7 @@ final class ApiSpec
                 '/elements' => ['get' => $op('getElements', 'Design-system components and placeholders; with id= returns the HTML of one component', ['parameters' => [$q('id', 'Component id, e.g. c-faq')]])],
                 '/icons' => ['get' => $op('searchIcons', 'Search icon names for {icon:name 24}', ['parameters' => [$q('q', 'Part of the name, e.g. shield')]])],
                 '/content' => [
-                    'get' => $op('listContent', 'List articles and pages', ['parameters' => [$q('category', 'pages, noindex, izobrazevalno, novice or druzbena-omrezja'), $q('status', 'draft or published'), $q('q', 'Search in title, URL and excerpt'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
+                    'get' => $op('listContent', 'List articles and pages', ['parameters' => [$q('category', 'pages, noindex, izobrazevalno or novice'), $q('status', 'draft or published'), $q('q', 'Search in title, URL and excerpt'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
                     'post' => $op('createContent', 'Create an article or page (draft unless the key may publish and status=published; with JavaScript it waits for approval)', ['requestBody' => $json('ContentInput'), 'responses' => ['201' => $ok('Created')] + $errors]),
                 ],
                 '/content/{id}' => [
