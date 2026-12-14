@@ -485,8 +485,8 @@ final class ApiController
         $dl = mb_strlen($fields['meta_description']);
         if ($ml > 60) $warnings[] = "meta_title has {$ml} characters; keep it at 60 or fewer.";
         if ($dl && ($dl < 70 || $dl > 160)) $warnings[] = "meta_description has {$dl} characters; aim for 70-160.";
-        if ($fields['excerpt'] === '' && in_array($cat['slug'], ['novice', 'izobrazevalno'], true)) $warnings[] = 'Articles need an excerpt (shown in lists and when shared).';
-        if (!$featured && in_array($cat['slug'], ['novice', 'izobrazevalno'], true)) $warnings[] = 'Articles need a featured image (featured_media_id).';
+        if ($fields['excerpt'] === '' && !empty($cat['show_date'])) $warnings[] = 'Articles need an excerpt (shown in lists and when shared).';
+        if (!$featured && !empty($cat['show_date'])) $warnings[] = 'Articles need a featured image (featured_media_id): choose one from the media library (instructions, section 5) or upload one.';
         return [$fields, $warnings];
     }
 
@@ -603,6 +603,7 @@ final class ApiController
         $where = ['1=1'];
         $args = [];
         if (in_array($k = (string) ($_GET['kind'] ?? ''), ['image', 'document', 'video'], true)) { $where[] = 'kind = ?'; $args[] = $k; }
+        if (($c = trim((string) ($_GET['category'] ?? ''))) !== '') { $where[] = 'category_id = (SELECT id FROM media_categories WHERE slug = ? OR name = ? LIMIT 1)'; array_push($args, mb_strtolower($c), $c); }
         if (($q = trim((string) ($_GET['q'] ?? ''))) !== '') { $where[] = '(original_name LIKE ? OR alt LIKE ? OR title LIKE ? OR path LIKE ?)'; array_push($args, "%{$q}%", "%{$q}%", "%{$q}%", "%{$q}%"); }
         $per = max(1, min(50, (int) ($_GET['per_page'] ?? 20)));
         $page = max(1, (int) ($_GET['page'] ?? 1));
@@ -700,11 +701,19 @@ final class ApiController
         $this->out(['item' => $this->mediaOut(MediaLibrary::find($id)), 'warnings' => $w]);
     }
 
+    /** Media category slug (stock, ikone, ...) or null. */
+    private function mediaCategory(mixed $id): ?string
+    {
+        static $map = null;
+        $map ??= Database::connection()->query('SELECT id, slug FROM media_categories')->fetchAll(\PDO::FETCH_KEY_PAIR);
+        return $id !== null ? ($map[(int) $id] ?? null) : null;
+    }
+
     private function mediaOut(array $m): array
     {
         $out = ['id' => (int) $m['id'], 'kind' => $m['kind'], 'mime' => $m['mime'], 'path' => $m['path'], 'url' => $this->baseUrl() . $m['path'],
                 'alt' => $m['alt'], 'title' => $m['title'], 'width' => $m['width'] ? (int) $m['width'] : null, 'height' => $m['height'] ? (int) $m['height'] : null,
-                'size' => (int) $m['size']];
+                'size' => (int) $m['size'], 'category' => $this->mediaCategory($m['category_id'] ?? null)];
         if ($m['kind'] === 'image') {
             $alt = htmlspecialchars((string) $m['alt'], ENT_QUOTES);
             $out['html'] = "<img src=\"{$m['path']}\" alt=\"{$alt}\" data-media-id=\"{$m['id']}\" width=\"{$m['width']}\" height=\"{$m['height']}\" loading=\"lazy\">";

@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\Database;
+use App\Core\IpRules;
+use App\Core\NotFoundLogger;
 use App\Core\Redirects;
 
 final class NotFoundController extends AdminController
@@ -40,6 +42,49 @@ final class NotFoundController extends AdminController
             'edit' => $edit,
             'prefillSource' => $this->input('source'),
         ]);
+    }
+
+    /**
+     * GET 404/{id}/hits: the latest hits of one 404 path (time, IP, browser, referrer) as an HTML fragment;
+     * admin.js slides it open under the row. Per IP: how many 404s it caused in the kept period.
+     */
+    public function hits(int $id): void
+    {
+        $db = Database::connection();
+        $log = $db->prepare('SELECT id, path FROM not_found_log WHERE id = ?');
+        $log->execute([$id]);
+        $row = $log->fetch() ?: null;
+        $hits = [];
+        if ($row) {
+            $q = $db->prepare('SELECT h.*, (SELECT COUNT(*) FROM not_found_hits o WHERE o.ip = h.ip) AS ip_hits
+                               FROM not_found_hits h WHERE h.log_id = ? ORDER BY h.id DESC LIMIT ' . NotFoundLogger::HITS_PER_PATH);
+            $q->execute([$id]);
+            $hits = $q->fetchAll();
+            foreach ($hits as &$h) {
+                $h['blocked'] = IpRules::isBlocked($h['ip']);
+                $h['notrack'] = IpRules::isNoTrack($h['ip']);
+                $h['mine'] = $h['ip'] === (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+            }
+            unset($h);
+        }
+        header('Cache-Control: no-store');
+        header('Content-Type: text/html; charset=utf-8');
+        echo \App\Core\View::render('admin/notfound/_hits', ['row' => $row, 'hits' => $hits]);
+        exit;
+    }
+
+    /** POST 404/blacklist: add one IP from the hit list to Settings → IPs → Blacklisted IPs. */
+    public function blacklist(): void
+    {
+        $this->requireCsrf();
+        $ip = trim($this->input('ip'));
+        $path = mb_substr($this->input('path'), 0, 80);
+        $back = '404/' . ($this->input('ignored') === '1' ? '?ignored=1' : '');
+        $error = IpRules::add(IpRules::BLACKLIST, $ip, trim('404 ' . $path . ' ' . gmdate('Y-m-d')));
+        if ($error) {
+            $this->redirect($back, null, $error);
+        }
+        $this->redirect($back, "{$ip} is blacklisted: it gets 403 on the whole site. Undo in Settings → IPs.");
     }
 
     public function saveRedirect(): void

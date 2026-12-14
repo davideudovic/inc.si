@@ -73,6 +73,34 @@ final class IpRules
         return ["{$addr}/{$bits}", null];
     }
 
+    /**
+     * Adds one address to a list (404 & Redirects → Blacklist). Returns an error message or null.
+     * Refuses invalid addresses, the admin's own address and offices on Notrack; an address already covered is left alone.
+     */
+    public static function add(string $setting, string $ip, string $note = ''): ?string
+    {
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+            return 'Not an IP address.';
+        }
+        if ($setting === self::BLACKLIST) {
+            if ($ip === (string) ($_SERVER['REMOTE_ADDR'] ?? '')) {
+                return "{$ip} is your own address: you would lock yourself out.";
+            }
+            if (self::isNoTrack($ip)) {
+                return "{$ip} is on the Notrack list (our office). Remove it there first.";
+            }
+        }
+        self::$memo = [];
+        if (self::matches($setting, $ip)) {
+            return null; // already listed
+        }
+        $note = trim(preg_replace('/[\r\n#]+/', ' ', $note) ?? '');
+        $current = rtrim((string) Settings::get($setting, ''));
+        Settings::save([$setting => ltrim($current . "\n" . $ip . ($note !== '' ? " # {$note}" : ''))]);
+        self::$memo = [];
+        return null;
+    }
+
     /** Minimal page for a blocked visitor; nothing else runs. */
     public static function deny(): never
     {

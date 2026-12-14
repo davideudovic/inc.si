@@ -13,11 +13,13 @@ use App\Core\Settings;
  */
 final class ApiGuide
 {
-    public const VERSION = '1.6';
+    public const VERSION = '1.7';
     /** Design-system sections included (as text) in the instructions, in this order. */
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
-    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice'];
+    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice', 'druzbena-omrezja'];
+    /** Media categories whose images an assistant may reuse (listed in the instructions with how often they are used). */
+    public const LIBRARY_CATEGORIES = ['stock', 'ikone'];
 
     public const DEFAULT_RULES = <<<'TXT'
 - Write in Slovenian for Slovenian readers. Never use the em dash (U+2014); use a hyphen "-" or a vertical bar "|".
@@ -62,7 +64,7 @@ TXT;
             . "1. Read these instructions (done).\n"
             . "2. Get the building blocks: `GET /api/v1/elements` (list) and `GET /api/v1/elements?id=c-faq` (one component with its HTML). Copy component markup exactly; only change the texts, links and images.\n"
             . "3. Look at existing content first: `GET /api/v1/content?category=novice&q=…`. Avoid duplicates; link related articles with relative links.\n"
-            . "4. Upload images: `POST /api/v1/media` (JSON `{\"url\": \"https://…\", \"alt\"}` to import a file from a public link, `{\"filename\",\"data_base64\",\"alt\"}`, multipart field `file`, or in ChatGPT a file from the chat via `openaiFileIdRefs`). Use the returned `id` as `featured_media_id` and its `html` inside the body.\n"
+            . "4. Images: for the featured image and illustrations first choose a fitting image from the media library (section 5: Stock and Ikone, with how often each is used) and vary them; upload a new one only when none fits or you have a specific image (chart, screenshot, photo you were given). Upload: `POST /api/v1/media` (JSON `{\"url\": \"https://…\", \"alt\"}` to import a file from a public link, `{\"filename\",\"data_base64\",\"alt\"}`, multipart field `file`, or in ChatGPT a file from the chat via `openaiFileIdRefs`). Use the returned `id` as `featured_media_id` and its `html` inside the body.\n"
             . ($key['author_id'] ? "5. The author is fixed for your key (`GET /api/v1/authors` shows it).\n" : "5. Choose the author: `GET /api/v1/authors`. Every publication needs `author_id`; ask the person who the author is if it is not clear.\n")
             . "6. Create: `POST /api/v1/content` with JSON. Edit: `PATCH /api/v1/content/{id}` (or POST to the same URL) with only the fields you change.\n"
             . "7. Check the response: `warnings` lists problems (unknown classes, missing alt, em dashes replaced, …). Fix them with another PATCH.\n"
@@ -77,11 +79,12 @@ TXT;
             . "`body` (HTML, see the design rules), `css` (page CSS, optional), `js` (page JavaScript, waits for approval), `meta_title` (≤ 60 chars), `meta_description` (70–160 chars), `focus_keyword`, `featured_media_id`, `status` (draft|published), `published_at` (ISO 8601, optional).\n\n"
             . "## 3. Site rules\n\n" . self::rules() . "\n\n"
             . "## 4. Categories and URLs\n\n" . self::categoriesText() . "\n\n"
-            . "## 5. Design system (graphic identity and writing rules)\n\n"
-            . "Source: the inc.si design system. The CMS renders the page title (H1), header, footer, breadcrumbs, author box and newsletter band; your `body` is only the content.\n\n"
+            . "## 5. Images from the media library\n\n" . self::libraryImagesText() . "\n\n"
+            . "## 6. Design system (graphic identity and writing rules)\n\n"
+            . "Source: the inc.si design system. The CMS renders the page title (H1), header, footer, breadcrumbs, feedback and share buttons, author box and newsletter band; your `body` is only the content.\n\n"
             . self::designText() . "\n\n"
-            . "## 6. Elements you can use\n\n" . self::elementsText() . "\n\n"
-            . "## 7. API reference\n\n"
+            . "## 7. Elements you can use\n\n" . self::elementsText() . "\n\n"
+            . "## 8. API reference\n\n"
             . "Base URL: `{$baseUrl}/api/v1`. Auth header: `Authorization: Bearer <public id>.<secret>`. JSON in and out (UTF-8). OpenAPI description: `{$baseUrl}/api/v1/openapi.json`.\n\n"
             . "| Method | Path | What it does |\n|---|---|---|\n"
             . "| GET | /instructions | This document |\n"
@@ -93,7 +96,7 @@ TXT;
             . "| GET | /content/{id} | One item with its full body |\n"
             . "| POST | /content | Create (draft by default) |\n"
             . "| PATCH or POST | /content/{id} | Update the fields you send |\n"
-            . "| GET | /media | Media library (`q`, `kind`, `page`) |\n"
+            . "| GET | /media | Media library (`q`, `kind`, `category`, `page`) |\n"
             . "| GET | /media/{id} | One file |\n"
             . "| POST | /media | Upload an image or PDF |\n"
             . "| PATCH or POST | /media/{id} | Change alt text or title |\n"
@@ -111,11 +114,80 @@ TXT;
                 'noindex' => 'pages hidden from search engines (thank-you pages, campaign pages)',
                 'izobrazevalno' => 'educational articles (evergreen explainers, guides)',
                 'novice' => 'news and commentary (dated)',
+                'druzbena-omrezja' => 'posts from our social media profiles, published as dated articles',
                 default => '',
             };
             $out[] = "- `{$c['slug']}` | {$c['name']} | URL {$prefix} | {$use}";
         }
         return implode("\n", $out);
+    }
+
+    /**
+     * Images from Stock and Ikone with how often they are used, so an assistant picks a fitting one and does not put
+     * the same picture on every article (it used to take the first search hit every time).
+     */
+    public static function libraryImagesText(): string
+    {
+        $rows = self::libraryImages();
+        if (!$rows) {
+            return 'The library has no images in Stock or Ikone yet: upload your own (`POST /api/v1/media`).';
+        }
+        $recent = array_values(array_unique(Database::connection()->query("SELECT c.featured_media_id FROM content c JOIN categories cat ON cat.id = c.category_id
+                                                  WHERE cat.show_date = 1 AND c.featured_media_id IS NOT NULL ORDER BY c.created_at DESC LIMIT 10")->fetchAll(\PDO::FETCH_COLUMN)));
+        $md = "Licensed images you may reuse (media categories Stock = photos for article headers, post cards and backgrounds; Ikone = small graphics and icons, not for featured images). "
+            . "Rules: read the alt text and choose the image whose motif fits the topic; **do not use the same image every time**: prefer images with low use, never take a featured image of one of the 10 newest articles"
+            . ($recent ? ' (ids ' . implode(', ', array_map('intval', $recent)) . ')' : '')
+            . ", and do not use one image twice on a page. Use the `id` as `featured_media_id`; in the body use `<img>` from `GET /api/v1/media/{id}` (`html`). "
+            . "Filter the library with `GET /api/v1/media?category=stock` or `?category=ikone`. If nothing fits, upload a new image instead of forcing one.\n\n"
+            . "| id | Category | Motif (alt text / title) | Size | Featured on | In bodies |\n|---|---|---|---|---|---|\n";
+        foreach ($rows as $r) {
+            $motif = trim((string) ($r['alt'] ?: $r['title'] ?: pathinfo((string) $r['original_name'], PATHINFO_FILENAME)));
+            $md .= '| ' . (int) $r['id'] . ' | ' . $r['category'] . ' | ' . str_replace(['|', "\n"], ['/', ' '], $motif) . ' | '
+                . ($r['width'] ? (int) $r['width'] . '×' . (int) $r['height'] : '-') . ' | ' . (int) $r['featured'] . ' | ' . (int) $r['in_body'] . " |\n";
+        }
+        return rtrim($md);
+    }
+
+    /** @return list<array> images in LIBRARY_CATEGORIES with use counts (featured, in bodies), least used first */
+    public static function libraryImages(): array
+    {
+        $db = Database::connection();
+        $in = implode(',', array_fill(0, count(self::LIBRARY_CATEGORIES), '?'));
+        $q = $db->prepare("SELECT m.id, m.path, m.alt, m.title, m.original_name, m.width, m.height, mc.name AS category,
+                                  (SELECT COUNT(*) FROM content c WHERE c.featured_media_id = m.id) AS featured
+                           FROM media m JOIN media_categories mc ON mc.id = m.category_id
+                           WHERE mc.slug IN ({$in}) AND m.kind = 'image' ORDER BY mc.sort_order, m.id");
+        $q->execute(self::LIBRARY_CATEGORIES);
+        $rows = $q->fetchAll();
+        if (!$rows) {
+            return [];
+        }
+        // Use in bodies: data-media-id="ID" or the file path (also its -800w style variants).
+        $byId = $byPath = [];
+        foreach ($rows as $i => $r) {
+            $rows[$i]['in_body'] = 0;
+            $byId[(int) $r['id']] = $i;
+            $byPath[preg_replace('/\.[a-z0-9]+$/i', '', (string) $r['path'])] = $i;
+        }
+        foreach ($db->query('SELECT body FROM content')->fetchAll(\PDO::FETCH_COLUMN) as $body) {
+            $seen = [];
+            if (preg_match_all('/data-media-id="(\d+)"/', (string) $body, $m)) {
+                foreach ($m[1] as $id) {
+                    if (isset($byId[(int) $id])) $seen[$byId[(int) $id]] = true;
+                }
+            }
+            if (preg_match_all('#(/uploads/[^"\'\s)]+?)(?:-\d+w)?\.[a-z0-9]+#i', (string) $body, $m)) {
+                foreach ($m[1] as $p) {
+                    if (isset($byPath[$p])) $seen[$byPath[$p]] = true;
+                }
+            }
+            foreach (array_keys($seen) as $i) {
+                $rows[$i]['in_body']++;
+            }
+        }
+        usort($rows, fn($a, $b) => [$a['category'] === 'Ikone', (int) $a['featured'] + (int) $a['in_body'], (int) $a['id']]
+                                   <=> [$b['category'] === 'Ikone', (int) $b['featured'] + (int) $b['in_body'], (int) $b['id']]);
+        return $rows;
     }
 
     /** @return list<array> categories the API may use */
@@ -243,7 +315,7 @@ TXT;
         $out = [
             ['syntax' => '{icon:name 24}', 'description' => 'Inline icon from the icon set (sizes 16, 20, 24, 32, 40, 48). Find names with GET /api/v1/icons?q=.'],
             ['syntax' => '{{market:value BTC 0}}', 'description' => 'Live market value (keys BTC, GOLD, SP500, FG, VIX, BTCD; optional decimals). Derived: BTC.sma200, BTC.ratio200, BTC.chg30.'],
-            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno or all; 1-12 items). On its own line.'],
+            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno, druzbena-omrezja or all; 1-12 items). On its own line.'],
             ['syntax' => '{{market:date BTC}}', 'description' => 'Date of the latest market value.'],
             ['syntax' => '{{market:source BTC}}', 'description' => 'Source name of a market series (for captions).'],
             ['syntax' => '{{market:table BTC,GOLD 1y indeks}}', 'description' => 'Data table for a chart (period 1m, 3m, 6m, 1y, 3y, 5y; "indeks" = rebased to 100). Put it inside figure.chart, see the Charts section.'],

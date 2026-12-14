@@ -606,6 +606,18 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .share .share-list a, .share .share-list button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--inc-line); border-radius: var(--inc-radius); background: var(--inc-white); color: var(--inc-slate); cursor: pointer; text-decoration: none; transition: border-color .15s, background-color .15s, color .15s; }
 .share .share-list a:hover, .share .share-list button:hover { border-color: var(--inc-gold); background: var(--inc-cream); color: var(--inc-ink); }
 .share .share-list svg { width: 20px; height: 20px; }
+/* Article feedback: like / dislike above the share box, same eyebrow label and 44 px squares (counts only in the admin) */
+.feedback { max-width: var(--inc-prose); margin: var(--inc-space-7) auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.feedback[hidden] { display: none; }
+.feedback + .share { margin-top: var(--inc-space-4); }
+.feedback .feedback-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--inc-slate); }
+.feedback .feedback-buttons { display: flex; gap: 8px; }
+.feedback button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--inc-line); border-radius: var(--inc-radius); background: var(--inc-white); color: var(--inc-slate); cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.feedback button:hover { border-color: var(--inc-gold); background: var(--inc-cream); color: var(--inc-ink); }
+.feedback button[aria-pressed="true"] { border-color: var(--inc-gold); background: var(--inc-gold); color: var(--inc-white); }
+.feedback button svg { width: 20px; height: 20px; }
+.feedback .feedback-thanks { margin: 0; font-size: 14px; color: var(--inc-slate); }
+.feedback .feedback-thanks:empty { display: none; }
 .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; gap: var(--inc-space-6); margin: var(--inc-space-5) 0; } /* each card as tall as its text */
 .post-card { display: flex; flex-direction: column; background: var(--inc-white); border: 1px solid var(--inc-line-soft); }
 .post-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
@@ -992,7 +1004,7 @@ table[data-sortable] th[aria-sort="descending"] button::after { content: "↓"; 
     .footer-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .site-header-inner, .site-logo img, .btn, .btn::after, .faq-item > summary::after, .content a.link-arrow::after, .share .share-list a, .share .share-list button, .content .author-links a { transition: none; }
+    .site-header-inner, .site-logo img, .btn, .btn::after, .faq-item > summary::after, .content a.link-arrow::after, .share .share-list a, .share .share-list button, .feedback button, .content .author-links a { transition: none; }
     .skeleton, .toast { animation: none; }
 }
 @media (max-width: 560px) { .content .card { padding: var(--inc-space-5); } .content .metrics > div { padding: 12px 10px; } .content .metrics dt { font-size: 11px; letter-spacing: .06em; } }

@@ -18,6 +18,12 @@
     <?php if (!$log): ?>
         <div class="empty">No 404s recorded<?= $showIgnored ? ' in ignored' : '' ?>. 🎉</div>
     <?php else: ?>
+    <form method="post" action="<?= View::e($base) ?>404/blacklist" id="nf-blacklist" hidden>
+        <?= Csrf::field() ?>
+        <input type="hidden" name="path" value="">
+        <input type="hidden" name="ignored" value="<?= $showIgnored ? '1' : '0' ?>">
+    </form>
+    <p class="help">Click a path to see its latest hits: time, IP address and browser. An address that only scans for weak spots can be added to the blacklist (403 on the whole site; undo in Settings → IPs). Hits with IP addresses are kept <?= \App\Core\NotFoundLogger::HIT_DAYS ?> days.</p>
     <form method="post" action="<?= View::e($base) ?>404/log">
         <?= Csrf::field() ?>
         <input type="hidden" name="ignored" value="<?= $showIgnored ? '1' : '0' ?>">
@@ -37,12 +43,13 @@
             <?php foreach ($log as $r): ?>
                 <tr>
                     <td><input type="checkbox" name="ids[]" value="<?= (int) $r['id'] ?>"></td>
-                    <td class="mono small break"><?= View::e($r['path']) ?></td>
+                    <td class="mono small break"><button type="button" class="nf-toggle" aria-expanded="false" aria-controls="nf-hits-<?= (int) $r['id'] ?>" data-hits="<?= View::e($base) ?>404/<?= (int) $r['id'] ?>/hits"><?= View::e($r['path']) ?></button></td>
                     <td><strong><?= Format::number((int) $r['hits']) ?></strong></td>
                     <td class="small"><?= View::e(Format::date($r['last_seen_at'], true)) ?></td>
                     <td class="small break muted" title="<?= View::e($r['last_agent']) ?>"><?= View::e($r['last_referrer'] ?: '-') ?></td>
                     <td class="actions"><a href="?tab=redirects&amp;source=<?= View::e(urlencode($r['path'])) ?>#redirect-form">Redirect →</a></td>
                 </tr>
+                <tr class="nf-hits" id="nf-hits-<?= (int) $r['id'] ?>" hidden><td></td><td colspan="5"><div class="nf-hits-body"></div></td></tr>
             <?php endforeach; ?>
             </tbody>
         </table>

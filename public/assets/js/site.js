@@ -401,6 +401,33 @@ $$('[data-copy-link]').forEach((b) => b.addEventListener('click', () => {
     navigator.clipboard.writeText(location.href).then(() => toast('Povezava je kopirana.'));
 }));
 
+/* ---------- Article feedback: like / dislike (counts only in the admin) ----------
+ * No cookie: the browser keeps its own votes in localStorage (inc_votes, needed to show the chosen button);
+ * the server allows one vote per article and visitor per day. Clicking the chosen button again takes the vote back.
+ */
+$$('[data-vote]').forEach((box) => {
+    if (!window.fetch || cfg.preview) return;
+    const id = box.dataset.vote;
+    const read = () => { try { return JSON.parse(localStorage.getItem('inc_votes') || '{}') || {}; } catch (e) { return {}; } };
+    const write = (all) => { try { localStorage.setItem('inc_votes', JSON.stringify(all)); } catch (e) { /* private mode */ } };
+    const buttons = $$('[data-vote-value]', box);
+    const thanks = $('.feedback-thanks', box);
+    const show = (v) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.voteValue === v)));
+    show(+read()[id] || 0);
+    box.hidden = false;
+    buttons.forEach((b) => b.addEventListener('click', () => {
+        const all = read();
+        const v = +all[id] === +b.dataset.voteValue ? 0 : +b.dataset.voteValue;
+        if (v) all[id] = v; else delete all[id];
+        write(all);
+        show(v);
+        thanks.textContent = v ? 'Hvala za vaš odziv.' : 'Odziv je preklican.';
+        fetch('/stats/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'same-origin',
+            body: JSON.stringify({ c: +id, v, wd: navigator.webdriver ? 1 : 0 }) }).catch(() => {});
+        track('article_feedback', { value: v === 1 ? 'like' : v === -1 ? 'dislike' : 'removed' });
+    }));
+});
+
 /* ---------- Charts: load ApexCharts + brand theme only when a chart exists ---------- */
 /* Calculators (.calc) draw charts too, so calc.js loads after charts.js. */
 if ($('.chart, .calc')) {

@@ -53,7 +53,8 @@ final class ContentController extends AdminController
 
         $this->render('content/index', [
             'title' => 'Content',
-            'items' => $s->fetchAll(),
+            'items' => $items = $s->fetchAll(),
+            'votes' => \App\Cms\Votes::counts(array_column($items, 'id')),
             'categories' => $categories,
             'filters' => ['category' => $cat, 'status' => $status, 'q' => $q],
             'page' => $page,
@@ -98,6 +99,7 @@ final class ContentController extends AdminController
             'authors' => \App\Cms\Authors::options(),
             'profileOf' => $item['id'] ? \App\Cms\Authors::forProfile((int) $item['id']) : null,
             'review' => $this->review($item),
+            'votes' => $item['id'] ? (\App\Cms\Votes::counts([(int) $item['id']])[(int) $item['id']] ?? ['likes' => 0, 'dislikes' => 0]) : null,
             'proposal' => $this->proposal($item),
         ]);
     }

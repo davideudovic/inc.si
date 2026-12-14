@@ -19,14 +19,22 @@ final class StatsController extends AdminController
         exit;
     }
 
+    /** Statistics → Visitors: the latest 100 sessions with their pages. */
+    public function visitors(): void
+    {
+        $this->render('stats/visitors', ['title' => 'Visitors', 'sessions' => Stats::sessions(100)]);
+    }
+
     public function index(): void
     {
         $period = array_key_exists($p = (string) ($_GET['period'] ?? ''), Stats::PERIODS) ? $p : '30d';
         $days = Stats::PERIODS[$period][0];
+        $day = Stats::singleDay($period);
         $this->render('stats/index', [
-            'title' => 'Statistics', 'period' => $period,
+            'title' => 'Statistics', 'period' => $period, 'day' => $day,
             'summary' => Stats::summary($period),
-            'chart' => $days && $days <= 90 ? Stats::daily($days) : Stats::daily(min(365, max(30, $days ?: 365))),
+            'chart' => $day ? Stats::hourly($day) : ($days <= 90 && $days ? Stats::daily($days) : Stats::daily(min(365, max(30, $days ?: 365)))),
+            'votes' => \App\Cms\Votes::top($period),
             'pages' => Stats::topPages($period, 30),
             'sources' => Stats::sources($period),
             'referrers' => Stats::referrers($period),

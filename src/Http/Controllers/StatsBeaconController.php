@@ -7,7 +7,7 @@ use App\Cms\Stats;
 use App\Core\Auth;
 use App\Core\Session;
 
-/** Public endpoints the page script calls: POST /stats/hit (a view) and POST /stats/time (time on the page). */
+/** Public endpoints the page script calls: POST /stats/hit (a view), POST /stats/time (time on the page), POST /stats/vote (like / dislike). */
 final class StatsBeaconController
 {
     public function hit(): void
@@ -40,6 +40,24 @@ final class StatsBeaconController
             try {
                 Stats::engaged((int) ($in['v'] ?? 0), (string) ($in['t'] ?? ''), (int) ($in['ms'] ?? 0));
             } catch (\Throwable) {
+            }
+        }
+        http_response_code(204);
+        exit;
+    }
+
+    /** Like / dislike under an article: {c: content id, v: 1 | -1 | 0}. Admins and Notrack offices are accepted but not counted. */
+    public function vote(): void
+    {
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+        $in = json_decode(file_get_contents('php://input') ?: '', true);
+        if (is_array($in) && empty($in['wd']) && $this->sameSite() && !$this->isAdmin() && !\App\Core\IpRules::isNoTrack()) {
+            try {
+                \App\Cms\Votes::record((int) ($in['c'] ?? 0), (int) ($in['v'] ?? 9), (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+                    (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), (string) ($_SERVER['HTTP_HOST'] ?? ''));
+            } catch (\Throwable) {
+                // feedback never breaks the page
             }
         }
         http_response_code(204);

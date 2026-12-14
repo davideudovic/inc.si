@@ -449,3 +449,29 @@ form:not(:has(input[name="flow"][value="email"]:checked)) :is(.flow-email, .flow
 .form-item > summary strong { font-size: 15px; color: var(--brand); }
 .form-item > summary .form-item-meta { margin-left: auto; color: var(--muted); font-size: 13px; }
 .form-item-body { padding: 0 18px 16px; border-top: 1px solid var(--line); }
+
+/* 404 & Redirects: path opens its latest hits in the row below */
+.nf-toggle { all: unset; cursor: pointer; color: var(--brand); text-decoration: underline dotted; text-underline-offset: 3px; word-break: break-all; }
+.nf-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.nf-toggle::before { content: "▸ "; display: inline-block; transition: transform .2s; text-decoration: none; }
+.nf-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+.table tr.nf-hits:hover { background: none; }
+.table tr.nf-hits > td { background: #FAFBFB; padding-top: 0; }
+.nf-hits-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
+.nf-hits-body > * { overflow: hidden; min-height: 0; }
+.nf-hits-body.is-open { grid-template-rows: 1fr; }
+.nf-hits-body.is-open > * { margin-top: 10px; }
+.hits-table th, .hits-table td { padding: 6px 10px; }
+.hits-table td.break { max-width: 320px; }
+@media (prefers-reduced-motion: reduce) { .nf-hits-body, .nf-toggle::before { transition: none; } }
+
+/* Statistics → Visitors: sessions with their pages */
+.sessions-table td { vertical-align: top; }
+.session-pages > summary { margin: 0; font-weight: 400; color: var(--text, inherit); }
+.session-pages ol { margin: 8px 0 0; padding-left: 20px; }
+.session-pages li { margin: 4px 0; }
+.session-pages li .mono { display: block; font-size: 12px; }
+
+/* Reader feedback (likes / dislikes) */
+.vote-counts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 6px 0; }
+.vote-counts > span { display: inline-flex; align-items: center; gap: 4px; }

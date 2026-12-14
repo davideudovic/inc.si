@@ -4,7 +4,7 @@ declare(strict_types=1);
  * Scheduled jobs. Run every 5 minutes on the server:
  *   *\/5 * * * *  php /path/to/inc.si/bin/cron.php >/dev/null 2>&1
  * DDEV: runs inside the web container (.ddev/config.yaml web_extra_daemons: cron loop).
- * Jobs: refresh live market data every 3 h (App\Cms\MarketData); hourly OAuth cleanup (MCP connections); retry form submissions for the central lead system.
+ * Jobs: refresh live market data every 3 h (App\Cms\MarketData); hourly OAuth cleanup (MCP connections) and 404 hits older than 30 days; retry form submissions for the central lead system.
  */
 define('BASE_PATH', dirname(__DIR__));
 require BASE_PATH . '/vendor/autoload.php';
@@ -24,5 +24,6 @@ if (array_sum($w) > 0) {
 }
 if ((int) gmdate('i') < 5) {
     App\Cms\OAuth::cleanup(); // hourly: expired MCP connection codes and tokens
+    App\Core\NotFoundLogger::purgeHits(); // hourly: 404 hits (IP addresses) older than 30 days
 }
 App\Core\Settings::save(['cron_last_run' => gmdate('Y-m-d H:i:s')]);

@@ -21,6 +21,14 @@ $authorUrl = $discreet ? null : ($item['author_url'] ?? null); // discreet autho
         <nav class="toc" aria-label="Vsebina članka"><p>Vsebina</p><ol><?php foreach ($toc as $h): ?><li><a href="#<?= View::e($h['id']) ?>"><?= View::e($h['text']) ?></a></li><?php endforeach; ?></ol></nav>
     <?php endif; ?>
     <div class="prose"><?= $body ?></div>
+    <div class="feedback" data-vote="<?= (int) $item['id'] ?>" hidden>
+        <p class="feedback-label" id="feedback-label">Vam je bil članek všeč?</p>
+        <div class="feedback-buttons" role="group" aria-labelledby="feedback-label">
+            <button type="button" data-vote-value="1" aria-pressed="false" aria-label="Všeč mi je" title="Všeč mi je"><?= Icons::svg('thumb-up', 20) ?></button>
+            <button type="button" data-vote-value="-1" aria-pressed="false" aria-label="Ni mi všeč" title="Ni mi všeč"><?= Icons::svg('thumb-down', 20) ?></button>
+        </div>
+        <p class="feedback-thanks" role="status" aria-live="polite"></p>
+    </div>
     <div class="share">
         <p class="share-label" id="share-label">Deli članek</p>
         <ul class="share-list" aria-labelledby="share-label">

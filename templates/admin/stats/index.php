@@ -10,7 +10,8 @@ $sum = static fn(array $rows, string $k) => array_sum(array_map('intval', array_
         <?php endforeach; ?>
     </nav>
 </div>
-<p class="muted small">People only: bots are counted separately at the bottom. No cookies are used for counting, so a visitor is recognised for one day
+<?php $statsTab = 'overview'; include __DIR__ . '/_tabs.php'; ?>
+<p class="muted small"><?php if ($day): ?><strong><?= View::e(date('j. n. Y', strtotime($day))) ?><?= $period === 'today' ? ', so far' : '' ?>.</strong> <?php endif; ?>People only: bots are counted separately at the bottom. No cookies are used for counting, so a visitor is recognised for one day
     (someone who comes on three days counts as three visitors). Signed-in admin users are not counted.</p>
 
 <div class="stats-row">
@@ -23,8 +24,8 @@ $sum = static fn(array $rows, string $k) => array_sum(array_map('intval', array_
 </div>
 
 <div class="card stats-card">
-    <h2>Per day<?= Stats::PERIODS[$period][0] > 90 || !Stats::PERIODS[$period][0] ? ', last ' . count($chart) . ' days' : '' ?></h2>
-    <?php $chartDays = $chart; include __DIR__ . '/_chart.php'; ?>
+    <h2><?= $day ? 'Per hour' : 'Per day' . (Stats::PERIODS[$period][0] > 90 || !Stats::PERIODS[$period][0] ? ', last ' . count($chart) . ' days' : '') ?></h2>
+    <?php $chartDays = $chart; $chartHourly = (bool) $day; include __DIR__ . '/_chart.php'; ?>
 </div>
 
 <div class="card" id="pages">
@@ -43,6 +44,24 @@ $sum = static fn(array $rows, string $k) => array_sum(array_map('intval', array_
         </tbody>
     </table>
     <?php endif; ?>
+</div>
+
+<div class="card" id="feedback">
+    <h2>Reader feedback</h2>
+    <?php if (!$votes): ?><p class="muted">No likes or dislikes under articles in this period.</p><?php else: ?>
+    <table class="table">
+        <thead><tr><th>Article</th><th>Author</th><th class="num">Likes</th><th class="num">Dislikes</th><th class="num">Liked</th></tr></thead>
+        <tbody>
+        <?php foreach ($votes as $v): ?>
+            <tr><td><a href="<?= View::e($base) ?>content/<?= (int) $v['id'] ?>/edit/"><?= View::e($v['title']) ?></a><br><a class="mono small muted" href="<?= View::e($v['path']) ?>" target="_blank" rel="noopener"><?= View::e($v['path']) ?></a></td>
+                <td class="small"><?= View::e((string) ($v['author'] ?? '-')) ?></td>
+                <td class="num"><?= Format::number((int) $v['likes']) ?></td><td class="num"><?= Format::number((int) $v['dislikes']) ?></td>
+                <td class="num"><?= \App\Cms\Votes::share((int) $v['likes'], (int) $v['dislikes']) ?></td></tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <?php endif; ?>
+    <p class="help">Buttons "Vam je bil članek všeč?" under every article. One vote per reader, article and day; readers don't see the counts.</p>
 </div>
 
 <div class="grid-2 align-start">

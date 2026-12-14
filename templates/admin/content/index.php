@@ -24,7 +24,7 @@
     <div class="empty">No content yet. <a href="<?= View::e($base) ?>content/new/">Create the first page</a>.</div>
 <?php else: ?>
 <table class="table content-list">
-    <thead><tr><th>Image</th><th>Title</th><th>Author</th><?php if (!$filters['category']): ?><th>Category</th><?php endif; ?><th>Status</th><th>SEO</th><th>Created</th><th>Updated</th><th></th></tr></thead>
+    <thead><tr><th>Image</th><th>Title</th><th>Author</th><?php if (!$filters['category']): ?><th>Category</th><?php endif; ?><th>Status</th><th>SEO</th><th title="Reader feedback under articles: likes / dislikes">Feedback</th><th>Created</th><th>Updated</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($items as $i):
         $noindex = $i['robots'] === 'noindex' || ($i['robots'] === 'inherit' && $i['cat_noindex']);
@@ -47,6 +47,7 @@
                 <?php elseif ($seoMissing): ?><span class="badge badge-warn" title="Missing: <?= View::e(implode(', ', $seoMissing)) ?>">Needs work</span>
                 <?php else: ?><span class="badge badge-success">OK</span><?php endif; ?>
             </td>
+            <td class="small nowrap"><?php $v = $votes[(int) $i['id']] ?? null; if ($v): ?><span title="Likes"><?= Icons::svg('thumb-up', 14) ?> <?= (int) $v['likes'] ?></span> <span class="muted" title="Dislikes"><?= Icons::svg('thumb-down', 14) ?> <?= (int) $v['dislikes'] ?></span><?php else: ?><span class="muted">-</span><?php endif; ?></td>
             <?php foreach (['created_at', 'updated_at'] as $col): ?>
             <td class="small content-date"><?= View::e(Format::date($i[$col])) ?><br><span class="muted"><?= View::e(substr(Format::date($i[$col], true), strlen(Format::date($i[$col])) + 1)) ?></span></td>
             <?php endforeach; ?>

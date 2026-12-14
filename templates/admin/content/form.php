@@ -205,6 +205,15 @@ if ($item['published_at']) {
                 <?php $fieldName = 'featured_media_id'; $media = $featured; $fieldHelp = 'Used for social sharing (Open Graph) and listings.';
                 include __DIR__ . '/../partials/media-field.php'; ?>
             </div>
+            <?php if ($votes !== null && ($votes['likes'] || $votes['dislikes'] || !empty(array_filter($categories, fn($c) => (int) $c['id'] === (int) $item['category_id'] && !empty($c['show_date']))))): ?>
+            <div class="card">
+                <span class="label">Reader feedback</span>
+                <p class="vote-counts"><span title="Likes"><?= \App\Core\Icons::svg('thumb-up', 18) ?> <strong><?= (int) $votes['likes'] ?></strong></span>
+                    <span title="Dislikes"><?= \App\Core\Icons::svg('thumb-down', 18) ?> <strong><?= (int) $votes['dislikes'] ?></strong></span>
+                    <span class="muted small"><?= ($votes['likes'] + $votes['dislikes']) ? \App\Cms\Votes::share((int) $votes['likes'], (int) $votes['dislikes']) . ' liked' : 'No votes yet' ?></span></p>
+                <p class="help">Buttons under the article ("Vam je bil članek všeč?"). One vote per reader and day; readers don't see the counts.</p>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 </form>

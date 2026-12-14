@@ -39,6 +39,34 @@ $$('[data-check-all]').forEach((cb) => {
     bulkBoxes(form).forEach((c) => c.addEventListener('change', sync));
 });
 
+/* ---------- 404 & Redirects: click a path to slide open its latest hits (time, IP, browser) ---------- */
+$$('.nf-toggle').forEach((btn) => btn.addEventListener('click', async () => {
+    const row = document.getElementById(btn.getAttribute('aria-controls'));
+    const body = row && $('.nf-hits-body', row);
+    if (!body) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    if (!open) { body.classList.remove('is-open'); setTimeout(() => { if (btn.getAttribute('aria-expanded') === 'false') row.hidden = true; }, 200); return; }
+    row.hidden = false;
+    if (!body.dataset.loaded) {
+        body.innerHTML = '<p class="muted small">Loading…</p>';
+        try {
+            const r = await fetch(btn.dataset.hits, { credentials: 'same-origin' });
+            body.innerHTML = r.ok ? await r.text() : '<p class="muted small">Could not load the hits. Reload the page and try again.</p>';
+            if (r.ok) body.dataset.loaded = '1';
+        } catch (e) { body.innerHTML = '<p class="muted small">Could not load the hits. Reload the page and try again.</p>'; }
+    }
+    requestAnimationFrame(() => body.classList.add('is-open'));
+}));
+/* "Add to blacklist" buttons submit form#nf-blacklist (they live inside the bulk form, so no nested forms) */
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-blacklist]');
+    if (!b) return;
+    if (!confirm(`Blacklist ${b.value}? This address will get 403 on the whole site, admin and API included.`)) { e.preventDefault(); return; }
+    const f = document.getElementById('nf-blacklist');
+    if (f) f.elements.path.value = b.dataset.blacklist;
+});
+
 /* ---------- Media picker modal ---------- */
 const Picker = {
     open({ kind = '', insert = false, onSelect }) {
@@ -556,7 +584,7 @@ $$('[data-role-select]').forEach((sel) => {
                 chart: { type: 'area', height: 300, toolbar: { show: false }, zoom: { enabled: false }, fontFamily: 'inherit', animations: { enabled: false } },
                 series: [{ name: 'Page views', data: d.views }, { name: 'Visitors', data: d.visitors }],
                 xaxis: { categories: d.days, type: 'category', tickAmount: Math.min(10, d.days.length),
-                         labels: { rotate: 0, formatter: (v) => { if (!v) return ''; const [y, m, dd] = String(v).split('-'); return `${+dd}. ${+m}.`; } } },
+                         labels: { rotate: 0, formatter: (v) => { if (!v) return ''; if (d.hourly) return `${+v}h`; const [y, m, dd] = String(v).split('-'); return `${+dd}. ${+m}.`; } } },
                 yaxis: { min: 0, forceNiceScale: true, labels: { formatter: (v) => nf.format(Math.round(v)) } },
                 colors: ['#4D6070', '#B08A2A'],
                 stroke: { width: [2, 2], curve: 'straight', dashArray: [0, 4] },
@@ -564,7 +592,7 @@ $$('[data-role-select]').forEach((sel) => {
                 dataLabels: { enabled: false },
                 grid: { borderColor: '#E8ECEF', strokeDashArray: 3 },
                 legend: { position: 'top', horizontalAlign: 'left' },
-                tooltip: { shared: true, x: { formatter: (v, o) => { const s = d.days[o.dataPointIndex] || ''; const [y, m, dd] = s.split('-'); return s ? `${+dd}. ${+m}. ${y}` : ''; } },
+                tooltip: { shared: true, x: { formatter: (v, o) => { const s = d.days[o.dataPointIndex] || ''; if (d.hourly) return s ? `${s}:00-${s}:59` : ''; const [y, m, dd] = s.split('-'); return s ? `${+dd}. ${+m}. ${y}` : ''; } },
                            y: { formatter: (v) => nf.format(v) } },
             }).render();
         });

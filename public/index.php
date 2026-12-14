@@ -81,6 +81,8 @@ $r->post("{$a}/media/{id}/delete",  fn($id) => (new C\MediaController())->delete
 
 $r->get("{$a}/404/",                         fn() => (new C\NotFoundController())->index());
 $r->post("{$a}/404/log",                     fn() => (new C\NotFoundController())->logAction());
+$r->get("{$a}/404/{id}/hits",                fn($id) => (new C\NotFoundController())->hits((int) $id));
+$r->post("{$a}/404/blacklist",               fn() => (new C\NotFoundController())->blacklist());
 $r->post("{$a}/404/redirects/save",          fn() => (new C\NotFoundController())->saveRedirect());
 $r->post("{$a}/404/redirects/{id}/delete",   fn($id) => (new C\NotFoundController())->deleteRedirect($id));
 
@@ -132,8 +134,10 @@ $r->post("{$a}/settings/test-email", fn() => (new C\SettingsController())->testE
 // ---- Own statistics: the page script reports views and time on page ----
 $r->post('/stats/hit',  fn() => (new C\StatsBeaconController())->hit());
 $r->post('/stats/time', fn() => (new C\StatsBeaconController())->time());
+$r->post('/stats/vote', fn() => (new C\StatsBeaconController())->vote());
 $r->get("{$a}/stats/",  fn() => (new C\StatsController())->index());
 $r->get("{$a}/stats/active.json", fn() => (new C\StatsController())->active());
+$r->get("{$a}/stats/visitors/", fn() => (new C\StatsController())->visitors());
 
 // ---- MCP connector for Claude.ai / ChatGPT (OAuth binds the connection to an API key) ----
 $mcp = fn() => (new C\McpController())->handle();
