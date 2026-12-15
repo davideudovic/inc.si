@@ -610,7 +610,11 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .feedback { max-width: var(--inc-prose); margin: var(--inc-space-7) auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .feedback[hidden] { display: none; }
 .feedback + .share { margin-top: var(--inc-space-4); }
-.feedback .feedback-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--inc-slate); }
+/* Label is a sentence that leads into the icons (question + "Sporočite avtorju:"), on one line with them; on phones above them */
+.feedback .feedback-label { margin: 0; font-size: 16px; line-height: 1.4; color: var(--inc-slate); }
+.feedback .feedback-label strong { font-weight: 600; color: var(--inc-ink); }
+.feedback .feedback-label span { white-space: nowrap; }
+@media (max-width: 560px) { .feedback .feedback-label { flex-basis: 100%; } }
 .feedback .feedback-buttons { display: flex; gap: 8px; }
 .feedback button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--inc-line); border-radius: var(--inc-radius); background: var(--inc-white); color: var(--inc-slate); cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
 .feedback button:hover { border-color: var(--inc-gold); background: var(--inc-cream); color: var(--inc-ink); }

@@ -3,6 +3,7 @@
 
 <nav class="tabs">
     <a href="?tab=log" class="<?= $tab === 'log' ? 'is-active' : '' ?>">Not found (<?= (int) $counts['open404'] ?>)</a>
+    <a href="?tab=ips" class="<?= $tab === 'ips' ? 'is-active' : '' ?>">IP addresses (<?= (int) $counts['ips'] ?>)</a>
     <a href="?tab=redirects" class="<?= $tab === 'redirects' ? 'is-active' : '' ?>">Redirects (<?= (int) $counts['redirects'] ?>)</a>
 </nav>
 
@@ -23,7 +24,7 @@
         <input type="hidden" name="path" value="">
         <input type="hidden" name="ignored" value="<?= $showIgnored ? '1' : '0' ?>">
     </form>
-    <p class="help">Click a path to see its latest hits: time, IP address and browser. An address that only scans for weak spots can be added to the blacklist (403 on the whole site; undo in Settings → IPs). Hits with IP addresses are kept <?= \App\Core\NotFoundLogger::HIT_DAYS ?> days.</p>
+    <p class="help">Click a path to see its latest hits: time, IP address and browser. An address that only scans for weak spots can be added to the blacklist (403 on the whole site; undo in Settings → IPs). Hits with IP addresses are kept <?= \App\Core\NotFoundLogger::HIT_DAYS ?> days. All addresses at once: <a href="?tab=ips">IP addresses</a>.</p>
     <form method="post" action="<?= View::e($base) ?>404/log">
         <?= Csrf::field() ?>
         <input type="hidden" name="ignored" value="<?= $showIgnored ? '1' : '0' ?>">
@@ -54,6 +55,54 @@
             </tbody>
         </table>
     </form>
+    <?php endif; ?>
+
+<?php elseif ($tab === 'ips'): ?>
+    <p class="muted">Addresses that requested URLs that don't exist, in the last <?= \App\Core\NotFoundLogger::HIT_DAYS ?> days, most 404s first. Many different paths in a short time (/wp-admin, /.env, /xmlrpc.php …) usually means a bot scanning for weak spots: add it to the blacklist (403 on the whole site; undo in Settings → IPs). A few hits on old article links are normal visitors.</p>
+    <form class="filters" method="get">
+        <input type="hidden" name="tab" value="ips">
+        <input type="search" name="q" value="<?= View::e($q) ?>" placeholder="Search IP or path">
+        <button class="btn btn-secondary">Apply filter</button>
+    </form>
+
+    <?php if (!$ips): ?>
+        <div class="empty">No 404 hits with an IP address<?= $q !== '' ? ' match the filter' : '' ?>.</div>
+    <?php else: ?>
+    <table class="table nf-ips">
+        <thead><tr><th>IP address</th><th class="num">404s</th><th>URLs requested</th><th>Last seen</th><th>Browser / bot</th><th></th></tr></thead>
+        <tbody>
+        <?php foreach ($ips as $r): $shown = array_slice($r['path_list'], 0, 3); $more = array_slice($r['path_list'], 3); ?>
+            <tr>
+                <td class="mono small nowrap"><?= View::e($r['ip']) ?></td>
+                <td class="num"><strong><?= Format::number((int) $r['hits']) ?></strong></td>
+                <td class="small break">
+                    <?php foreach ($shown as $path): ?><div><?= View::e($path) ?></div><?php endforeach; ?>
+                    <?php if ($more): ?>
+                        <details class="nf-more"><summary><?= count($more) ?> more</summary>
+                            <?php foreach ($more as $path): ?><div><?= View::e($path) ?></div><?php endforeach; ?>
+                        </details>
+                    <?php endif; ?>
+                </td>
+                <td class="small nowrap" title="First: <?= View::e(Format::date($r['first_seen'], true)) ?>"><?= View::e(Format::date($r['last_seen'], true)) ?></td>
+                <td class="small break muted"><?= View::e((string) ($r['last_agent'] ?: '-')) ?></td>
+                <td class="actions nowrap">
+                    <?php if ($r['blocked']): ?><span class="badge badge-danger">Blacklisted</span>
+                    <?php elseif ($r['mine']): ?><span class="badge">Your IP</span>
+                    <?php elseif ($r['notrack']): ?><span class="badge" title="Settings → IPs → Notrack">Office</span>
+                    <?php else: ?>
+                        <form method="post" action="<?= View::e($base) ?>404/blacklist" class="inline" data-confirm="Blacklist <?= View::e($r['ip']) ?>? It will get 403 on the whole site.">
+                            <?= Csrf::field() ?>
+                            <input type="hidden" name="ip" value="<?= View::e($r['ip']) ?>">
+                            <input type="hidden" name="path" value="<?= View::e($r['path_list'][0] ?? '') ?>">
+                            <input type="hidden" name="back" value="ips">
+                            <button class="btn-link danger">Add to blacklist</button>
+                        </form>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
     <?php endif; ?>
 
 <?php else: ?>

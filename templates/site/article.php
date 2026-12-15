@@ -22,7 +22,7 @@ $authorUrl = $discreet ? null : ($item['author_url'] ?? null); // discreet autho
     <?php endif; ?>
     <div class="prose"><?= $body ?></div>
     <div class="feedback" data-vote="<?= (int) $item['id'] ?>" hidden>
-        <p class="feedback-label" id="feedback-label">Vam je bil članek všeč?</p>
+        <p class="feedback-label" id="feedback-label"><strong>Vam je bil članek všeč?</strong> <span>Sporočite avtorju:</span></p>
         <div class="feedback-buttons" role="group" aria-labelledby="feedback-label">
             <button type="button" data-vote-value="1" aria-pressed="false" aria-label="Všeč mi je" title="Všeč mi je"><?= Icons::svg('thumb-up', 20) ?></button>
             <button type="button" data-vote-value="-1" aria-pressed="false" aria-label="Ni mi všeč" title="Ni mi všeč"><?= Icons::svg('thumb-down', 20) ?></button>

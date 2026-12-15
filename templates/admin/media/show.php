@@ -72,6 +72,15 @@
                 <dt>Uploaded</dt><dd><?= View::e(Format::date($m['created_at'], true)) ?></dd>
             </dl>
         </div>
+        <form class="card" method="post" enctype="multipart/form-data" action="<?= View::e($base) ?>media/<?= (int) $m['id'] ?>/replace"
+              data-confirm="Replace this file everywhere it is used? The old file is deleted.">
+            <?= Csrf::field() ?>
+            <label class="field"><span>Replace file</span>
+                <input type="file" name="file" required accept="<?= $m['kind'] === 'image' ? 'image/jpeg,image/png,image/webp,image/gif,image/avif' : ($m['kind'] === 'document' ? 'application/pdf' : 'video/mp4,video/webm') ?>">
+                <p class="help">Same item, new file: alt text, category and every place it is used stay (pages, featured image, author photo). The file gets a new URL, so visitors see the change at once.</p>
+            </label>
+            <button class="btn btn-secondary">Replace file</button>
+        </form>
         <form method="post" action="<?= View::e($base) ?>media/<?= (int) $m['id'] ?>/delete"
               data-confirm="<?= $usage ? 'This file is used in ' . count($usage) . ' place(s) - those will show a broken image. Delete anyway?' : 'Delete this file?' ?>">
             <?= Csrf::field() ?>

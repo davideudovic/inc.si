@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.37.0",
+  "version": "1.38.0",
   "updated": "2026-12-14",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -522,7 +522,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.37.0 · 14. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.38.0 · 15. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1691,7 +1691,7 @@ body.ds { background: var(--inc-surface); }
     <p>Every item in a category with "Show publish date" (Izobraževalno, Novice) uses this layout automatically. You write the title, the excerpt (shown as the lead), the featured image and the body. The CMS adds author · date · reading time, a table of contents (3 or more H2s; each H2 gets an anchor), the feedback buttons, the share box, an author box, 3 related articles and <code>Article</code> structured data. Body text is set at 18px in a 680px column. The featured image sits in the same 680px column, in its natural proportions (never cropped or stretched); upload it at least 1360px wide so it stays sharp on high-resolution screens.</p>
     <p><span class="ds-tag">.article-layout</span><span class="ds-tag">aside.article-aside</span><span class="ds-tag">.aside-card</span> <strong>Article sidebar.</strong> Rendered by the CMS beside every article from the system template Templates → <em>Article sidebar</em> (switch it off there to remove it everywhere). From 1100 px it is a 300 px right column that sticks under the header while reading; a sidebar taller than the window first scrolls to its end, then sticks. Below 1100 px it sits under the article (two cards side by side from 640 px). Content: an invitation to the free consultation (<code>/posvet</code>, image <em>posvet-ekipa</em>, button tracked as <code>cta</code>) and the newsletter via <code>{{block:newsletter}}</code> (the same form and consent as in the footer; image <em>izobrazevalni-vecer-za-vlagatelje</em>). Each card: <code>div.aside-card</code> &gt; image + <code>div.aside-card-body</code>. On desktop the cards are compact: lower images, the newsletter paragraph is hidden.</p>
     <p><span class="ds-tag">.share</span><span class="ds-tag">p.share-label</span><span class="ds-tag">ul.share-list</span> <strong>Share box.</strong> Rendered by the CMS under every article. Label "Deli članek" in eyebrow style, then icons (Tabler, 20 px: LinkedIn, Facebook, X, e-mail, copy link) in 44 × 44 px squares with a <code>--inc-line</code> border; on hover a gold border and cream background. Set apart from the text by space only, no lines. Each icon has an <code>aria-label</code> and a <code>title</code>; copying the link is confirmed with a toast. No tracking scripts and no share counters.</p>
-    <p><span class="ds-tag">.feedback</span><span class="ds-tag">p.feedback-label</span><span class="ds-tag">.feedback-buttons</span><span class="ds-tag">p.feedback-thanks</span> <strong>Article feedback.</strong> Rendered by the CMS above the share box. Label "Vam je bil članek všeč?" in eyebrow style, then two 44 × 44 px squares like the share icons (Tabler <code>thumb-up</code> / <code>thumb-down</code>, 20 px, <code>aria-pressed</code>); the chosen one is filled gold with a white icon. "Hvala za vaš odziv." confirms the vote in a live region; clicking the chosen button again takes the vote back. Readers never see counts: they are shown only in the admin (content list, edit page, Statistics). Hidden until the page script runs. No cookie: the browser remembers its votes in localStorage (<code>inc_votes</code>).</p>
+    <p><span class="ds-tag">.feedback</span><span class="ds-tag">p.feedback-label</span><span class="ds-tag">.feedback-buttons</span><span class="ds-tag">p.feedback-thanks</span> <strong>Article feedback.</strong> Rendered by the CMS above the share box. Label is a sentence that leads into the buttons: <strong>"Vam je bil članek všeč?"</strong> (16 px, semibold, ink) + "Sporočite avtorju:" (regular, slate, never split), on one line with the buttons; under 560 px the label takes its own line above them. Then two 44 × 44 px squares like the share icons (Tabler <code>thumb-up</code> / <code>thumb-down</code>, 20 px, <code>aria-pressed</code>); the chosen one is filled gold with a white icon. "Hvala za vaš odziv." confirms the vote in a live region; clicking the chosen button again takes the vote back. Readers never see counts: they are shown only in the admin (content list, edit page, Statistics). Hidden until the page script runs. No cookie: the browser remembers its votes in localStorage (<code>inc_votes</code>).</p>
     <h3>Elements inside an article body</h3>
     <div class="ds-example"><div class="ds-preview content"><div class="prose" style="margin:0">
 <p>Kriptosredstva so v Sloveniji za fizične osebe praviloma neobdavčena, če trgovanje ne predstavlja dejavnosti.<sup><a href="#fn1" id="r1">1</a></sup></p>
@@ -1852,6 +1852,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.38.0</th><td>15. 12. 2026</td><td>Article feedback label is a sentence: "Vam je bil članek všeč? Sporočite avtorju:" (no longer eyebrow style), on one line with the buttons, above them on phones.</td></tr>
         <tr><th>1.37.0</th><td>14. 12. 2026</td><td>Article feedback (<code>.feedback</code>): like / dislike buttons above the share box, counts only in the admin.</td></tr>
         <tr><th>1.36.0</th><td>13. 12. 2026</td><td>Phones and tablets (up to 960 px): no phone icon in the header, the number is in the menu panel. Breadcrumbs centred (in articles over the article column) with less space around them, ending at the parent page on every screen (the H1 follows; a trail of only "Domov" is not shown). Phones (up to 640 px): in articles author · date · reading time are on one line on a tinted strip. Articles: no category eyebrow above the title (the breadcrumbs already name it).</td></tr>
         <tr><th>1.35.0</th><td>13. 12. 2026</td><td>End of article without lines: the share box is set apart by space, the author box is a tinted panel (<code>--inc-surface</code>). Discreet authors: authors who are not "Available to contact" appear under articles with a small photo, name and title only. See <a href="#c-authors">Authors</a>.</td></tr>

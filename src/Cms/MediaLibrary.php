@@ -61,6 +61,111 @@ final class MediaLibrary
 
     private static function store(array $file, ?int $userId, bool $isHttpUpload, ?int $categoryId = null): array
     {
+        [$f, $err] = self::saveFile($file, $isHttpUpload);
+        if (!$f) {
+            return [null, $err];
+        }
+        $db = Database::connection();
+        $db->prepare('INSERT INTO media (path, original_path, original_size, original_name, mime, kind, category_id, size, width, height, uploaded_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+           ->execute([$f['path'], $f['original_path'], $f['original_size'], $f['name'], $f['mime'], $f['kind'], self::validCategory($categoryId), $f['size'], $f['width'], $f['height'], $userId]);
+        $newId = (int) $db->lastInsertId();
+        if ($f['kind'] === 'image' && $f['width']) {
+            ResponsiveImages::generate($f['path'], (int) $f['width']); // smaller copies for srcset
+        }
+        return [$newId, null];
+    }
+
+    /**
+     * Replace the file of an existing media item, keeping its id, alt text, title and category: featured images,
+     * author photos and settings that point to the id follow at once. The new file gets a new name (never the old URL:
+     * Cloudflare and browsers keep /uploads files for weeks), the path is rewritten in content bodies and templates,
+     * and the old file with its smaller copies is deleted. @return ?string error
+     */
+    public static function replace(int $id, array $file, bool $isHttpUpload = true): ?string
+    {
+        $m = self::find($id);
+        if (!$m) {
+            return 'File not found.';
+        }
+        $mime = is_file((string) $file['tmp_name']) ? ((new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '') : '';
+        $kind = str_starts_with($mime, 'image/') ? 'image' : ($mime === 'application/pdf' ? 'document' : 'video');
+        if ($kind !== $m['kind']) {
+            return 'The new file must be of the same kind (' . ['image' => 'an image', 'document' => 'a PDF', 'video' => 'a video'][$m['kind']] . ').';
+        }
+        // Keep the SEO name of the old file (gasper-gospeti.webp → gasper-gospeti-2.webp), not the name of the upload.
+        $base = preg_replace('/-\d+$/', '', pathinfo((string) $m['path'], PATHINFO_FILENAME));
+        $file['name'] = $base . '.' . strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+        [$f, $err] = self::saveFile($file, $isHttpUpload);
+        if (!$f) {
+            return $err;
+        }
+        if ($f['kind'] === 'image' && $f['width']) {
+            ResponsiveImages::generate($f['path'], (int) $f['width']);
+        }
+
+        $old = (string) $m['path'];
+        $oldPaths = [$old];
+        foreach (ResponsiveImages::WIDTHS as $w) {
+            $oldPaths[] = ResponsiveImages::variantPath($old, $w);
+        }
+        $rewrite = static function (string $html) use ($id, $old, $oldPaths, $f): string {
+            // <img data-media-id="ID">: new src and size; anything else that names the old file (links, srcset): the new path.
+            $html = preg_replace_callback('/<img\b[^>]*\bdata-media-id="' . $id . '"[^>]*>/i', static function ($t) use ($f) {
+                $tag = preg_replace('/\ssrc="[^"]*"/i', ' src="' . $f['path'] . '"', $t[0]);
+                if ($f['width']) {
+                    $tag = preg_replace(['/\swidth="\d+"/i', '/\sheight="\d+"/i'], [' width="' . $f['width'] . '"', ' height="' . $f['height'] . '"'], $tag);
+                }
+                return $tag;
+            }, $html);
+            return str_replace(array_unique($oldPaths), $f['path'], $html);
+        };
+
+        $db = Database::connection();
+        $db->beginTransaction();
+        try {
+            $db->prepare('UPDATE media SET path = ?, original_path = ?, original_size = ?, original_name = ?, mime = ?, size = ?, width = ?, height = ? WHERE id = ?')
+               ->execute([$f['path'], $f['original_path'], $f['original_size'], $f['name'], $f['mime'], $f['size'], $f['width'], $f['height'], $id]);
+            foreach (['content' => 'body', 'templates' => 'body'] as $table => $col) {
+                $s = $db->prepare("SELECT id, {$col} FROM {$table} WHERE {$col} LIKE ? OR {$col} LIKE ?");
+                $s->execute(['%data-media-id="' . $id . '"%', '%' . pathinfo($old, PATHINFO_FILENAME) . '%']);
+                $u = $db->prepare("UPDATE {$table} SET {$col} = ? WHERE id = ?");
+                foreach ($s->fetchAll() as $r) {
+                    $new = $rewrite((string) $r[$col]);
+                    if ($new !== $r[$col]) {
+                        $u->execute([$new, $r['id']]);
+                    }
+                }
+            }
+            $db->commit();
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            self::unlinkInUploads([$f['path'], $f['original_path']]);
+            ResponsiveImages::deleteVariants($f['path']);
+            throw $e;
+        }
+        ResponsiveImages::deleteVariants($old);
+        self::unlinkInUploads([$old, $m['original_path'] ?? null]);
+        return null;
+    }
+
+    /** Delete files by public path, only inside /public/uploads. */
+    private static function unlinkInUploads(array $paths): void
+    {
+        $root = realpath(BASE_PATH . '/public/uploads');
+        foreach (array_filter($paths) as $p) {
+            $file = realpath(BASE_PATH . '/public' . $p);
+            if ($file && $root && str_starts_with($file, $root . DIRECTORY_SEPARATOR)) {
+                unlink($file);
+            }
+        }
+    }
+
+    /**
+     * Check and store one file under /uploads/YYYY/MM (web-ready WebP for big JPG/PNG, original kept aside).
+     * @return array{0: ?array, 1: ?string} [path, original_path, original_size, name, mime, kind, size, width, height] or error
+     */
+    private static function saveFile(array $file, bool $isHttpUpload): array
+    {
         if ($file['size'] > self::MAX_BYTES) {
             return [null, 'File is larger than 50 MB.'];
         }
@@ -121,15 +226,11 @@ final class MediaLibrary
             $origPath = self::storeOriginal($of['tmp_name'], $name, $oext, $oHttp);
             $origSize = $origPath ? (int) $of['size'] : null;
         }
-
-        $db = Database::connection();
-        $db->prepare('INSERT INTO media (path, original_path, original_size, original_name, mime, kind, category_id, size, width, height, uploaded_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-           ->execute(["{$dir}/{$target}", $origPath, $origSize, mb_substr($file['name'], 0, 255), $mime, $kind, self::validCategory($categoryId), $file['size'], $width, $height, $userId]);
-        $newId = (int) $db->lastInsertId();
-        if ($kind === 'image' && $width) {
-            ResponsiveImages::generate("{$dir}/{$target}", (int) $width); // smaller copies for srcset
-        }
-        return [$newId, null];
+        return [[
+            'path' => "{$dir}/{$target}", 'original_path' => $origPath, 'original_size' => $origSize,
+            'name' => mb_substr($file['name'], 0, 255), 'mime' => $mime, 'kind' => $kind,
+            'size' => $file['size'], 'width' => $width, 'height' => $height,
+        ], null];
     }
 
     /**
@@ -197,13 +298,7 @@ final class MediaLibrary
         }
         Database::connection()->prepare('DELETE FROM media WHERE id = ?')->execute([$id]);
         ResponsiveImages::deleteVariants((string) $m['path']);
-        $root = realpath(BASE_PATH . '/public/uploads');
-        foreach (array_filter([$m['path'], $m['original_path'] ?? null]) as $p) {
-            $file = realpath(BASE_PATH . '/public' . $p);
-            if ($file && $root && str_starts_with($file, $root . DIRECTORY_SEPARATOR)) {
-                unlink($file);
-            }
-        }
+        self::unlinkInUploads([$m['path'], $m['original_path'] ?? null]);
     }
 
     /**

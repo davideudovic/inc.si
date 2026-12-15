@@ -60,7 +60,7 @@ $sum = static fn(array $rows, string $k) => array_sum(array_map('intval', array_
         </tbody>
     </table>
     <?php endif; ?>
-    <p class="help">Buttons "Vam je bil članek všeč?" under every article. One vote per reader, article and day; readers don't see the counts.</p>
+    <p class="help">Buttons "Vam je bil članek všeč? Sporočite avtorju:" under every article. One vote per reader, article and day; readers don't see the counts.</p>
 </div>
 
 <div class="grid-2 align-start">

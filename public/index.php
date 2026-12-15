@@ -77,6 +77,7 @@ $r->get("{$a}/media/categories/",   fn() => (new C\MediaController())->categorie
 $r->post("{$a}/media/categories/save", fn() => (new C\MediaController())->saveCategory());
 $r->post("{$a}/media/categories/{id}/delete", fn($id) => (new C\MediaController())->deleteCategory($id));
 $r->post("{$a}/media/{id}/update",  fn($id) => (new C\MediaController())->update($id));
+$r->post("{$a}/media/{id}/replace", fn($id) => (new C\MediaController())->replace($id));
 $r->post("{$a}/media/{id}/delete",  fn($id) => (new C\MediaController())->delete($id));
 
 $r->get("{$a}/404/",                         fn() => (new C\NotFoundController())->index());

@@ -109,6 +109,22 @@ final class MediaController extends AdminController
         $this->redirect("media/{$id}/", 'Saved. The alt text is applied everywhere this image is used.');
     }
 
+    /** POST media/{id}/replace: new file for the same media item (same id, alt, category; used everywhere at once). */
+    public function replace(int $id): void
+    {
+        $this->requireCsrf();
+        MediaLibrary::find($id) ?? $this->redirect('media/', null, 'File not found.');
+        $file = $_FILES['file'] ?? null;
+        if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
+            $this->redirect("media/{$id}/", null, $file && $file['error'] === UPLOAD_ERR_INI_SIZE ? 'Upload too large for the server limit.' : 'Choose a file to upload.');
+        }
+        $err = MediaLibrary::replace($id, $file);
+        if ($err) {
+            $this->redirect("media/{$id}/", null, $err);
+        }
+        $this->redirect("media/{$id}/", 'File replaced. Every page, featured image and author photo that uses it now shows the new file.');
+    }
+
     public function delete(int $id): void
     {
         $this->requireCsrf();

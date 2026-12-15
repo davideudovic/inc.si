@@ -15,7 +15,7 @@ final class NotFoundController extends AdminController
     public function index(): void
     {
         $db = Database::connection();
-        $tab = $this->input('tab') === 'redirects' ? 'redirects' : 'log';
+        $tab = in_array($t = $this->input('tab'), ['redirects', 'ips'], true) ? $t : 'log';
         $showIgnored = $this->input('ignored') === '1';
         $q = $this->input('q');
 
@@ -23,6 +23,25 @@ final class NotFoundController extends AdminController
         $log->execute([$showIgnored ? 1 : 0, "%{$q}%"]);
         $redirects = $db->prepare('SELECT * FROM redirects WHERE source_path LIKE ? OR target_url LIKE ? ORDER BY created_at DESC LIMIT 500');
         $redirects->execute(["%{$q}%", "%{$q}%"]);
+
+        $ips = [];
+        if ($tab === 'ips') {
+            $s = $db->prepare("SELECT h.ip, COUNT(*) AS hits, COUNT(DISTINCT h.log_id) AS paths, MIN(h.created_at) AS first_seen, MAX(h.created_at) AS last_seen,
+                                      SUBSTRING_INDEX(GROUP_CONCAT(IFNULL(h.user_agent, '') ORDER BY h.id DESC SEPARATOR '\\n'), '\\n', 1) AS last_agent,
+                                      GROUP_CONCAT(DISTINCT l.path ORDER BY l.path SEPARATOR '\\n') AS path_list
+                               FROM not_found_hits h JOIN not_found_log l ON l.id = h.log_id
+                               WHERE h.ip LIKE ? OR l.path LIKE ?
+                               GROUP BY h.ip ORDER BY hits DESC, last_seen DESC LIMIT 300");
+            $s->execute(["%{$q}%", "%{$q}%"]);
+            $ips = $s->fetchAll();
+            foreach ($ips as &$r) {
+                $r['path_list'] = explode("\n", (string) $r['path_list']);
+                $r['blocked'] = IpRules::isBlocked($r['ip']);
+                $r['notrack'] = IpRules::isNoTrack($r['ip']);
+                $r['mine'] = $r['ip'] === (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+            }
+            unset($r);
+        }
 
         $edit = null;
         if ($eid = (int) $this->input('edit')) {
@@ -36,7 +55,8 @@ final class NotFoundController extends AdminController
             'tab' => $tab,
             'log' => $log->fetchAll(),
             'redirects' => $redirects->fetchAll(),
-            'counts' => $db->query('SELECT (SELECT COUNT(*) FROM not_found_log WHERE ignored = 0) open404, (SELECT COUNT(*) FROM redirects) redirects')->fetch(),
+            'ips' => $ips,
+            'counts' => $db->query('SELECT (SELECT COUNT(*) FROM not_found_log WHERE ignored = 0) open404, (SELECT COUNT(*) FROM redirects) redirects, (SELECT COUNT(DISTINCT ip) FROM not_found_hits) ips')->fetch(),
             'showIgnored' => $showIgnored,
             'q' => $q,
             'edit' => $edit,
@@ -79,7 +99,11 @@ final class NotFoundController extends AdminController
         $this->requireCsrf();
         $ip = trim($this->input('ip'));
         $note = mb_substr($this->input('path'), 0, 80);
-        $back = $this->input('back') === 'visitors' ? 'stats/visitors/' : '404/' . ($this->input('ignored') === '1' ? '?ignored=1' : '');
+        $back = match ($this->input('back')) {
+            'visitors' => 'stats/visitors/',
+            'ips' => '404/?tab=ips',
+            default => '404/' . ($this->input('ignored') === '1' ? '?ignored=1' : ''),
+        };
         $error = IpRules::add(IpRules::BLACKLIST, $ip, trim(($this->input('back') === 'visitors' ? 'obisk ' : '404 ') . $note . ' ' . gmdate('Y-m-d')));
         if ($error) {
             $this->redirect($back, null, $error);

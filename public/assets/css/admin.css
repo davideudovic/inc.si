@@ -461,6 +461,9 @@ form:not(:has(input[name="flow"][value="email"]:checked)) :is(.flow-email, .flow
 .nf-hits-body.is-open > * { margin-top: 10px; }
 .hits-table th, .hits-table td { padding: 6px 10px; }
 .hits-table td.break { max-width: 320px; }
+.nf-ips td { vertical-align: top; }
+.nf-ips td.break { max-width: 360px; }
+.nf-more > summary { margin: 2px 0 0; font-weight: 400; font-size: 12px; color: var(--muted); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .nf-hits-body { transition: none; } }
 
 /* Statistics → Visitors: sessions with their pages */
