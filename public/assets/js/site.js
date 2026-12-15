@@ -383,17 +383,29 @@ function toast(msg, ms = 4000) {
     setTimeout(() => t.remove(), ms);
 }
 
-/* ---------- Article sidebar: sticks under the header; taller than the window = scrolls to its end first ---------- */
+/* ---------- Article sidebar: sticks under the header, in both directions ----------
+   Fits under the header: stays there. Taller than the room under the header: scrolls with the page until its end is
+   visible (scrolling down) or its top is back under the header (scrolling up), so no part stays hidden behind the
+   header. Works by moving the sticky "top" by the scroll distance, within those two limits. */
 const asideInner = $('.article-aside-inner');
 if (asideInner) {
+    const desk = matchMedia('(min-width: 1100px)');
+    let t = null, lastY = scrollY, queued = false;
     const fit = () => {
+        queued = false;
         const hdr = $('.site-header.is-sticky');
-        const top = (hdr ? hdr.offsetHeight : 0) + 24;
-        asideInner.style.setProperty('--aside-top', Math.min(top, innerHeight - asideInner.offsetHeight - 24) + 'px');
+        const maxTop = (hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0) + 24; // just under the (shrinking) header
+        const minTop = Math.min(maxTop, innerHeight - asideInner.offsetHeight - 24);      // end of the sidebar visible
+        const y = scrollY;
+        t = t === null ? maxTop : Math.min(maxTop, Math.max(minTop, t - (y - lastY)));
+        lastY = y;
+        if (desk.matches) asideInner.style.setProperty('--aside-top', Math.round(t) + 'px');
     };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(fit); } };
     fit();
-    addEventListener('resize', fit);
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(asideInner);
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    if ('ResizeObserver' in window) new ResizeObserver(queue).observe(asideInner);
 }
 
 /* ---------- Share: copy link ---------- */

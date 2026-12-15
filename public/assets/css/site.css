@@ -213,6 +213,9 @@ img, video { max-width: 100%; height: auto; }
 .content .stats li { border-top: 1px solid var(--inc-line); padding-top: 16px; color: var(--inc-slate); font-size: 14px; position: relative; }
 .content .stats li::before { content: ""; position: absolute; top: -1px; left: 0; width: 32px; height: 2px; background: var(--inc-gold); }
 .content .stats strong { display: block; font: 500 clamp(32px, 3.4vw, 42px)/1.1 var(--inc-font-serif); color: var(--inc-ink); margin-bottom: 4px; }
+/* Source line under the figures (date, source, link): set apart, centred, smaller. Markup: <p class="stats-source"> right after .stats */
+.content .stats-source { margin: var(--inc-space-6) 0 0; text-align: center; font-size: 13px; line-height: 1.6; color: var(--inc-slate); }
+.content .stats-source a.link-arrow { display: inline-flex; margin-left: 4px; }
 
 .content .cards, .content .testimonials, .content .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 .content .testimonials figure { border: 1px solid var(--inc-line); border-radius: var(--inc-radius); padding: 20px; margin: 0; background: var(--inc-white); }
@@ -644,8 +647,8 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .post-card .article-meta > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* a narrow card shortens the category, never wraps */
 .related { margin-top: var(--inc-space-8); }
 /* Article sidebar (Templates → Article sidebar): under the article on phones and tablets; from 1100px a 300px right
-   column that sticks under the header. --aside-top is set by site.js: a sidebar taller than the window scrolls with the
-   page until its end is visible, then sticks. */
+   column that sticks under the header. --aside-top is set by site.js on scroll: a sidebar taller than the room under
+   the header scrolls with the page until its end is visible (down) or its top is under the header again (up). */
 .article-aside { max-width: var(--inc-prose); margin: var(--inc-space-7) auto 0; }
 .article-aside-inner { display: grid; gap: var(--inc-space-5); }
 @media (min-width: 640px) and (max-width: 1099px) { .article-aside-inner { grid-template-columns: 1fr 1fr; align-items: start; } }

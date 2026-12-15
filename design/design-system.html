@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.39.0",
+  "version": "1.40.0",
   "updated": "2026-12-14",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -522,7 +522,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.39.0 · 15. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.40.0 · 15. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1139,7 +1139,7 @@ body.ds { background: var(--inc-surface); }
 
     <div class="ds-component" id="c-stats">
         <h3>Stats<span class="ds-status ds-status--stable">stable</span></h3>
-        <p><span class="ds-tag">ul.stats</span> Exactly 4 key figures: a short value in <code>&lt;strong&gt;</code> (serif, ink) followed by a label of 2–4 words, with a short gold rule above each. Shows 4 columns, 2 on tablet and mobile.</p>
+        <p><span class="ds-tag">ul.stats</span> Exactly 4 key figures: a short value in <code>&lt;strong&gt;</code> (serif, ink) followed by a label of 2–4 words, with a short gold rule above each. Shows 4 columns, 2 on tablet and mobile. <span class="ds-tag">p.stats-source</span> right after the list holds the date, source and an optional <code>link-arrow</code>: set apart from the figures, centred, 13 px.</p>
         <div class="ds-example"><div class="ds-preview content">
 <ul class="stats">
 <li><strong>20+ mio €</strong> Sredstev v upravljanju</li>
@@ -1553,7 +1553,7 @@ body.ds { background: var(--inc-surface); }
         <p><span class="ds-tag">.newsletter</span><span class="ds-tag">.newsletter-form</span><span class="ds-tag">.newsletter-fields</span><span class="ds-tag">.footer-newsletter</span><span class="ds-tag">{{block:newsletter}}</span> The site's e-novice sign-up. It is <strong>one global template</strong> (Content → Admin → Forms → Forms → E-novice): edit the text there, never copy the form into pages. It is the top row of the footer on every page (except the paths under "Hide on", by default /posvet and its thank-you page) and can also be inserted in a section with <code>{{block:newsletter}}</code> on its own line, e.g. under "Dogodki" on the homepage (cream box). Two sign-ups on one page get their own ids, and the thank-you appears at the one that was sent. One e-mail field, a button that says what happens ("Prijava na e-novice") and the required consent with a link to the privacy rules. Success is shown in place (no thank-you page); sign-ups are stored in Forms as form "newsletter" and tracked as <code>sign_up</code>, not as a lead. Apart from this sign-up, the only form on the site is on /posvet.</p>
         <div class="ds-example"><div class="ds-preview content">
 <div class="block--newsletter"><div class="newsletter">
-<div class="newsletter-text"><p class="eyebrow">E-novice</p><p><strong>Ne zamudite naslednjega dogodka.</strong></p><p>Prijavite se na e-novice in prvi izveste za izobraževalne večere.</p></div>
+<div class="newsletter-text"><p class="eyebrow">E-novice</p><p><strong>Prijavite se na e-novice iz sveta financ in investiranja.</strong></p><p>Prijavite se na e-novice in prvi izveste za izobraževalne večere.</p></div>
 <form class="form newsletter-form" action="/obrazec" data-form="newsletter" onsubmit="return false">
 <div class="newsletter-fields"><label class="form-field"><span class="label">E-pošta<span class="req">*</span></span><input type="email" name="email" placeholder="ime@primer.si" required></label><button type="submit" class="btn btn-primary">Prijava na e-novice</button></div>
 <label class="form-check form-consent"><input type="checkbox" name="consent" value="da" required> <span>Soglašam z obdelavo podatkov za namene obveščanja.<span class="req">*</span></span></label>
@@ -1852,6 +1852,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.40.0</th><td>15. 12. 2026</td><td><code>p.stats-source</code>: source line under key figures, centred and smaller. Article sidebar sticks in both directions (its top is never left under the header). Newsletter heading "Prijavite se na e-novice iz sveta financ in investiranja."</td></tr>
         <tr><th>1.39.0</th><td>15. 12. 2026</td><td>Coloured bands inside an article body (<code>.prose</code>) are rounded panels in the text column, no longer full width.</td></tr>
         <tr><th>1.38.0</th><td>15. 12. 2026</td><td>Article feedback label is a sentence: "Vam je bil članek všeč? Sporočite avtorju:" (no longer eyebrow style), on one line with the buttons, above them on phones.</td></tr>
         <tr><th>1.37.0</th><td>14. 12. 2026</td><td>Article feedback (<code>.feedback</code>): like / dislike buttons above the share box, counts only in the admin.</td></tr>
