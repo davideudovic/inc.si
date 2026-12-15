@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.38.0",
+  "version": "1.39.0",
   "updated": "2026-12-14",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -522,7 +522,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.38.0 · 15. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.39.0 · 15. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -948,7 +948,7 @@ body.ds { background: var(--inc-surface); }
 
     <div class="ds-component" id="c-dark">
         <h3>Dark section<span class="ds-status ds-status--stable">stable</span></h3>
-        <p><span class="ds-tag">section.is-dark</span> A full-width band in the CGP negative colours: black <code>#231F20</code>, white headings, silver text (9.54:1). Use it for contrasting moments: the hero of a key page, figures (stats), the licence, testimonials. <strong>Up to 3 per page, never two dark bands in a row</strong> (alternate with white, cream or tinted). Every content component (headings, text, stats, steps, FAQ, testimonials, tables, licence table, features, warning) has dark styling in <code>site.css</code>, so a dark band never needs page CSS. A hero can be dark too: <code>&lt;section class="hero hero--split is-dark"&gt;</code>.</p>
+        <p><span class="ds-tag">section.is-dark</span> A full-width band in the CGP negative colours: black <code>#231F20</code>, white headings, silver text (9.54:1). Use it for contrasting moments: the hero of a key page, figures (stats), the licence, testimonials. <strong>Up to 3 per page, never two dark bands in a row</strong> (alternate with white, cream or tinted). Every content component (headings, text, stats, steps, FAQ, testimonials, tables, licence table, features, warning) has dark styling in <code>site.css</code>, so a dark band never needs page CSS. A hero can be dark too: <code>&lt;section class="hero hero--split is-dark"&gt;</code>. <strong>In an article body</strong> (<code>.prose</code>) every coloured band (dark, tinted, cream, CTA, photo) stays in the 680 px text column as a rounded panel with inner padding, not edge to edge.</p>
         <div class="ds-example"><div class="ds-preview content" style="overflow:hidden">
 <section class="is-dark">
 <p class="eyebrow">Varnost</p>
@@ -1852,6 +1852,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.39.0</th><td>15. 12. 2026</td><td>Coloured bands inside an article body (<code>.prose</code>) are rounded panels in the text column, no longer full width.</td></tr>
         <tr><th>1.38.0</th><td>15. 12. 2026</td><td>Article feedback label is a sentence: "Vam je bil članek všeč? Sporočite avtorju:" (no longer eyebrow style), on one line with the buttons, above them on phones.</td></tr>
         <tr><th>1.37.0</th><td>14. 12. 2026</td><td>Article feedback (<code>.feedback</code>): like / dislike buttons above the share box, counts only in the admin.</td></tr>
         <tr><th>1.36.0</th><td>13. 12. 2026</td><td>Phones and tablets (up to 960 px): no phone icon in the header, the number is in the menu panel. Breadcrumbs centred (in articles over the article column) with less space around them, ending at the parent page on every screen (the H1 follows; a trail of only "Domov" is not shown). Phones (up to 640 px): in articles author · date · reading time are on one line on a tinted strip. Articles: no category eyebrow above the title (the breadcrumbs already name it).</td></tr>
