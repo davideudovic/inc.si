@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.42.0",
+  "version": "1.43.0",
   "updated": "2026-12-16",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -524,7 +524,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.42.0 · 16. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.43.0 · 16. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1109,11 +1109,11 @@ body.ds { background: var(--inc-surface); }
 
     <div class="ds-component" id="c-search">
         <h3>Search<span class="ds-status ds-status--stable">stable</span></h3>
-        <p><span class="ds-tag">form.search-form</span> <span class="ds-tag">ol.search-results</span> Site search at <code>/iskanje?q=</code> (never indexed). The round magnifier in the header (<code>.header-search</code>) opens a bar under the header row (<code>.site-search</code>, Esc or × closes it); without JS it links to <code>/iskanje</code>. Searches published, indexable pages and articles; case and diacritics don't matter, every word must appear, Slovenian word forms match each other (naložbah → naložbe). Results: category and date, title, a short text with the hits in <code>&lt;mark&gt;</code>; 10 per page.</p>
+        <p><span class="ds-tag">form.search-form</span> <span class="ds-tag">ol.search-results</span> Site search at <code>/iskanje?q=</code> (never indexed). The round magnifier in the header (<code>.header-search</code>) opens a bar under the header row (<code>.site-search</code>, Esc or × closes it); without JS it links to <code>/iskanje</code>. Searches published, indexable pages and articles; case and diacritics don't matter, every word must appear, Slovenian word forms match each other (naložbah → naložbe). Results: article thumbnail (featured image; pages have none), category and date, title, a short text with the hits in <code>&lt;mark&gt;</code>; 10 per page.</p>
         <div class="ds-example"><div class="ds-preview content">
 <form class="search-form" action="/iskanje" method="get" role="search" style="max-width:640px"><label class="visually-hidden" for="ds-search-q">Iskani pojem</label><input type="search" id="ds-search-q" name="q" value="naložbe"><button type="submit" class="btn btn-primary">{icon:search 20}<span>Išči</span></button></form>
 <p class="search-count">42 zadetkov za »naložbe«</p>
-<ol class="search-results" style="margin-top:var(--inc-space-5)"><li class="search-result"><p class="article-meta"><span>Novice</span><time datetime="2024-10-25">25. 10. 2024</time></p><h2><a href="#">Kripto stagnira, zlato postavlja nove rekorde</a></h2><p>… portfelj diverzificiramo na globalne <mark>naložbe</mark> kot je Bitcoin, ali mednarodne delnice …</p></li></ol>
+<ol class="search-results" style="margin-top:var(--inc-space-5)"><li class="search-result has-image"><a class="search-result-image" href="#" tabindex="-1" aria-hidden="true"><img src="/uploads/2026/12/stock-inflacija-evrski-kovanec.webp" alt="" width="640" height="360"></a><div class="search-result-body"><p class="article-meta"><span>Novice</span><time datetime="2024-10-25">25. 10. 2024</time></p><h2><a href="#">Kripto stagnira, zlato postavlja nove rekorde</a></h2><p>… portfelj diverzificiramo na globalne <mark>naložbe</mark> kot je Bitcoin, ali mednarodne delnice …</p></div></li></ol>
         </div></div>
     </div>
 
@@ -1865,6 +1865,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.43.0</th><td>16. 12. 2026</td><td>Search results show the article's thumbnail (<code>.search-result.has-image</code>); search field no longer squeezed by the full-width <code>.content .btn</code>.</td></tr>
         <tr><th>1.42.0</th><td>16. 12. 2026</td><td>New component: <a href="#c-search">Search</a> (<code>/iskanje</code>): magnifier icon in the header opens a search bar; results page with highlighted hits.</td></tr>
         <tr><th>1.41.0</th><td>15. 12. 2026</td><td>Article sidebar on desktop is compact (images 3:1, no newsletter photo, tighter spacing), so it fits under the header on a usual window (~760 px). It never goes behind the header: pinned just under it, height capped at the room below, and on a short window it scrolls inside itself.</td></tr>
         <tr><th>1.40.0</th><td>15. 12. 2026</td><td><code>p.stats-source</code>: source line under key figures, centred and smaller. Article sidebar sticks in both directions (its top is never left under the header). Newsletter heading "Prijavite se na e-novice iz sveta financ in investiranja."</td></tr>

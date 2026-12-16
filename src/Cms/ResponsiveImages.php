@@ -31,6 +31,7 @@ final class ResponsiveImages
         'author-avatar--lg' => '128px',
         'author-avatar' => '64px',
         'testimonials' => '48px',
+        'search-result-image' => '(max-width: 640px) 96px, 200px',
         'post-card' => '(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 50vw, 380px',
         'member' => '(max-width: 700px) calc(100vw - 32px), 380px',
         'gallery' => '(max-width: 700px) 50vw, 380px',

@@ -21,7 +21,7 @@ final class Search
     public const MAX_QUERY = 100;
     private const MAX_TERMS = 8;
 
-    /** @return list<array{title: string, path: string, category_name: string, show_date: int, published_at: ?string, snippet: string, score: int}> */
+    /** @return list<array{title: string, path: string, category_name: string, show_date: int, published_at: ?string, image: ?string, image_alt: string, snippet: string, score: int}> */
     public static function run(string $query): array
     {
         $stems = self::terms($query);
@@ -30,8 +30,8 @@ final class Search
             return [];
         }
         $rows = Database::connection()->query(
-            "SELECT c.title, c.path, c.excerpt, c.body, c.published_at, cat.name AS category_name, cat.show_date
-             FROM content c JOIN categories cat ON cat.id = c.category_id
+            "SELECT c.title, c.path, c.excerpt, c.body, c.published_at, cat.name AS category_name, cat.show_date, m.path AS image, m.alt AS image_alt
+             FROM content c JOIN categories cat ON cat.id = c.category_id LEFT JOIN media m ON m.id = c.featured_media_id
              WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP())
                AND (c.robots = 'index' OR (c.robots = 'inherit' AND cat.noindex = 0))"
         )->fetchAll();
@@ -63,6 +63,8 @@ final class Search
                 'category_name' => $r['category_name'],
                 'show_date' => (int) $r['show_date'],
                 'published_at' => $r['published_at'],
+                'image' => $r['show_date'] ? $r['image'] : null, // thumbnails for articles only
+                'image_alt' => (string) $r['image_alt'],
                 'snippet' => self::snippet((string) ($r['excerpt'] ?: $source), $source, $stems),
                 'score' => $score,
             ];

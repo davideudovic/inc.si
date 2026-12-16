@@ -19,10 +19,13 @@ use App\Core\{View, Format, Icons}; ?>
     <?php elseif ($results): ?>
     <ol class="search-results">
         <?php foreach ($results as $r): ?>
-        <li class="search-result">
+        <li class="search-result<?= $r['image'] ? ' has-image' : '' ?>">
+            <?php if ($r['image']): ?><a class="search-result-image" href="<?= View::e($r['path']) ?>" tabindex="-1" aria-hidden="true"><img src="<?= View::e($r['image']) ?>" alt="" loading="lazy" width="640" height="360"></a><?php endif; ?>
+            <div class="search-result-body">
             <p class="article-meta"><span><?= View::e($r['category_name']) ?></span><?php if ($r['show_date'] && $r['published_at']): ?><time datetime="<?= View::e(date('c', strtotime($r['published_at'] . ' UTC'))) ?>"><?= View::e(Format::date($r['published_at'])) ?></time><?php endif; ?></p>
             <h2><a href="<?= View::e($r['path']) ?>"><?= View::e($r['title']) ?></a></h2>
             <?php if ($r['snippet'] !== ''): ?><p><?= $r['snippet'] ?></p><?php endif; ?>
+            </div>
         </li>
         <?php endforeach; ?>
     </ol>
