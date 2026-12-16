@@ -29,6 +29,9 @@ final class SiteController
     /** All articles (every category that shows dates: Novice, Izobraževalno) on one page, filter ?vrsta={prefix}. */
     public const POSTS_PATH = '/objave';
 
+    /** Site search (App\Cms\Search), ?q=; never indexed. */
+    public const SEARCH_PATH = '/iskanje';
+
     public function handle(string $method, string $path): void
     {
         $this->s = Settings::all();
@@ -41,7 +44,7 @@ final class SiteController
         }
 
         $clean = Redirects::normalize($path);
-        if ($method === 'GET' && $clean !== $path && ($clean === self::POSTS_PATH || $this->findContent('path', $clean) || $this->findCategory($clean))) {
+        if ($method === 'GET' && $clean !== $path && ($clean === self::POSTS_PATH || $clean === self::SEARCH_PATH || $this->findContent('path', $clean) || $this->findCategory($clean))) {
             Response::redirect($clean . $this->query(), 301); // drop trailing slash
         }
 
@@ -60,6 +63,11 @@ final class SiteController
 
         if ($clean === self::POSTS_PATH && $method === 'GET') {
             $this->renderPosts();
+            return;
+        }
+
+        if ($clean === self::SEARCH_PATH && $method === 'GET') {
+            $this->renderSearch();
             return;
         }
 
@@ -297,6 +305,35 @@ final class SiteController
     }
 
     /** /objave: newest articles from all article categories; ?vrsta=novice narrows to one category. */
+    private function renderSearch(): void
+    {
+        $q = trim(mb_substr(preg_replace('/\s+/u', ' ', (string) (is_string($_GET['q'] ?? null) ? $_GET['q'] : '')) ?? '', 0, \App\Cms\Search::MAX_QUERY));
+        $all = $q !== '' ? \App\Cms\Search::run($q) : [];
+        $per = 10;
+        $pages = max(1, (int) ceil(count($all) / $per));
+        $page = min($pages, max(1, (int) ($_GET['stran'] ?? 1)));
+        $crumbs = [['Domov', '/'], ['Iskanje', null]];
+        $canonical = $this->url(self::SEARCH_PATH);
+        $this->output('site/search', [
+            'title' => $this->titleFor($q !== '' ? "Iskanje: {$q}" : 'Iskanje'),
+            'ogTitle' => 'Iskanje',
+            'description' => 'Iskanje po člankih, novicah in straneh Inc.si.',
+            'canonical' => $canonical,
+            'noindex' => true, // result pages are thin, endless duplicates
+            'ogType' => 'website',
+            'ogImage' => null,
+            'updated' => null,
+            'query' => $q,
+            'total' => count($all),
+            'results' => array_slice($all, ($page - 1) * $per, $per),
+            'page' => $page,
+            'pages' => $pages,
+            'base' => self::SEARCH_PATH . '?q=' . rawurlencode($q),
+            'crumbs' => $crumbs,
+            'jsonld' => $this->graph([$this->webPage($canonical, 'Iskanje', 'SearchResultsPage'), $this->breadcrumbList($crumbs, $canonical)]),
+        ]);
+    }
+
     private function renderPosts(): void
     {
         $db = Database::connection();
@@ -699,7 +736,9 @@ final class SiteController
             'sameAs' => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $s['social_profiles'])))) ?: null,
         ]);
         $site = ['@type' => 'WebSite', '@id' => $home . '#website', 'url' => $home, 'name' => $s['site_name'],
-                 'publisher' => ['@id' => $home . '#organization'], 'inLanguage' => $s['site_language']];
+                 'publisher' => ['@id' => $home . '#organization'], 'inLanguage' => $s['site_language'],
+                 'potentialAction' => ['@type' => 'SearchAction', 'target' => ['@type' => 'EntryPoint', 'urlTemplate' => $this->url(self::SEARCH_PATH) . '?q={search_term_string}'],
+                                       'query-input' => 'required name=search_term_string']];
         return json_encode(['@context' => 'https://schema.org', '@graph' => [$org, $site, ...$nodes]],
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
     }

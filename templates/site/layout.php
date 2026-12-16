@@ -110,10 +110,20 @@ $cta = trim((string) ($hd['cta_label'] ?? '')) !== '' ? ['label' => $hd['cta_lab
         <?php endif; ?>
 
         <div class="header-actions">
+            <?php /* A link without JS; site.js turns it into a button that opens the search bar below the header row. */ ?>
+            <a class="header-search" href="/iskanje" aria-label="Iskanje" data-search-toggle><?= Icons::svg('search', 20) ?></a>
             <?php if ($phone): ?><a class="header-phone" href="<?= View::e($tel) ?>" aria-label="Pokličite <?= View::e($phone) ?>"><?= Icons::svg('phone', 20) ?><span><?= View::e($phone) ?></span></a><?php endif; ?>
             <?php if ($cta): ?><a class="btn btn-primary header-cta" href="<?= View::e($cta['url']) ?>"><?= View::e($cta['label']) ?></a><?php endif; ?>
             <?php if ($nav): ?><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="nav-toggle-label">Meni</span></button><?php endif; ?>
         </div>
+    </div>
+    <div class="site-search" id="site-search" hidden>
+        <form class="search-form" action="/iskanje" method="get" role="search">
+            <label class="visually-hidden" for="site-search-q">Iskani pojem</label>
+            <input type="search" id="site-search-q" name="q" maxlength="<?= \App\Cms\Search::MAX_QUERY ?>" placeholder="Kaj iščete?" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="btn btn-primary"><?= Icons::svg('search', 20) ?><span>Išči</span></button>
+            <button type="button" class="site-search-close" aria-label="Zapri iskanje" data-search-close><?= Icons::svg('x', 24) ?></button>
+        </form>
     </div>
     <?= $header['body'] ?? '' ?>
 </header>

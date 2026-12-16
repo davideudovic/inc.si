@@ -23,8 +23,8 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.41.0",
-  "updated": "2026-12-14",
+  "version": "1.42.0",
+  "updated": "2026-12-16",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
     "brand": {
@@ -268,6 +268,7 @@
     "notice",
     "pagination",
     "filter-tabs",
+    "search",
     "photo-band",
     "post-card",
     "process-steps",
@@ -460,6 +461,7 @@ body.ds { background: var(--inc-surface); }
     <a href="#c-buttons">Buttons</a>
     <a href="#c-pagination">Pagination</a>
     <a href="#c-filter-tabs">Filter tabs</a>
+    <a href="#c-search">Search</a>
     <div class="ds-nav-group">Content</div>
     <a href="#c-lead">Lead</a>
     <a href="#c-hero-media">Hero media</a>
@@ -522,7 +524,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.41.0 · 15. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.42.0 · 16. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1102,6 +1104,16 @@ body.ds { background: var(--inc-surface); }
         <p><span class="ds-tag">nav.filter-tabs</span> Switches a listing between kinds; each tab is a link (own URL), the current one has <code>aria-current="page"</code>. Rendered automatically on <code>/objave</code> (Vse, Novice, Izobraževalno).</p>
         <div class="ds-example"><div class="ds-preview content">
 <nav class="filter-tabs" aria-label="Vrsta objav"><a href="/objave" aria-current="page">Vse</a><a href="/objave?vrsta=novice">Novice</a><a href="/objave?vrsta=izobrazevalno">Izobraževalno</a></nav>
+        </div></div>
+    </div>
+
+    <div class="ds-component" id="c-search">
+        <h3>Search<span class="ds-status ds-status--stable">stable</span></h3>
+        <p><span class="ds-tag">form.search-form</span> <span class="ds-tag">ol.search-results</span> Site search at <code>/iskanje?q=</code> (never indexed). The round magnifier in the header (<code>.header-search</code>) opens a bar under the header row (<code>.site-search</code>, Esc or × closes it); without JS it links to <code>/iskanje</code>. Searches published, indexable pages and articles; case and diacritics don't matter, every word must appear, Slovenian word forms match each other (naložbah → naložbe). Results: category and date, title, a short text with the hits in <code>&lt;mark&gt;</code>; 10 per page.</p>
+        <div class="ds-example"><div class="ds-preview content">
+<form class="search-form" action="/iskanje" method="get" role="search" style="max-width:640px"><label class="visually-hidden" for="ds-search-q">Iskani pojem</label><input type="search" id="ds-search-q" name="q" value="naložbe"><button type="submit" class="btn btn-primary">{icon:search 20}<span>Išči</span></button></form>
+<p class="search-count">42 zadetkov za »naložbe«</p>
+<ol class="search-results" style="margin-top:var(--inc-space-5)"><li class="search-result"><p class="article-meta"><span>Novice</span><time datetime="2024-10-25">25. 10. 2024</time></p><h2><a href="#">Kripto stagnira, zlato postavlja nove rekorde</a></h2><p>… portfelj diverzificiramo na globalne <mark>naložbe</mark> kot je Bitcoin, ali mednarodne delnice …</p></li></ol>
         </div></div>
     </div>
 
@@ -1733,12 +1745,13 @@ body.ds { background: var(--inc-surface); }
         <li><strong>Desktop:</strong> one row: logo left, menu in the middle, phone and the one strong CTA on the right. When scrolled the row gets slimmer (<code>.is-scrolled</code>) but the menu stays.</li>
         <li><strong>Active item:</strong> a gold 2px line under the link. Links to homepage sections (<code>/#potek</code>) are highlighted while that section is on screen (<code>.is-active</code>, <code>aria-current="location"</code>).</li>
         <li><strong>Short of room</strong> (more items than fit in the row): first the phone number becomes a round call icon (<code>.is-compact</code>), then items move into a <strong>"Več"</strong> dropdown at the end of the menu. Links to homepage sections (<code>/#…</code>) give way first, from the end; standalone pages (Izobraževalno, Novice) stay visible as long as possible.</li>
+        <li><strong>Search:</strong> a round magnifier icon (<code>.header-search</code>) before the phone, on every screen size; it opens the search bar under the header row (see <a href="#c-search">Search</a>).</li>
         <li><strong>Below 1180px</strong> the phone number is always the call icon; <strong>below 960px</strong> the CTA moves into the menu, and "Meni" opens a full-height panel with large EB Garamond links, the CTA, the phone and the ATVP note. Esc or following a link closes it.</li>
     </ul>
     <div class="ds-example"><div class="ds-preview" style="padding:0">
         <header class="site-header"><div class="site-header-inner"><a href="#" class="site-logo"><img src="/assets/brand/inc-si-icon.svg" alt="Inc.si" width="554" height="434" style="width:52px"></a>
             <nav class="site-nav" aria-label="Primer menija"><ul class="nav-list"><li class="nav-item"><a class="nav-link" href="#">Strategije</a></li><li class="nav-item"><a class="nav-link is-active" href="#">Potek</a></li><li class="nav-item"><a class="nav-link" href="#">Ekipa</a></li><li class="nav-item"><a class="nav-link" href="#">Kontakt</a></li></ul></nav>
-            <div class="header-actions"><a class="header-phone" href="#">{icon:phone 20}<span>041 344 973</span></a><a class="btn btn-primary header-cta" href="#">Brezplačen posvet</a></div></div></header>
+            <div class="header-actions"><a class="header-search" href="#" aria-label="Iskanje">{icon:search 20}</a><a class="header-phone" href="#">{icon:phone 20}<span>041 344 973</span></a><a class="btn btn-primary header-cta" href="#">Brezplačen posvet</a></div></div></header>
     </div></div>
     <p style="margin-top:8px;font-size:13px;color:var(--inc-grey-dark)">Desktop header with "Potek" as the active section.</p>
 </section>
@@ -1852,6 +1865,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.42.0</th><td>16. 12. 2026</td><td>New component: <a href="#c-search">Search</a> (<code>/iskanje</code>): magnifier icon in the header opens a search bar; results page with highlighted hits.</td></tr>
         <tr><th>1.41.0</th><td>15. 12. 2026</td><td>Article sidebar on desktop is compact (images 3:1, no newsletter photo, tighter spacing), so it fits under the header on a usual window (~760 px). It never goes behind the header: pinned just under it, height capped at the room below, and on a short window it scrolls inside itself.</td></tr>
         <tr><th>1.40.0</th><td>15. 12. 2026</td><td><code>p.stats-source</code>: source line under key figures, centred and smaller. Article sidebar sticks in both directions (its top is never left under the header). Newsletter heading "Prijavite se na e-novice iz sveta financ in investiranja."</td></tr>
         <tr><th>1.39.0</th><td>15. 12. 2026</td><td>Coloured bands inside an article body (<code>.prose</code>) are rounded panels in the text column, no longer full width.</td></tr>

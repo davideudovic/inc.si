@@ -91,6 +91,31 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.nav-item')) closeDropdowns(); });
 
+/* ---------- Search: the header icon opens a search bar under the header row ---------- */
+const searchToggle = $('[data-search-toggle]');
+const searchBar = $('#site-search');
+if (searchToggle && searchBar) {
+    const input = $('input[type=search]', searchBar);
+    searchToggle.setAttribute('role', 'button');
+    searchToggle.setAttribute('aria-controls', 'site-search');
+    searchToggle.setAttribute('aria-expanded', 'false');
+    const setSearch = (open, focusToggle = false) => {
+        searchBar.hidden = !open;
+        searchToggle.setAttribute('aria-expanded', String(open));
+        if (open) { setNav(false); input.focus(); } else if (focusToggle) searchToggle.focus();
+    };
+    searchToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        const page = $('#search-page-q'); // on /iskanje the page's own field is right there
+        if (page) { page.focus(); page.select(); return; }
+        setSearch(searchBar.hidden);
+    });
+    $('[data-search-close]', searchBar).addEventListener('click', () => setSearch(false, true));
+    searchBar.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); setSearch(false, true); } });
+    $('form', searchBar).addEventListener('submit', (e) => { if (!input.value.trim()) { e.preventDefault(); input.focus(); } });
+    navToggle?.addEventListener('click', () => { if (!searchBar.hidden) setSearch(false); });
+}
+
 /* ---------- Menu: items that don't fit in the desktop row move into "Več" (priority+ pattern) ---------- */
 const navList = nav && $('.nav-list', nav);
 const navMore = navList && $('.nav-more', navList);
