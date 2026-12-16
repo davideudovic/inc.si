@@ -647,8 +647,8 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
 .post-card .article-meta > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* a narrow card shortens the category, never wraps */
 .related { margin-top: var(--inc-space-8); }
 /* Article sidebar (Templates → Article sidebar): under the article on phones and tablets; from 1100px a 300px right
-   column that sticks under the header. --aside-top is set by site.js on scroll: a sidebar taller than the room under
-   the header scrolls with the page until its end is visible (down) or its top is under the header again (up). */
+   column that sticks just under the header (--aside-top, set by site.js as the header shrinks). It never goes behind
+   the header: its height is capped at the room below it, so on a short window it scrolls inside itself. */
 .article-aside { max-width: var(--inc-prose); margin: var(--inc-space-7) auto 0; }
 .article-aside-inner { display: grid; gap: var(--inc-space-5); }
 @media (min-width: 640px) and (max-width: 1099px) { .article-aside-inner { grid-template-columns: 1fr 1fr; align-items: start; } }
@@ -656,7 +656,12 @@ body { overflow-x: clip; } /* the 100vw photo must not cause sideways scrolling 
     .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--inc-space-7); align-items: stretch; }
     .article-layout--single { display: block; }
     .article-aside { margin: 0; max-width: none; }
-    .article-aside-inner { position: sticky; top: var(--aside-top, 96px); }
+    .article-aside-inner { position: sticky; top: var(--aside-top, 96px); gap: var(--inc-space-4);
+        max-height: calc(100vh - var(--aside-top, 96px) - 24px); overflow-y: auto; scrollbar-width: thin; }
+    /* Compact, so the whole sidebar fits under the header on a usual desktop window (~720 px instead of ~900) */
+    .article-aside .aside-card > img { aspect-ratio: 3 / 1; }
+    .article-aside .aside-card--newsletter > img { display: none; } /* decorative; the form is what matters here */
+    .article-aside .aside-card-body { padding: var(--inc-space-4) var(--inc-space-5); }
 }
 .aside-card { background: var(--inc-white); border: 1px solid var(--inc-line-soft); border-top: 3px solid var(--inc-gold); }
 .aside-card > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 35%; }
