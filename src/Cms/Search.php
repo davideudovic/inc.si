@@ -73,6 +73,85 @@ final class Search
         return $out;
     }
 
+    /**
+     * Statistics → Searches: log one search (page 1 of the results). Skips bots, signed-in admin users, Notrack IPs
+     * and the same IP repeating the same phrase within 10 minutes (reloads, back button). Never breaks the page.
+     */
+    public static function log(string $query, int $results): void
+    {
+        try {
+            $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+            if ($query === '' || \App\Core\IpRules::isNoTrack($ip) || Stats::bot((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) !== null) {
+                return;
+            }
+            if (!empty($_COOKIE['inc_admin'])) {
+                \App\Core\Session::start();
+                if (\App\Core\Auth::user() !== null) {
+                    return;
+                }
+            }
+            $norm = mb_substr(self::norm($query), 0, self::MAX_QUERY);
+            $db = Database::connection();
+            $q = $db->prepare('SELECT 1 FROM stat_searches WHERE ip <=> ? AND query_norm = ? AND created_at > UTC_TIMESTAMP() - INTERVAL 10 MINUTE LIMIT 1');
+            $q->execute([$ip ?: null, $norm]);
+            if ($q->fetchColumn()) {
+                return;
+            }
+            $ref = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+            $refPath = parse_url($ref, PHP_URL_HOST) === ($_SERVER['HTTP_HOST'] ?? '') ? (string) parse_url($ref, PHP_URL_PATH) : '';
+            $db->prepare('INSERT INTO stat_searches (day, created_at, query, query_norm, results, ip, referrer) VALUES (?, UTC_TIMESTAMP(), ?, ?, ?, ?, ?)')
+               ->execute([Stats::today(), mb_substr($query, 0, self::MAX_QUERY), $norm, $results, mb_substr($ip, 0, 45) ?: null, mb_substr($refPath, 0, 255) ?: null]);
+        } catch (\Throwable) {
+            // statistics must never break a page
+        }
+    }
+
+    /** Most searched phrases in a period: phrase (latest spelling), searches, IPs, results (latest), last time. */
+    public static function topPhrases(string $period, int $limit = 50): array
+    {
+        [$where, $args] = self::period($period);
+        $s = Database::connection()->prepare(
+            "SELECT query_norm, COUNT(*) AS searches, COUNT(DISTINCT ip) AS ips, MAX(created_at) AS last_at,
+                    SUBSTRING_INDEX(GROUP_CONCAT(query ORDER BY id DESC SEPARATOR '\n'), '\n', 1) AS query,
+                    CAST(SUBSTRING_INDEX(GROUP_CONCAT(results ORDER BY id DESC), ',', 1) AS UNSIGNED) AS results,
+                    SUBSTRING_INDEX(GROUP_CONCAT(DISTINCT ip ORDER BY id DESC), ',', 4) AS ip_list
+             FROM stat_searches WHERE {$where} GROUP BY query_norm ORDER BY searches DESC, last_at DESC LIMIT " . (int) $limit
+        );
+        $s->execute($args);
+        return $s->fetchAll();
+    }
+
+    /** Latest searches in a period, newest first. */
+    public static function latest(string $period, int $limit = 200): array
+    {
+        [$where, $args] = self::period($period);
+        $s = Database::connection()->prepare("SELECT * FROM stat_searches WHERE {$where} ORDER BY id DESC LIMIT " . (int) $limit);
+        $s->execute($args);
+        return $s->fetchAll();
+    }
+
+    /** @return array{searches: int, phrases: int, ips: int, empty: int} */
+    public static function summary(string $period): array
+    {
+        [$where, $args] = self::period($period);
+        $s = Database::connection()->prepare(
+            "SELECT COUNT(*) AS searches, COUNT(DISTINCT query_norm) AS phrases, COUNT(DISTINCT ip) AS ips, COALESCE(SUM(results = 0), 0) AS empty
+             FROM stat_searches WHERE {$where}"
+        );
+        $s->execute($args);
+        return array_map('intval', $s->fetch() ?: ['searches' => 0, 'phrases' => 0, 'ips' => 0, 'empty' => 0]);
+    }
+
+    private static function period(string $period): array
+    {
+        [$from, $to] = Stats::range($period);
+        $w = ['1=1'];
+        $a = [];
+        if ($from) { $w[] = 'day >= ?'; $a[] = $from; }
+        if ($to) { $w[] = 'day <= ?'; $a[] = $to; }
+        return [implode(' AND ', $w), $a];
+    }
+
     /** Query words → shortened stems of normalised words (unique, at most 8). @return list<string> */
     public static function terms(string $query): array
     {

@@ -25,6 +25,18 @@ final class StatsController extends AdminController
         $this->render('stats/visitors', ['title' => 'Visitors', 'subActive' => 'visitors', 'sessions' => Stats::sessions(100)]);
     }
 
+    /** Statistics → Searches: phrases searched on /iskanje, with the IPs that searched them. */
+    public function searches(): void
+    {
+        $period = array_key_exists($p = (string) ($_GET['period'] ?? ''), Stats::PERIODS) ? $p : '30d';
+        $this->render('stats/searches', [
+            'title' => 'Searches', 'subActive' => 'searches', 'period' => $period,
+            'summary' => \App\Cms\Search::summary($period),
+            'phrases' => \App\Cms\Search::topPhrases($period, 50),
+            'latest' => \App\Cms\Search::latest($period, 200),
+        ]);
+    }
+
     public function index(): void
     {
         $period = array_key_exists($p = (string) ($_GET['period'] ?? ''), Stats::PERIODS) ? $p : '30d';

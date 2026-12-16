@@ -13,7 +13,7 @@ $nav = [
     'settings'   => ['Settings', 'settings/', 'admin', 'settings'],
 ];
 $sub = [
-    'stats'   => ['list' => ['Overview', 'stats/'], 'visitors' => ['Visitors', 'stats/visitors/']],
+    'stats'   => ['list' => ['Overview', 'stats/'], 'visitors' => ['Visitors', 'stats/visitors/'], 'searches' => ['Searches', 'stats/searches/']],
     'content' => ['list' => ['All content', 'content/'], 'new' => ['Add new', 'content/new/'], 'templates' => ['Templates', 'templates/']],
     'forms'   => ['list' => ['Submissions', 'forms/'], 'forms' => ['Forms', 'forms/forms/'], 'settings' => ['Settings', 'forms/settings/']],
     'api'     => ['list' => ['Access keys', 'api/'], 'connect' => ['Connect AI', 'api/connect/'], 'log' => ['Log', 'api/log/'], 'instructions' => ['Instructions for AI', 'api/instructions/']],

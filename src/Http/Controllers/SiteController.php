@@ -312,6 +312,9 @@ final class SiteController
         $per = 10;
         $pages = max(1, (int) ceil(count($all) / $per));
         $page = min($pages, max(1, (int) ($_GET['stran'] ?? 1)));
+        if ($page === 1 && empty($_GET['stran'])) {
+            \App\Cms\Search::log($q, count($all)); // Statistics → Searches
+        }
         $crumbs = [['Domov', '/'], ['Iskanje', null]];
         $canonical = $this->url(self::SEARCH_PATH);
         $this->output('site/search', [
