@@ -20,6 +20,7 @@ final class AuthorContact
         'signal'   => ['Signal', 'phone', 'brand-signal', 'Signal', '031 373 776'],
         'linkedin' => ['LinkedIn', 'url', 'brand-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/...'],
         'x'        => ['X', 'handle', 'brand-x', 'X', '@username'],
+        'tiktok'   => ['TikTok', 'tiktok', 'brand-tiktok', 'TikTok', '@username or https://www.tiktok.com/@username'],
         'booking'  => ['Booking link', 'url', 'calendar-event', 'Rezervirajte termin', 'https://...'],
     ];
 
@@ -52,6 +53,7 @@ final class AuthorContact
                     'telegram' => 'a phone number or a @username',
                     'url' => 'a full https:// address',
                     'handle' => 'a @username',
+                    'tiktok' => 'a @username or a https://www.tiktok.com/@username address',
                 };
                 return [$out, "{$label}: enter {$hint}."];
             }
@@ -73,6 +75,10 @@ final class AuthorContact
         }
         if ($kind === 'handle') {
             return preg_match('/^@?([A-Za-z0-9_]{1,15})$/', $v, $m) ? 'https://x.com/' . $m[1] : null;
+        }
+        if ($kind === 'tiktok') {
+            $ok = preg_match('#^(?:https://(?:www\.)?tiktok\.com/)?@?([A-Za-z0-9_.]{2,24})/?$#i', $v, $m) && !str_ends_with($m[1], '.');
+            return $ok ? 'https://www.tiktok.com/@' . $m[1] : null;
         }
         if ($kind === 'telegram' && preg_match('/^@([A-Za-z0-9_]{5,32})$/', $v, $m)) {
             return 'https://t.me/' . $m[1];
@@ -134,6 +140,7 @@ final class AuthorContact
                 'booking' => 'Rezervirajte termin',
                 'linkedin' => 'Profil na LinkedInu',
                 'x' => 'Profil na omrežju X',
+                'tiktok' => 'Profil na TikToku',
                 default => 'Pišite prek aplikacije ' . $public,
             };
             $links[] = ['key' => $key, 'href' => $href, 'icon' => $icon, 'text' => $text, 'aria' => $aria,
@@ -152,6 +159,7 @@ final class AuthorContact
         $same = array_values(array_filter([
             isset($c['linkedin']) ? self::href('linkedin', $c['linkedin']) : null,
             isset($c['x']) ? self::href('x', $c['x']) : null,
+            isset($c['tiktok']) ? self::href('tiktok', $c['tiktok']) : null,
         ]));
         return array_filter([
             'email' => isset($c['email']) && filter_var($c['email'], FILTER_VALIDATE_EMAIL) ? $c['email'] : null,

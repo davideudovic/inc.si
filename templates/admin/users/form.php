@@ -59,17 +59,17 @@ $hasPassword = ($item['password_hash'] ?? '') !== '' && !($item['needs_password'
         <label class="check"><input type="checkbox" name="contact_enabled" value="1" data-contact-toggle <?= !empty($item['contact_enabled']) ? 'checked' : '' ?>> Available to contact
             <span class="help">Readers see the details below on the profile page and in the author box under articles, as links that open the e-mail, phone or app. Switched off, the author is shown discreetly under articles: small photo, name and title only (no short description, no links to the profile or "Vsi članki avtorja in kontakt"); the details are kept.</span></label>
         <?php $contact = AuthorContact::decode($item['contact'] ?? null);
-        $patterns = ['phone' => '\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'telegram' => '@[A-Za-z0-9_]{5,32}|\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'x' => '@?[A-Za-z0-9_]{1,15}', 'url' => 'https://.+']; ?>
+        $patterns = ['phone' => '\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'telegram' => '@[A-Za-z0-9_]{5,32}|\\+?[0-9 .\\/\\(\\)\\-]{8,}', 'x' => '@?[A-Za-z0-9_]{1,15}', 'tiktok' => '(https://(www\\.)?tiktok\\.com/)?@?[A-Za-z0-9_.]{2,24}/?', 'url' => 'https://.+']; ?>
         <div class="contact-fields" data-contact-fields <?= !empty($item['contact_enabled']) ? '' : 'hidden' ?>>
         <div class="grid-2">
             <?php foreach (AuthorContact::CHANNELS as $key => [$label, $kind, , , $placeholder]):
-                $type = ['email' => 'email', 'url' => 'url', 'phone' => 'tel', 'telegram' => 'text', 'handle' => 'text'][$kind];
+                $type = ['email' => 'email', 'url' => 'url', 'phone' => 'tel', 'telegram' => 'text', 'handle' => 'text', 'tiktok' => 'text'][$kind];
                 $pattern = $patterns[$kind === 'handle' ? 'x' : $kind] ?? null; ?>
             <label class="field"><span><?= View::e($label) ?></span>
                 <input type="<?= $type ?>" name="contact[<?= $key ?>]" maxlength="300" value="<?= View::e($contact[$key] ?? '') ?>" placeholder="<?= View::e($placeholder) ?>"<?= $pattern ? ' pattern="' . View::e($pattern) . '"' : '' ?>></label>
             <?php endforeach; ?>
         </div>
-        <p class="help">All optional. Phone numbers without a country code are Slovenian (031 373 776 = +386 31 373 776). WhatsApp, Viber and Signal open a chat with that number; Telegram takes a number or a @username. This e-mail is public and separate from the sign-in e-mail.</p>
+        <p class="help">All optional. Phone numbers without a country code are Slovenian (031 373 776 = +386 31 373 776). WhatsApp, Viber and Signal open a chat with that number; Telegram takes a number or a @username; TikTok a @username or the profile address. This e-mail is public and separate from the sign-in e-mail.</p>
         </div>
     </section>
 
