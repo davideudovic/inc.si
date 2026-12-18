@@ -11,8 +11,15 @@ $temp = $d['kind'] === 'temperature'; ?>
 <p class="muted"><?= View::e(Datasets::COLLECTIONS[$d['collection']] ?? $d['collection']) ?> · <?= View::e($d['section']) ?> · in content <code>{{data:<?= View::e($d['dkey']) ?>}}</code>
     · last update <?= View::e(Format::date($d['updated_at'], true)) ?></p>
 
+<?php if ($d['last_error'] !== ''): ?><div class="alert-warn">The last automatic update failed: <?= View::e($d['last_error']) ?>. The page keeps the value below.</div><?php endif; ?>
 <form method="post" action="<?= View::e($base) ?>data/<?= (int) $d['id'] ?>/save" class="card settings-form">
     <?= Csrf::field() ?>
+    <label class="field"><span>Updates</span>
+        <select name="update_mode">
+            <option value="auto" <?= $sel($d['update_mode'], 'auto') ?>>Automatically (every 6 hours)</option>
+            <option value="manual" <?= $sel($d['update_mode'], 'manual') ?>>By hand</option>
+        </select>
+        <p class="help">While updates are automatic, values you type here are replaced at the next update. Choose "By hand" to keep your own values.</p></label>
     <h2>Value</h2>
     <div class="grid-2">
         <label class="field"><span>Value</span><input type="text" name="value" value="<?= View::e($n($d['value'])) ?>" inputmode="decimal" required>

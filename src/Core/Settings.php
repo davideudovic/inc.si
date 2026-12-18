@@ -74,6 +74,8 @@ final class Settings
         'form_retention_days'  => '365',
         'market_last_run'      => '',   // MarketData::update (UTC)
         'market_log'           => '',
+        'semafor_last_run'     => '',   // App\Cms\Semafor\Updater (UTC): Tržni semafor in Content → Data
+        'semafor_log'          => '',
         'cron_last_run'        => '',   // bin/cron.php (UTC); Forms → Settings warns when it is stale (lead system retries)
         // IPs (Settings → IPs, App\Core\IpRules): one address or CIDR range per line, "# note" allowed
         'notrack_ips'          => '',   // our offices: no statistics, 404 log or trackers

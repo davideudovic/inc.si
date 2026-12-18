@@ -29,6 +29,8 @@ final class DataController extends AdminController
             'subActive' => 'data',
             'groups' => $groups,
             'usage' => Datasets::usage(),
+            'semaforRun' => Settings::get('semafor_last_run'),
+            'semaforLog' => Settings::get('semafor_log'),
             'market' => MarketData::load(),
             'marketRun' => Settings::get('market_last_run'),
             'marketLog' => Settings::get('market_log'),
@@ -50,7 +52,7 @@ final class DataController extends AdminController
             'subActive' => 'data',
             'item' => $d,
             'usage' => Datasets::usage()[$d['dkey']] ?? [],
-            'points' => array_reverse(Datasets::points($id)),
+            'points' => array_slice(array_reverse(Datasets::points($id)), 0, 120),
         ]);
     }
 
@@ -90,6 +92,7 @@ final class DataController extends AdminController
             'date_label' => str_starts_with($this->input('date_label'), 'Datum podatka:') ? '' : mb_substr($this->input('date_label'), 0, 255),
             'sources' => (string) ($_POST['sources'] ?? ''),
             'frequency' => isset(Datasets::FREQUENCIES[$freq]) ? $freq : 'daily',
+            'update_mode' => $this->input('update_mode') === 'auto' ? 'auto' : 'manual',
         ];
         if ($f['name'] === '') {
             $this->redirect("data/{$id}/edit/", null, 'Name is required.');
@@ -99,6 +102,18 @@ final class DataController extends AdminController
         }
         Datasets::save($id, $f, (int) $this->user['id']);
         $this->redirect('data/', "Saved \"{$f['name']}\". Pages that show it are updated.");
+    }
+
+    /** POST (administrators): run the Tržni semafor update now (normally bin/cron.php every 6 hours). */
+    public function refresh(): void
+    {
+        $this->requireCsrf();
+        if ($this->user['role'] !== 'admin') {
+            $this->redirect('data/', null, 'Only administrators can start an update.');
+        }
+        @set_time_limit(600);
+        $r = \App\Cms\Semafor\Updater::run();
+        $this->redirect('data/', $r['ok'] ? 'Tržni semafor updated.' : null, $r['ok'] ? null : 'Updated with errors: ' . implode(' | ', array_slice($r['log'], 1, 4)));
     }
 
     /** Calculator JSON files: name, source note, latest period, last change. */

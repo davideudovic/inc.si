@@ -1697,7 +1697,7 @@ body.ds { background: var(--inc-surface); }
 {{market:table BTC,GOLD,SP500 1y indeks}}
 &lt;/figure&gt;</pre>
     <h3 id="site-data">Site data (Content → Data)</h3>
-    <p>Figures the site processes itself (Tržni semafor: 23 indicators, 4 market temperatures and their weekly history) are kept in <strong>Content → Data</strong>, never typed into page HTML. Pages show them with placeholders, so one update (by hand now, by <code>bin/cron.php</code> later) changes every page; the list marks data older than its publishing frequency as <em>Stale</em>.</p>
+    <p>Figures the site processes itself (Tržni semafor: 23 indicators, 4 market temperatures and their weekly history) are kept in <strong>Content → Data</strong>, never typed into page HTML. Pages show them with placeholders, so one update changes every page. <code>bin/cron.php</code> recomputes the semafor every 6 hours from public sources (App\Cms\Semafor: FRED, Shiller, Coin Metrics, Binance, Coinbase, alternative.me, DefiLlama, Farside, Yahoo, World Bank, LJSE, Eurostat, ECB), with the method of the page (scores = share of the indicator's own history below today; temperature = their average, labels: under 25 Skrajni strah, 25 Strah, 45 Previdnost, 55 Izrazit optimizem, 75 Evforija); a dataset can be switched to "By hand"; the list marks data older than its publishing frequency as <em>Stale</em>.</p>
     <table class="ds-table"><tbody>
         <tr><th>Value</th><td><code>{{data:cape}}</code> → <code>36,4&lt;small&gt;×&lt;/small&gt;</code> (for <code>p.value</code>) · <code>{{data:cape prev}}</code> → "36,4 ×" · <code>{{data:cape number}}</code> → bare number (gauge <code>--value</code>) · <code>{{data:cape note}}</code> context line.</td></tr>
         <tr><th>Zone</th><td><code>is-{{data:cape zone}}</code> (green | amber | red) · <code>{{data:cape badge}}</code> → zone badge. Temperatures take the zone from the value (green &lt; 45, amber 45-74, red 75+).</td></tr>
@@ -1873,6 +1873,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.46.0</th><td>18. 12. 2026</td><td><a href="#site-data">Tržni semafor</a> updates itself every 6 hours (values, previous week, zones, notes, sources dates, temperatures and the weekly chart).</td></tr>
         <tr><th>1.45.0</th><td>18. 12. 2026</td><td>New: <a href="#site-data">Site data</a> (Content → Data) and <code>{{data:…}}</code> placeholders; Tržni semafor reads all its figures from there. Previous values now always show their unit.</td></tr>
         <tr><th>1.44.0</th><td>18. 12. 2026</td><td>Author contact: TikTok profile (<code>@username</code> or a tiktok.com address), also in <code>sameAs</code>. See <a href="#c-authors">Authors</a>.</td></tr>
         <tr><th>1.43.0</th><td>16. 12. 2026</td><td>Search results show the article's thumbnail (<code>.search-result.has-image</code>); search field no longer squeezed by the full-width <code>.content .btn</code>.</td></tr>

@@ -274,9 +274,9 @@ final class Datasets
     {
         $db = Database::connection();
         $db->prepare('UPDATE datasets SET name = ?, unit = ?, decimals = ?, signed = ?, value = ?, prev_value = ?, zone = ?, note = ?,
-                      data_date = ?, date_label = ?, sources = ?, frequency = ?, updated_at = UTC_TIMESTAMP(), updated_by = ? WHERE id = ?')
+                      data_date = ?, date_label = ?, sources = ?, frequency = ?, update_mode = ?, updated_at = UTC_TIMESTAMP(), updated_by = ? WHERE id = ?')
             ->execute([$f['name'], $f['unit'], $f['decimals'], $f['signed'], $f['value'], $f['prev_value'], $f['zone'], $f['note'],
-                       $f['data_date'], $f['date_label'], $f['sources'], $f['frequency'], $userId, $id]);
+                       $f['data_date'], $f['date_label'], $f['sources'], $f['frequency'], $f['update_mode'], $userId, $id]);
         if ($f['value'] !== null && $f['data_date']) {
             $db->prepare('INSERT INTO dataset_points (dataset_id, d, value) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)')
                 ->execute([$id, $f['data_date'], $f['value']]);

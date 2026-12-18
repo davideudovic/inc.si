@@ -24,7 +24,8 @@ $zoneBadge = fn(?string $z) => $z ? '<span class="badge ' . ['green' => 'badge-s
     <h2><?= View::e(Datasets::COLLECTIONS[$collection] ?? $collection) ?></h2>
     <p class="small">Last update <?= View::e(Format::date($reviewed, true)) ?> (shown on the page as the review date).
         <?php if ($overdue): ?><span class="badge badge-danger">Not updated for <?= (int) floor((time() - strtotime($reviewed . ' UTC')) / 86400) ?> days</span><?php endif; ?>
-        Updated by hand; automatic updates come with the scheduler.</p>
+        Updated automatically every 6 hours by <code>bin/cron.php</code> from public sources (FRED, Shiller, Coin Metrics, Binance, Coinbase, alternative.me, DefiLlama, Farside, Yahoo, World Bank, LJSE, Eurostat, ECB)<?= $semaforRun ? ', last run ' . View::e(Format::date($semaforRun, true)) : '' ?>. A source that fails keeps the last good value.</p>
+    <?php if ($semaforLog): ?><details><summary class="small">Last run log</summary><p class="small mono"><?= nl2br(View::e($semaforLog)) ?></p></details><?php endif; ?>
     <table class="table">
         <thead><tr><th>Indicator</th><th>Value</th><th>Previous</th><th>Zone</th><th>Data date</th><th>Status</th></tr></thead>
         <?php foreach ($sections as $section => $items): ?>
@@ -39,7 +40,9 @@ $zoneBadge = fn(?string $z) => $z ? '<span class="badge ' . ['green' => 'badge-s
                 <td><?= $zoneBadge(Datasets::zone($d)) ?></td>
                 <td class="small" style="white-space: nowrap"><?= $d['data_date'] ? View::e(Format::date($d['data_date'])) : '-' ?>
                     <?php if ($d['date_label'] !== ''): ?><br><span class="muted"><?= View::e($d['date_label']) ?></span><?php endif; ?></td>
-                <td><?= $state($st) ?></td>
+                <td><?= $state($st) ?>
+                    <?php if ($d['update_mode'] === 'manual'): ?><span class="badge">By hand</span><?php endif; ?>
+                    <?php if ($d['last_error'] !== ''): ?><br><span class="badge badge-danger" title="<?= View::e($d['last_error']) ?>">Update failed</span><?php endif; ?></td>
             </tr>
             <?php endforeach; ?>
         </tbody>
@@ -47,6 +50,9 @@ $zoneBadge = fn(?string $z) => $z ? '<span class="badge ' . ['green' => 'badge-s
     </table>
     <?php $used = []; foreach ($sections as $items) { foreach ($items as $d) { foreach ($usage[$d['dkey']] ?? [] as $p) { $used[$p['id']] = $p; } } } ?>
     <p class="small">Used on: <?= $pages(array_values($used)) ?></p>
+    <?php if ($collection === 'semafor' && $user['role'] === 'admin'): ?>
+    <form method="post" action="<?= View::e($base) ?>data/refresh"><?= Csrf::field() ?><button class="btn btn-secondary">Update Tržni semafor now</button></form>
+    <?php endif; ?>
 </div>
 <?php endforeach; ?>
 
