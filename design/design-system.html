@@ -1696,6 +1696,14 @@ body.ds { background: var(--inc-surface); }
 &lt;figcaption&gt;&lt;strong&gt;Bitcoin, zlato in S&amp;amp;P 500 (začetek = 100)&lt;/strong&gt; Zadnje leto. Vir: graf.incrementum.si&lt;/figcaption&gt;
 {{market:table BTC,GOLD,SP500 1y indeks}}
 &lt;/figure&gt;</pre>
+    <h3 id="site-data">Site data (Content → Data)</h3>
+    <p>Figures the site processes itself (Tržni semafor: 23 indicators, 4 market temperatures and their weekly history) are kept in <strong>Content → Data</strong>, never typed into page HTML. Pages show them with placeholders, so one update (by hand now, by <code>bin/cron.php</code> later) changes every page; the list marks data older than its publishing frequency as <em>Stale</em>.</p>
+    <table class="ds-table"><tbody>
+        <tr><th>Value</th><td><code>{{data:cape}}</code> → <code>36,4&lt;small&gt;×&lt;/small&gt;</code> (for <code>p.value</code>) · <code>{{data:cape prev}}</code> → "36,4 ×" · <code>{{data:cape number}}</code> → bare number (gauge <code>--value</code>) · <code>{{data:cape note}}</code> context line.</td></tr>
+        <tr><th>Zone</th><td><code>is-{{data:cape zone}}</code> (green | amber | red) · <code>{{data:cape badge}}</code> → zone badge. Temperatures take the zone from the value (green &lt; 45, amber 45-74, red 75+).</td></tr>
+        <tr><th>Sources / dates</th><td><code>&lt;li&gt;{{data:cape source}}&lt;/li&gt;</code> → name · links · "Datum podatka: …" · <code>{{data:cape date}}</code> date label only · <code>{{data:reviewed semafor}}</code> → "30. novembra 2026" (last update in the collection; <code>short</code> → 30. 11. 2026).</td></tr>
+        <tr><th>History</th><td><code>{{data:table temp-us 2y}}</code> inside <code>&lt;figure class="chart"&gt;</code> · <code>{{data:range temp-us 2y}}</code> → "najnižje 54, najvišje 90". Period <code>1y 2y 3y 5y all</code>.</td></tr>
+    </tbody></table>
 </section>
 
 <section class="ds-block" id="articles">
@@ -1865,6 +1873,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.45.0</th><td>18. 12. 2026</td><td>New: <a href="#site-data">Site data</a> (Content → Data) and <code>{{data:…}}</code> placeholders; Tržni semafor reads all its figures from there. Previous values now always show their unit.</td></tr>
         <tr><th>1.44.0</th><td>18. 12. 2026</td><td>Author contact: TikTok profile (<code>@username</code> or a tiktok.com address), also in <code>sameAs</code>. See <a href="#c-authors">Authors</a>.</td></tr>
         <tr><th>1.43.0</th><td>16. 12. 2026</td><td>Search results show the article's thumbnail (<code>.search-result.has-image</code>); search field no longer squeezed by the full-width <code>.content .btn</code>.</td></tr>
         <tr><th>1.42.0</th><td>16. 12. 2026</td><td>New component: <a href="#c-search">Search</a> (<code>/iskanje</code>): magnifier icon in the header opens a search bar; results page with highlighted hits.</td></tr>

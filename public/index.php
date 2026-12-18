@@ -43,6 +43,9 @@ $r->post("{$a}/session/extend", fn() => (new C\SessionController())->extend());
 
 // ---- Admin: sections (GET pages end with "/", POST actions don't) -----------
 $r->post("{$a}/market/refresh", fn() => (new C\DashboardController())->refreshMarket());
+$r->get("{$a}/data/",                 fn() => (new C\DataController())->index());
+$r->get("{$a}/data/{id}/edit/",       fn($id) => (new C\DataController())->edit((int) $id));
+$r->post("{$a}/data/{id}/save",       fn($id) => (new C\DataController())->save((int) $id));
 $r->get("{$a}/content/",              fn() => (new C\ContentController())->index());
 $r->get("{$a}/content/new/",          fn() => (new C\ContentController())->create());
 $r->get("{$a}/content/{id}/edit/",    fn($id) => (new C\ContentController())->edit($id));

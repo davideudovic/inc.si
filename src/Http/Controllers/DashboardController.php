@@ -46,6 +46,7 @@ final class DashboardController extends AdminController
     {
         $this->requireCsrf();
         $r = MarketData::update();
-        $this->redirect('', $r['ok'] ? 'Market data refreshed.' : null, $r['ok'] ? null : 'Market data not refreshed: ' . implode(' | ', $r['log']));
+        $back = $this->input('back') === 'data/' ? 'data/' : '';
+        $this->redirect($back, $r['ok'] ? 'Market data refreshed.' : null, $r['ok'] ? null : 'Market data not refreshed: ' . implode(' | ', $r['log']));
     }
 }

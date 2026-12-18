@@ -150,7 +150,7 @@ final class SiteController
             || $item['robots'] === 'noindex' || ($item['robots'] === 'inherit' && $item['cat_noindex']);
         $canonical = $item['canonical_url'] ?: $this->url($isHome ? '/' : $item['path']);
 
-        $body = Icons::expand(MediaLibrary::applyAltText(MarketData::expand($this->expandPosts($this->expandBlocks((string) $item['body'])))));
+        $body = Icons::expand(MediaLibrary::applyAltText(\App\Cms\Datasets::expand(MarketData::expand($this->expandPosts($this->expandBlocks((string) $item['body']))))));
         $body = $this->prepareForms($body, $isHome ? '/' : $item['path']);
         [$body, $headings] = $this->anchorHeadings($body);
         $featured = $item['featured_media_id'] ? MediaLibrary::find((int) $item['featured_media_id']) : null;
