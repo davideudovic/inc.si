@@ -56,7 +56,9 @@ TXT;
             . implode('', array_map(fn($l) => "  - {$l}\n", ApiKeys::describe($key)))
             . ($key['review_live'] ? "- Changes to a **published** item are not applied right away: they are saved as a proposal (`awaiting_approval.changes`) and go live when an administrator approves them. Further PATCHes add to the same proposal.\n" : '')
             . ($key['author_id'] ? "- The author is fixed for your key: you don't need to send `author_id`; a different one is ignored.\n" : '')
-            . ($key['lock_seo'] ? "- The URL of existing content is locked: `slug`, `parent_id` and `category` of an existing item are ignored. Choose them well when creating.\n" : '')
+            . "- URL (`slug`, `parent_id`, `category`): change it freely on a draft (fix the draft, never create a second copy). "
+            . ($key['can_publish'] ? "On published content you may change it too; the site adds a 301 redirect from the old URL automatically. Do it only when there is a real reason, because the URL may already be shared and indexed.\n"
+                                   : "On published content it is locked for your key (ignored with a warning); ask a person.\n")
             . "- You can never delete anything. To take a page offline, a key with publish permission sets its status to \"draft\".\n"
             . "- Every change is logged, and the previous version of edited content is kept so a person can restore it.\n"
             . "- Limit: 120 requests per minute.\n\n"

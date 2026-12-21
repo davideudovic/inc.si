@@ -259,13 +259,15 @@ final class ApiController
             $this->fail(403, 'forbidden', 'This item is published and your key may only work on drafts. Ask a person to edit it, or to give your key publish permission.');
         }
         $warnings = $this->fixedAuthor($in, $old);
-        if ($this->key['lock_seo']) {
+        // URL (slug, parent page, section): free on drafts; on published content only for a key that may publish
+        // (afterChange() then adds a 301 from the old URL). A key that may publish may also edit what it publishes.
+        if ($live && !$this->key['can_publish']) {
             $locked = [];
             if (array_key_exists('slug', $in) && Slug::make((string) $in['slug']) !== $old['slug']) $locked[] = 'slug';
             if (array_key_exists('parent_id', $in) && ((int) $in['parent_id'] ?: null) !== ($old['parent_id'] ? (int) $old['parent_id'] : null)) $locked[] = 'parent_id';
             if (array_key_exists('category', $in) && ($c = $this->category($in['category'])) && (int) $c['id'] !== (int) $old['category_id']) $locked[] = 'category';
             foreach (['slug', 'parent_id', 'category'] as $k) unset($in[$k]);
-            if ($locked) $warnings[] = 'The URL of existing content is locked for your key: ignored ' . implode(', ', $locked) . '.';
+            if ($locked) $warnings[] = 'The URL of published content can only be changed by a key that may publish: ignored ' . implode(', ', $locked) . '.';
         }
         // A proposal for a published item builds on the earlier proposal, so several PATCHes add up.
         $pending = $review ? (json_decode((string) ($old['pending_changes'] ?? ''), true) ?: null) : null;

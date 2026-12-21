@@ -76,7 +76,7 @@ final class ApiAdminController extends AdminController
             'can_create' => $this->input('can_create') === '1', 'can_publish' => $this->input('can_publish') === '1',
             'edit_scope' => $this->input('edit_scope'), 'categories' => is_array($cats) ? array_map('strval', $cats) : [],
             'can_automations' => $this->input('can_automations') === '1', 'review_live' => $this->input('review_live') === '1',
-            'lock_seo' => $this->input('lock_seo') === '1', 'notify_admins' => $this->input('notify_admins') === '1',
+            'notify_admins' => $this->input('notify_admins') === '1',
             'daily_limit' => (int) $this->input('daily_limit') ?: null,
         ];
     }

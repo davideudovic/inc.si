@@ -17,7 +17,7 @@ final class ApiKeys
 
     /** Permission columns and their defaults for a new key (safe for an outside author). */
     public const DEFAULTS = ['can_publish' => 0, 'author_id' => null, 'can_create' => 1, 'edit_scope' => 'own', 'categories' => '',
-                             'can_automations' => 0, 'review_live' => 1, 'lock_seo' => 1, 'notify_admins' => 0, 'daily_limit' => null];
+                             'can_automations' => 0, 'review_live' => 1, 'notify_admins' => 0, 'daily_limit' => null];
     public const EDIT_SCOPES = ['none' => 'Nothing (not even its own drafts)', 'own' => 'Only what this key created',
                                 'author' => 'Only content of the fixed author', 'all' => 'All content'];
 
@@ -49,7 +49,7 @@ final class ApiKeys
         foreach (self::DEFAULTS as $k => $def) {
             $p[$k] = array_key_exists($k, $in) ? $in[$k] : $def;
         }
-        foreach (['can_publish', 'can_create', 'can_automations', 'review_live', 'lock_seo', 'notify_admins'] as $k) {
+        foreach (['can_publish', 'can_create', 'can_automations', 'review_live', 'notify_admins'] as $k) {
             $p[$k] = (int) (bool) $p[$k];
         }
         $p['author_id'] = (int) $p['author_id'] ?: null;
@@ -112,9 +112,8 @@ final class ApiKeys
             $k['can_create'] ? 'May create new content' . ($k['daily_limit'] ? " (at most {$k['daily_limit']} per 24 hours)" : '') : 'May not create new content',
             'May edit: ' . mb_strtolower(self::EDIT_SCOPES[$k['edit_scope']] ?? 'nothing'),
             'Sections: ' . (count($cats) === count(ApiGuide::CATEGORY_SLUGS) ? 'all' : implode(', ', $cats)),
-            $k['can_publish'] ? 'May publish' : 'Drafts only (a person publishes)',
+            $k['can_publish'] ? 'May publish and change URLs of published content (301 from the old URL)' : 'Drafts only (a person publishes); URLs of published content locked',
             $k['review_live'] ? 'Changes to published content wait for approval' : null,
-            $k['lock_seo'] ? 'URL of existing content locked' : null,
             $k['can_automations'] ? 'May list the forms' : 'No access to the list of forms',
             $k['notify_admins'] ? 'Administrators get an e-mail on every change' : null,
         ]));

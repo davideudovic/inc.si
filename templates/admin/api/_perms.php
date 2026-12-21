@@ -38,9 +38,8 @@ $sel = ApiKeys::categories($p);
     <legend>Publishing and review</legend>
     <label class="check"><input type="checkbox" name="can_publish" value="1" <?= $p['can_publish'] ? 'checked' : '' ?>> May publish (without it: drafts only, a person publishes)</label>
     <label class="check"><input type="checkbox" name="review_live" value="1" <?= $p['review_live'] ? 'checked' : '' ?>> Changes to published content wait for an administrator's approval</label>
-    <label class="check"><input type="checkbox" name="lock_seo" value="1" <?= $p['lock_seo'] ? 'checked' : '' ?>> Lock the URL of existing content (slug, parent page, section)</label>
     <label class="check"><input type="checkbox" name="notify_admins" value="1" <?= $p['notify_admins'] ? 'checked' : '' ?>> E-mail administrators on every new item and change</label>
-    <p class="help">Page JavaScript from any key always waits for an administrator. Canonical URL and robots can never be set through the API.</p>
+    <p class="help">URL (slug, parent page, section): any key may change it on drafts. On published content only a key that may publish, and the site adds a 301 redirect from the old URL automatically. Page JavaScript from any key always waits for an administrator. Canonical URL and robots can never be set through the API.</p>
 </fieldset>
 
 <fieldset class="api-perms">
