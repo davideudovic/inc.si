@@ -1,7 +1,7 @@
 <?php use App\Core\{View, Csrf}; ?>
 <div class="page-head">
     <h1>Permanent access for “<?= View::e($k['name']) ?>”</h1>
-    <a class="btn btn-link" href="<?= View::e($base) ?>api/">← Access keys</a>
+    <a class="btn btn-link" href="<?= View::e($base) ?>api/">← Assistants &amp; keys</a>
 </div>
 <form class="card narrow" method="post" action="<?= View::e($base) ?>api/keys/<?= (int) $k['id'] ?>/permanent">
     <?= Csrf::field() ?>

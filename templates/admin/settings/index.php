@@ -181,7 +181,7 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
 
     <h2 id="ai-assistants">AI assistants (Claude, ChatGPT, Grok)</h2>
     <?php $assistantsId = 'settings'; include BASE_PATH . '/templates/admin/api/_assistants.php'; ?>
-    <p class="help">Connected assistants, a message to send to an author and other ways to connect: <a href="<?= View::e($base) ?>api/connect/">API → Connect AI</a>.</p>
+    <p class="help">Keys, connected assistants, a message to send to an author and other ways to connect: <a href="<?= View::e($base) ?>api/">API → Assistants &amp; keys</a>.</p>
 
     <h2>What is tracked</h2>
     <ul class="help">

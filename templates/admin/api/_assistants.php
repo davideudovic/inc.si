@@ -1,11 +1,11 @@
 <?php use App\Core\{View, Settings, Config};
-/** Steps to connect Claude, ChatGPT and Grok to /mcp. Used in Admin → API → Connect AI and Settings → Integrations. */
+/** Steps to connect Claude, ChatGPT and Grok to /mcp. Used in Admin → API → Assistants & keys and Settings → Integrations. */
 $site = rtrim((string) Settings::get('site_url'), '/') ?: \App\Http\Controllers\McpController::base();
 $mcpUrl = "{$site}/mcp";
 $uid = 'mcp-url-' . substr(md5(__FILE__ . ($assistantsId ?? '')), 0, 6);
 ?>
 <p>Each assistant connects with this address. No installation; the person types their access key once on an inc.si page, never into the chat.
-    Give people a <strong>permanent key</strong> (<a href="<?= View::e($base) ?>api/">Access keys</a>): a connection stops when its key expires or is revoked.</p>
+    Give people a <strong>permanent key</strong> (<a href="<?= View::e($base) ?>api/#create">create one</a>): a connection stops when its key expires or is revoked.</p>
 <div class="api-copy"><input id="<?= $uid ?>" class="mono" type="text" readonly value="<?= View::e($mcpUrl) ?>"><button type="button" class="btn btn-secondary" data-copy="#<?= $uid ?>">Copy</button></div>
 <div class="grid-3 align-start assistants">
     <div>
@@ -26,7 +26,7 @@ $uid = 'mcp-url-' . substr(md5(__FILE__ . ($assistantsId ?? '')), 0, 6);
             <li>An inc.si page opens. Paste the access key → <strong>Poveži</strong>.</li>
             <li>In a chat: tools menu → <em>Developer mode</em> → <em>inc.si</em>.</li>
         </ol>
-        <p class="help">Paid plans. Without Developer mode use a GPT with Actions (<a href="<?= View::e($base) ?>api/connect/#gpt">steps</a>).</p>
+        <p class="help">Paid plans. Without Developer mode use a GPT with Actions (<a href="<?= View::e($base) ?>api/#gpt">steps</a>).</p>
     </div>
     <div>
         <h3>Grok</h3>

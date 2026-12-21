@@ -1,7 +1,7 @@
 <?php use App\Core\{View, Csrf}; ?>
 <div class="page-head">
     <h1>Instructions for AI</h1>
-    <a class="btn btn-link" href="<?= View::e($base) ?>api/">← Access keys</a>
+    <a class="btn btn-link" href="<?= View::e($base) ?>api/">← Assistants &amp; keys</a>
 </div>
 <p class="muted">An assistant reads these instructions before it can do anything else (<code>GET /api/v1/instructions</code>). They consist of the key's access, the workflow, <strong>your site rules</strong> (below) and the design rules, components and graphic identity, which come straight from the <a href="<?= View::e($base) ?>design/">design system</a>, so they always match it.</p>
 <form class="card" method="post" action="<?= View::e($base) ?>api/instructions/save">

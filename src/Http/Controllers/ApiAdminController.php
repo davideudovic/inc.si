@@ -26,11 +26,11 @@ final class ApiAdminController extends AdminController
         )->fetchAll();
         $new = Session::flash('api_new');
         $this->render('api/index', [
-            'title' => 'API', 'subActive' => 'list', 'keys' => $keys,
+            'title' => 'AI assistants', 'subActive' => 'list', 'keys' => $keys,
             'authors' => \App\Cms\Authors::options(), 'categories' => ApiGuide::categories(),
             'new' => $new ? json_decode($new, true) : null,
             'baseUrl' => rtrim((string) Settings::get('site_url'), '/'),
-        ]);
+        ] + $this->connectData());
     }
 
     public function create(): void
@@ -191,12 +191,17 @@ final class ApiAdminController extends AdminController
         $this->redirect('api/instructions/', $rules === '' ? 'Site rules reset to the default.' : 'Site rules saved. Assistants get them with the next GET /api/v1/instructions.');
     }
 
-    /** Admin → API → Connect: MCP connector, ChatGPT GPT with Actions, REST. */
+    /** Old Admin → API → Connect AI page: merged into the keys page. */
     public function connect(): void
     {
+        $this->redirect('api/#connect');
+    }
+
+    /** Connector address, message for a person and GPT instructions for the AI assistants page. */
+    private function connectData(): array
+    {
         $site = rtrim((string) Settings::get('site_url'), '/') ?: \App\Http\Controllers\McpController::base();
-        $this->render('api/connect', [
-            'title' => 'Connect an AI assistant', 'subActive' => 'connect',
+        return [
             'mcpUrl' => "{$site}/mcp", 'apiUrl' => "{$site}/api/v1", 'openapiUrl' => "{$site}/api/v1/openapi.json",
             'connections' => \App\Cms\OAuth::connections(),
             'gptInstructions' => "Pred vsako nalogo pokliči getInstructions in v celoti upoštevaj navodila, ki jih vrne. Nato pokliči getElements.\n"
@@ -209,13 +214,13 @@ final class ApiAdminController extends AdminController
                 . "Nato v klepetu vklopite inc.si in napišite npr. \"Napiši novico o …\". Asistent sam prebere navodila strani.\n\n"
                 . "Pomembno: asistent naj dela samo prek povezave inc.si, ne prek brskalnika (npr. Claude in Chrome) ali vašega računalnika. Tako se delo ne prekine, če se vaš računalnik odklopi. "
                 . "Grafe asistent zapiše kot podatke, ki jih stran nariše sama, zato jih ne nalaga kot slike. Za novo nalogo začnite nov pogovor, da asistent prebere najnovejša navodila.",
-        ]);
+        ];
     }
 
     public function disconnect(): void
     {
         $this->requireCsrf();
         \App\Cms\OAuth::revokeGrant((string) ($_POST['grant'] ?? ''));
-        $this->redirect('api/connect/#connections', 'The assistant was disconnected.');
+        $this->redirect('api/#connections', 'The assistant was disconnected.');
     }
 }

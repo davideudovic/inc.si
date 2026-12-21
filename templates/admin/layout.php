@@ -16,7 +16,7 @@ $sub = [
     'stats'   => ['list' => ['Overview', 'stats/'], 'visitors' => ['Visitors', 'stats/visitors/'], 'searches' => ['Searches', 'stats/searches/']],
     'content' => ['list' => ['All content', 'content/'], 'new' => ['Add new', 'content/new/'], 'templates' => ['Templates', 'templates/'], 'data' => ['Data', 'data/']],
     'forms'   => ['list' => ['Submissions', 'forms/'], 'forms' => ['Forms', 'forms/forms/'], 'settings' => ['Settings', 'forms/settings/']],
-    'api'     => ['list' => ['Access keys', 'api/'], 'connect' => ['Connect AI', 'api/connect/'], 'log' => ['Log', 'api/log/'], 'instructions' => ['Instructions for AI', 'api/instructions/']],
+    'api'     => ['list' => ['Assistants & keys', 'api/'], 'log' => ['Log', 'api/log/'], 'instructions' => ['Instructions for AI', 'api/instructions/']],
     'media'   => ['list' => ['Library', 'media/'], 'categories' => ['Categories', 'media/categories/'], 'icons' => ['Icons', 'media/icons/']],
 ];
 $active = in_array($section, ['templates'], true) ? 'content' : $section;
