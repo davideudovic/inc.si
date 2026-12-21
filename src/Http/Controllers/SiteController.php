@@ -98,7 +98,7 @@ final class SiteController
     {
         $col = $by === 'id' ? 'c.id' : 'c.path';
         $s = Database::connection()->prepare(
-            "SELECT c.*, cat.name AS category_name, cat.url_prefix, cat.noindex AS cat_noindex, cat.show_date,
+            "SELECT c.*, cat.name AS category_name, cat.slug AS category_slug, cat.url_prefix, cat.noindex AS cat_noindex, cat.show_date,
                     u.name AS author_name, u.job_title AS author_title, u.bio AS author_bio, u.is_organization AS author_is_org,
                     u.contact_enabled AS author_contact_enabled, u.contact AS author_contact,
                     am.path AS author_image, IF(ap.status = 'published' AND ap.published_at <= UTC_TIMESTAMP(), ap.path, NULL) AS author_url
@@ -661,8 +661,10 @@ final class SiteController
         }
         if ($item['show_date']) {
             $nodes[] = array_filter([
-                '@type' => 'Article',
+                // Novice are news (Google: NewsArticle); educational articles stay Article.
+                '@type' => ($item['category_slug'] ?? '') === 'novice' ? 'NewsArticle' : 'Article',
                 '@id' => $canonical . '#article',
+                'articleSection' => $item['category_name'] ?? null,
                 'headline' => mb_substr($item['title'], 0, 110),
                 'description' => $item['meta_description'] ?: $item['excerpt'],
                 'datePublished' => $item['published_at'] ? date('c', strtotime($item['published_at'] . ' UTC')) : null,
@@ -673,7 +675,8 @@ final class SiteController
                                     '@id' => $item['author_url'] ? $this->url($item['author_url']) . '#person' : null])
                     : ['@id' => $this->url('/') . '#organization'],
                 'publisher' => ['@id' => $this->url('/') . '#organization'],
-                'image' => $image ? $this->url($image['path']) : null,
+                'image' => $image ? array_filter(['@type' => 'ImageObject', 'url' => $this->url($image['path']),
+                                                  'width' => (int) $image['width'] ?: null, 'height' => (int) $image['height'] ?: null]) : null,
                 'mainEntityOfPage' => ['@id' => $canonical . '#webpage'],
                 'inLanguage' => $this->s['site_language'],
             ]);
