@@ -62,7 +62,7 @@ final class SeoController
         $urls = [];
         $rows = $db->query(
             "SELECT c.id, c.path, c.canonical_url, c.updated_at FROM content c JOIN categories cat ON cat.id = c.category_id
-             WHERE c.status = 'published' AND cat.in_sitemap = 1
+             WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP()) AND cat.in_sitemap = 1
                AND (c.robots = 'index' OR (c.robots = 'inherit' AND cat.noindex = 0))
              ORDER BY c.path"
         )->fetchAll();
@@ -75,13 +75,13 @@ final class SeoController
         }
         $cats = $db->query(
             "SELECT cat.url_prefix, MAX(c.updated_at) AS updated FROM categories cat
-             JOIN content c ON c.category_id = cat.id AND c.status = 'published'
+             JOIN content c ON c.category_id = cat.id AND c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP())
              WHERE cat.url_prefix <> '' AND cat.in_sitemap = 1 AND cat.noindex = 0 GROUP BY cat.id"
         )->fetchAll();
         foreach ($cats as $c) {
             $urls['/' . trim($c['url_prefix'], '/')] ??= $c['updated'];
         }
-        $latest = $db->query("SELECT MAX(c.updated_at) FROM content c JOIN categories cat ON cat.id = c.category_id WHERE c.status = 'published' AND cat.show_date = 1 AND cat.noindex = 0")->fetchColumn();
+        $latest = $db->query("SELECT MAX(c.updated_at) FROM content c JOIN categories cat ON cat.id = c.category_id WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP()) AND cat.show_date = 1 AND cat.noindex = 0")->fetchColumn();
         if ($latest) {
             $urls[SiteController::POSTS_PATH] ??= $latest; // all articles together
         }

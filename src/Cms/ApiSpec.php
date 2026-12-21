@@ -29,7 +29,7 @@ final class ApiSpec
                 '/instructions' => ['get' => $op('getInstructions', 'Instructions for AI assistants (read first): workflow, rules, design system, elements')],
                 '/categories' => ['get' => $op('listCategories', 'Content categories and their URL prefixes')],
                 '/authors' => ['get' => $op('listAuthors', 'Authors to choose from: every publication needs author_id')],
-                '/elements' => ['get' => $op('getElements', 'Design-system components and placeholders; with id= returns the HTML of one component', ['parameters' => [$q('id', 'Component id, e.g. c-faq')]])],
+                '/elements' => ['get' => $op('getElements', 'Design-system components and placeholders; with id= returns the HTML of one or more components', ['parameters' => [$q('id', 'Component id, e.g. c-faq, or several separated by commas: c-faq,c-notice,c-warning')]])],
                 '/icons' => ['get' => $op('searchIcons', 'Search icon names for {icon:name 24}', ['parameters' => [$q('q', 'Part of the name, e.g. shield')]])],
                 '/content' => [
                     'get' => $op('listContent', 'List articles and pages', ['parameters' => [$q('category', 'pages, noindex, izobrazevalno or novice'), $q('status', 'draft or published'), $q('q', 'Search in title, URL and excerpt'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),

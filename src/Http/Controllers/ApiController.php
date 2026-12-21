@@ -145,13 +145,22 @@ final class ApiController
     {
         $id = (string) ($_GET['id'] ?? '');
         if ($id !== '') {
-            $c = ApiGuide::components(true, $id);
-            $c ? $this->out(['element' => $c[0]]) : $this->fail(404, 'not_found', "No element \"{$id}\". GET /api/v1/elements lists them.");
+            // One id, or several separated by commas (c-faq,c-notice,c-warning) to get them in one call.
+            $ids = array_values(array_unique(array_filter(array_map('trim', explode(',', $id)))));
+            $found = [];
+            foreach (array_slice($ids, 0, 20) as $one) {
+                if ($c = ApiGuide::components(true, $one)) $found[$one] = $c[0];
+            }
+            $missing = array_values(array_diff($ids, array_keys($found)));
+            if (!$found) {
+                $this->fail(404, 'not_found', 'No element "' . implode('", "', $missing) . '". GET /api/v1/elements lists them.');
+            }
+            $this->out(count($ids) === 1 ? ['element' => reset($found)] : ['elements' => array_values($found)] + ($missing ? ['not_found' => $missing] : []));
         }
         $this->out([
             'components' => ApiGuide::components(false),
             'placeholders' => ApiGuide::placeholders(),
-            'how_to_use' => 'GET /api/v1/elements?id=<id> returns the HTML. Copy it into the body and change only texts, links and images.',
+            'how_to_use' => 'GET /api/v1/elements?id=<id> returns the HTML; several at once with id=c-faq,c-notice,c-warning (at most 20). Copy it into the body and change only texts, links and images.',
         ]);
     }
 
@@ -566,7 +575,13 @@ final class ApiController
                 'since' => ($c['pending_at'] ?: (json_decode((string) $c['pending_changes'], true)['at'] ?? null)) . 'Z',
             ], fn($v) => $v !== null) : null,
             'published_at' => $c['published_at'], 'updated_at' => $c['updated_at'],
-            'url' => $this->baseUrl() . $c['path'] . ($c['status'] === 'published' ? '' : ' (draft: not public yet)'),
+            // published with a future date = scheduled: it goes live by itself at published_at (UTC).
+            'scheduled' => $c['status'] === 'published' && $c['published_at'] && $c['published_at'] > gmdate('Y-m-d H:i:s'),
+            'url' => $this->baseUrl() . $c['path'] . match (true) {
+                $c['status'] !== 'published' => ' (draft: not public yet)',
+                $c['published_at'] && $c['published_at'] > gmdate('Y-m-d H:i:s') => ' (scheduled: public from ' . $c['published_at'] . ' UTC)',
+                default => '',
+            },
             'edit_url' => $this->baseUrl() . Config::get('app.admin_path') . '/content/' . (int) $c['id'] . '/edit/',
         ];
     }

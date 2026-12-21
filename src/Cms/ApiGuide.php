@@ -15,6 +15,8 @@ final class ApiGuide
 {
     public const VERSION = '1.8';
     /** Design-system sections included (as text) in the instructions, in this order. */
+    /** Components whose HTML is printed in the instructions (the ones articles use most), so an assistant needs no extra call. */
+    private const ARTICLE_COMPONENTS = ['c-warning', 'c-notice', 'c-faq', 'c-steps', 'c-datatable', 'c-stats', 'c-image', 'c-more'];
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
     public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice'];
@@ -80,7 +82,7 @@ TXT;
             . "Executable code in the body (<script>, onclick=…, javascript: links, foreign iframes and forms, meta refresh) is removed, CSS that loads other sites or runs code is removed, and input that looks like "
             . "an injection payload (SQL escapes, PHP or server-side code) is refused with HTTP 422.\n\n"
             . "Content fields: `category` (slug), `title`, `author_id` (required when creating, from /authors), `slug` (optional, made from the title), `parent_id` (pages only), `excerpt` (1–2 sentences for lists and sharing), "
-            . "`body` (HTML, see the design rules), `css` (page CSS, optional), `js` (page JavaScript, waits for approval), `meta_title` (≤ 60 chars), `meta_description` (70–160 chars), `focus_keyword`, `featured_media_id`, `status` (draft|published), `published_at` (ISO 8601, optional).\n\n"
+            . "`body` (HTML, see the design rules), `css` (page CSS, optional), `js` (page JavaScript, waits for approval), `meta_title` (≤ 60 chars), `meta_description` (70–160 chars), `focus_keyword`, `featured_media_id`, `status` (draft|published), `published_at` (ISO 8601 with time zone, optional). **Scheduled publishing**: `status` \"published\" with a future `published_at` (e.g. `2026-12-24T08:00:00+01:00`) keeps the item off the site, lists, search and sitemap until that moment, then it goes live by itself; the response shows `scheduled: true`. Needs a key that may publish; without it, save a draft and tell the person the wanted date.\n\n"
             . "## 3. Site rules\n\n" . self::rules() . "\n\n"
             . "## 4. Categories and URLs\n\n" . self::categoriesText() . "\n\n"
             . "## 5. Images from the media library\n\n" . self::libraryImagesText() . "\n\n"
@@ -300,9 +302,20 @@ TXT;
 
     private static function elementsText(): string
     {
-        $lines = ["Components (fetch the markup with `GET /api/v1/elements?id=<id>`):", ''];
+        $lines = ["Components (fetch the markup with `GET /api/v1/elements?id=<id>`, several at once with `?id=c-faq,c-notice`):", ''];
         foreach (self::components() as $c) {
             $lines[] = "- `{$c['id']}` {$c['title']}" . ($c['status'] !== 'stable' ? " ({$c['status']})" : '') . ($c['description'] !== '' ? ': ' . mb_strimwidth($c['description'], 0, 180, '…') : '');
+        }
+        $lines[] = '';
+        $lines[] = 'Markup of the components used most in articles (copy exactly, change only texts, links and images; for others fetch the HTML as above):';
+        foreach (self::ARTICLE_COMPONENTS as $id) {
+            $c = self::components(true, $id)[0] ?? null;
+            if (!$c || empty($c['html'])) continue;
+            $lines[] = '';
+            $lines[] = "`{$c['id']}` {$c['title']}:";
+            $lines[] = '```html';
+            $lines[] = $c['html'][0];
+            $lines[] = '```';
         }
         $lines[] = '';
         $lines[] = 'Placeholders the CMS expands when the page is shown:';
