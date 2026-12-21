@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.43.0",
+  "version": "1.47.0",
   "updated": "2026-12-16",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -524,7 +524,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.43.0 · 16. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.47.0 · 21. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1657,7 +1657,7 @@ body.ds { background: var(--inc-surface); }
         <li>A performance chart always has an <a href="#c-warning">investment warning</a> nearby.</li>
         <li>Our strategy is always gold, and benchmarks (BTC, ETH, index) use the slate family. Never compare against a cherry-picked period.</li>
         <li>The Y axis of percentage returns starts at 0 % (column) or shows the 0 % line. Use a log scale only for long-term index growth, and say so in the caption.</li>
-        <li>Charts are never screenshots. The library is ApexCharts 4.7.0 (MIT); versions from 5.1 require a commercial licence for companies above USD 2M.</li>
+        <li>Charts are never images or screenshots, not even one you drew yourself: always <code>figure.chart</code> with a table (see <a href="#chart-own-data">Chart from your own figures</a>). The library is ApexCharts 4.7.0 (MIT); versions from 5.1 require a commercial licence for companies above USD 2M.</li>
     </ul>
     <div class="ds-example"><div class="ds-preview content">
 <figure class="chart" data-type="area" data-format="percent">
@@ -1681,6 +1681,33 @@ body.ds { background: var(--inc-surface); }
     </div></div>
     </div>
     <p class="ds-note">Charts need JavaScript and the site assets, so in the downloaded single-file version they show as tables.</p>
+    <h3 id="chart-own-data">Chart from your own figures (AI assistants)</h3>
+    <p>When you calculate or collect the figures yourself (in code, from a spreadsheet, from a source), <strong>do not draw an image and upload it</strong>. Put the figures into the table of a <code>figure.chart</code> and send it in the body; the site draws the chart. This is the only way to add a chart.</p>
+    <ul>
+        <li>First column = X axis: ISO dates (<code>2025-01</code>, <code>2025-01-31</code>) or labels (<code>2023</code>, <code>Bitcoin</code>). Other columns = series, the header cell is the series name shown in the legend.</li>
+        <li>Values in Slovenian format: decimal comma, <code>%</code> or <code>€</code> after a space, minus sign <code>−</code> or <code>-</code> (<code>12,5 %</code>, <code>−8,3 %</code>, <code>1.234,56 €</code>, <code>98.500</code>). Leave a cell empty for a gap.</li>
+        <li>Keep the table short: at most about 250 rows. Thin long daily series to weekly or monthly points (month-end values) before you write the table.</li>
+        <li>Round to what the reader needs (returns 1 decimal, prices 0-2 decimals). Our strategy is the first series (gold).</li>
+        <li>For market series we track (BTC, gold, S&amp;P 500, ...) use the live <a href="#market-data"><code>{{market:table …}}</code></a> placeholder instead of typing values; for site indicators use <a href="#site-data"><code>{{data:table …}}</code></a>.</li>
+        <li>Always a <code>figcaption</code> (title, period, source, actual or backtest) and, for returns, the investment warning right after the figure.</li>
+    </ul>
+    <pre class="ds-note" style="white-space:pre;font:13px ui-monospace,monospace">&lt;figure class="chart" data-type="line" data-format="currency" data-decimals="0" data-log data-scale-toggle&gt;
+&lt;figcaption&gt;&lt;strong&gt;Cena bitcoina ob koncu leta (primer)&lt;/strong&gt; 2018-2020, v EUR, zaokroženo. Vir: CoinGecko.&lt;/figcaption&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Leto&lt;/th&gt;&lt;th&gt;Bitcoin&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;2018&lt;/td&gt;&lt;td&gt;3.300 €&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2019&lt;/td&gt;&lt;td&gt;6.400 €&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2020&lt;/td&gt;&lt;td&gt;23.800 €&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;/figure&gt;
+
+&lt;figure class="chart" data-type="column" data-format="percent" data-highlight-first&gt;
+&lt;figcaption&gt;&lt;strong&gt;Donos v letu 2025 (primer)&lt;/strong&gt; Ilustrativni podatki, niso dejanski rezultati.&lt;/figcaption&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Naložba&lt;/th&gt;&lt;th&gt;Donos&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;INC+&lt;/td&gt;&lt;td&gt;21,3 %&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Bitcoin&lt;/td&gt;&lt;td&gt;−6,4 %&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;/figure&gt;
+&lt;p class="investment-warning"&gt;&lt;strong&gt;Opozorilo o tveganjih:&lt;/strong&gt; Pretekli donosi niso pokazatelj prihodnjih rezultatov.&lt;/p&gt;</pre>
     <h3 id="market-data">Live market data</h3>
     <p>Market figures and charts can be <strong>live</strong> instead of a snapshot. Data comes from <a href="https://graf.incrementum.si/">graf.incrementum.si</a> (Incrementum's own daily series since 17. 12. 2018); when it is down or a series is stale, a fallback fills in (Binance, Alternative.me, CoinGecko, CBOE, ECB, FRED). <code>bin/cron.php</code> refreshes every 3 hours; status and source per series on the admin Dashboard. Write placeholders in content; the server replaces them on every page view, so the table stays crawlable.</p>
     <table class="ds-table"><tbody>
@@ -1873,6 +1900,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.47.0</th><td>21. 12. 2026</td><td><a href="#chart-own-data">Chart from your own figures</a>: AI assistants write charts as <code>figure.chart</code> tables with examples, never as uploaded images (also in the API instructions, v1.8).</td></tr>
         <tr><th>1.46.0</th><td>18. 12. 2026</td><td><a href="#site-data">Tržni semafor</a> updates itself every 6 hours (values, previous week, zones, notes, sources dates, temperatures and the weekly chart).</td></tr>
         <tr><th>1.45.0</th><td>18. 12. 2026</td><td>New: <a href="#site-data">Site data</a> (Content → Data) and <code>{{data:…}}</code> placeholders; Tržni semafor reads all its figures from there. Previous values now always show their unit.</td></tr>
         <tr><th>1.44.0</th><td>18. 12. 2026</td><td>Author contact: TikTok profile (<code>@username</code> or a tiktok.com address), also in <code>sameAs</code>. See <a href="#c-authors">Authors</a>.</td></tr>
