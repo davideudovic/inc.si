@@ -84,6 +84,8 @@ final class Settings
         'security_email'       => 'spletnastran@inc.si', // /.well-known/security.txt (Settings → SEO)
         'log_404'              => '1',
         'log_404_ignore'       => "/wp-*\n*.php\n/.env\n/.git*",
+        // Old URLs removed on purpose (old WordPress tag and date archives): 410 Gone, not written to the 404 log.
+        'gone_patterns'        => "/tag/*\n/[12][0-9][0-9][0-9]/*",
     ];
 
     private static ?array $cache = null;

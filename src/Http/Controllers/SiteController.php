@@ -82,6 +82,10 @@ final class SiteController
             Response::redirect($redirect['target_url'], (int) $redirect['status_code']);
         }
 
+        if (NotFoundLogger::isGone($path)) {
+            $this->renderError(410);
+            return;
+        }
         NotFoundLogger::log($path);
         $this->renderError(404);
     }

@@ -47,18 +47,33 @@ final class NotFoundLogger
         return (int) Database::connection()->exec('DELETE FROM not_found_hits WHERE created_at < UTC_TIMESTAMP() - INTERVAL ' . self::HIT_DAYS . ' DAY');
     }
 
-    /** Wildcard patterns from settings (one per line, * = anything). Admin paths are never logged. */
-    private static function isIgnored(string $path): bool
+    /**
+     * Removed on purpose (Settings → 404 → Gone patterns): the site answers 410 and does not log it.
+     * Checked only after content and exact redirects, so a page or a redirect always wins over a pattern.
+     */
+    public static function isGone(string $path): bool
     {
-        if (str_starts_with($path, (string) Config::get('app.admin_path'))) {
-            return true;
-        }
-        foreach (preg_split('/\R/', (string) Settings::get('log_404_ignore')) as $pattern) {
+        return self::matches($path, 'gone_patterns');
+    }
+
+    /** One wildcard pattern per line in a setting (* = anything, [0-9] = one digit). */
+    private static function matches(string $path, string $setting): bool
+    {
+        foreach (preg_split('/\R/', (string) Settings::get($setting)) as $pattern) {
             $pattern = trim($pattern);
             if ($pattern !== '' && fnmatch($pattern, $path)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Wildcard patterns from settings (one per line, * = anything). Admin paths are never logged. */
+    private static function isIgnored(string $path): bool
+    {
+        if (str_starts_with($path, (string) Config::get('app.admin_path'))) {
+            return true;
+        }
+        return self::matches($path, 'log_404_ignore');
     }
 }

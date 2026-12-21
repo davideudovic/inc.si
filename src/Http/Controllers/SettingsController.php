@@ -31,7 +31,7 @@ final class SettingsController extends AdminController
                            'meta_pixel_id', 'google_ads_id', 'google_ads_lead_label', 'linkedin_partner_id', 'linkedin_lead_conversion_id', 'uet_tag_id', 'fred_api_key'],
         'media' => ['image_max_width', 'image_quality'],
         'ips' => ['notrack_ips', 'blacklist_ips'],
-        '404' => ['log_404_ignore'],
+        '404' => ['log_404_ignore', 'gone_patterns'],
     ];
     private const CHECKBOXES = ['seo' => ['discourage_indexing', 'sitemap_enabled'], '404' => ['log_404'], 'media' => ['image_optimize'], 'email' => []];
 

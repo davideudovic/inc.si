@@ -214,6 +214,9 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
     <label class="check"><input type="checkbox" name="log_404" value="1" <?= $s['log_404'] === '1' ? 'checked' : '' ?>> Record URLs that return 404</label>
     <label class="field"><span>Ignore patterns</span><textarea name="log_404_ignore" rows="6" class="mono"><?= View::e($s['log_404_ignore']) ?></textarea>
         <p class="help">One per line, <code>*</code> = anything. Filters out bot noise like WordPress/PHP probes.</p></label>
+    <label class="field"><span>Gone patterns (410)</span><textarea name="gone_patterns" rows="4" class="mono"><?= View::e($s['gone_patterns']) ?></textarea>
+        <p class="help">URLs removed on purpose, e.g. old WordPress tag and date archives. They answer <strong>410 Gone</strong> (search engines drop them faster than a 404) and are not written to the 404 log.
+            One per line, <code>*</code> = anything, <code>[0-9]</code> = one digit. A published page or a redirect for the same URL always wins, so add a redirect in Redirects for a single exception.</p></label>
 <?php endif; ?>
 
     <div class="form-actions"><button class="btn btn-primary">Save settings</button></div>
