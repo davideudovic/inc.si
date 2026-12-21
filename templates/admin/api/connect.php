@@ -10,7 +10,7 @@
     <h2>1. Claude, ChatGPT or Grok connector (recommended)</h2>
     <?php include __DIR__ . '/_assistants.php'; ?>
     <label class="field"><span>Message for the person (copy and send with their key)</span>
-        <textarea id="mcp-msg" rows="9" readonly><?= View::e($message) ?></textarea></label>
+        <textarea id="mcp-msg" rows="13" readonly><?= View::e($message) ?></textarea></label>
     <div class="form-actions"><button type="button" class="btn btn-secondary" data-copy="#mcp-msg">Copy message</button></div>
 </div>
 
@@ -47,7 +47,7 @@
         <li>Save as <strong>Only me</strong>. The GPT carries the key, so never share its link; each person makes their own GPT with their own key.</li>
     </ol>
     <label class="field"><span>Instructions for the GPT</span>
-        <textarea id="gpt-instructions" rows="6" readonly><?= View::e($gptInstructions) ?></textarea></label>
+        <textarea id="gpt-instructions" rows="7" readonly><?= View::e($gptInstructions) ?></textarea></label>
     <div class="form-actions"><button type="button" class="btn btn-secondary" data-copy="#gpt-instructions">Copy instructions</button></div>
     <p class="help">Images: the GPT can upload a picture the person adds to the chat, or import one from a public link.</p>
 </div>

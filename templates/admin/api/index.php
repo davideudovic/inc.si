@@ -32,6 +32,8 @@ $apiBase = ($baseUrl ?: 'https://inc.si') . '/api/v1';
         . "1. Najprej pokliči GET {$apiBase}/instructions in navodila v celoti preberi. Dokler jih ne prebereš, API zavrne vse ostale zahteve. Vsebujejo potek objave, pravila strani in grafično podobo (design system).\n"
         . "2. Nato pokliči GET {$apiBase}/elements in uporabljaj samo komponente od tam.\n"
         . "3. Pri vsakem odgovoru preveri polje \"warnings\" in popravi, kar je navedeno.\n"
+        . "Zahteve pošiljaj neposredno iz svojega okolja (orodje za kodo ali spletne zahteve), ne prek brskalnika. Če domena inc.si v tvojem okolju ni dosegljiva, mi to povej, namesto da iščeš drugo pot.\n"
+        . "Grafov ne nalagaj kot sliko: zapiši jih kot figure.chart s tabelo podatkov (razdelek Charts v navodilih). Slike nalagaj z javne povezave (url) ali kot multipart datoteko; base64 samo za majhne datoteke.\n"
         . "4. Ko končaš, mi sporoči naslov, status in povezavo edit_url za pregled v adminu.\n"
         . "Tvoje pravice so v navodilih in v GET {$apiBase} (polje key.permissions). Zahteve izven njih API zavrne (403); v tem primeru mi to sporoči.\n"
         . "Nove vsebine shrani kot osnutek (draft), razen če te izrecno prosim za objavo in ti ključ to dovoli.\n"

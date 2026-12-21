@@ -201,11 +201,14 @@ final class ApiAdminController extends AdminController
             'connections' => \App\Cms\OAuth::connections(),
             'gptInstructions' => "Pred vsako nalogo pokliči getInstructions in v celoti upoštevaj navodila, ki jih vrne. Nato pokliči getElements.\n"
                 . "Vsebino ustvarjaj in urejaj samo prek teh Actions. Slike, ki ti jih dodam v klepet, naloži z uploadMedia (openaiFileIdRefs).\n"
+                . "Grafov nikoli ne nalagaj kot sliko: zapiši jih kot figure.chart s tabelo podatkov, kot opisujejo navodila.\n"
                 . "Če API zahtevo zavrne, mi sporoči razlog iz odgovora. Ničesar ne objavi, razen če te izrecno prosim.",
             'message' => "Pozdravljeni,\n\nza pisanje na inc.si povežite svojega asistenta (Claude, ChatGPT ali Grok) s tem naslovom:\n{$site}/mcp\n\n"
                 . "Claude: Settings → Connectors → Add custom connector. ChatGPT: Settings → Apps & Connectors → Developer mode → Create. Grok: grok.com/connectors → New Connector → Custom.\n"
                 . "Ko vas povezava preusmeri na stran inc.si, prilepite svoj dostopni ključ (pošiljam ga ločeno) in kliknite Poveži.\n\n"
-                . "Nato v klepetu vklopite inc.si in napišite npr. \"Napiši novico o …\". Asistent sam prebere navodila strani.",
+                . "Nato v klepetu vklopite inc.si in napišite npr. \"Napiši novico o …\". Asistent sam prebere navodila strani.\n\n"
+                . "Pomembno: asistent naj dela samo prek povezave inc.si, ne prek brskalnika (npr. Claude in Chrome) ali vašega računalnika. Tako se delo ne prekine, če se vaš računalnik odklopi. "
+                . "Grafe asistent zapiše kot podatke, ki jih stran nariše sama, zato jih ne nalaga kot slike. Za novo nalogo začnite nov pogovor, da asistent prebere najnovejša navodila.",
         ]);
     }
 

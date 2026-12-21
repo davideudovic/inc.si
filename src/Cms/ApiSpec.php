@@ -42,7 +42,7 @@ final class ApiSpec
                 ],
                 '/media' => [
                     'get' => $op('listMedia', 'Search the media library', ['parameters' => [$q('q', 'Search in name, alt text and title'), $q('kind', 'image, document or video'), $q('category', 'Media category: stock (licensed photos to reuse) or ikone (small graphics); others: fotografije, logotipi, grafike, video'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
-                    'post' => $op('uploadMedia', 'Upload an image (JPG, PNG, WebP, GIF, AVIF) or PDF from a link, a file in the chat (ChatGPT) or base64. Images become WebP automatically.', [
+                    'post' => $op('uploadMedia', 'Upload an image (JPG, PNG, WebP, GIF, AVIF) or PDF from a public link (preferred), a file in the chat (ChatGPT) or base64 (small files only, at most about 300 KB). Images become WebP automatically. Never upload charts: write them as figure.chart with an HTML table in the body.', [
                         'requestBody' => ['required' => true, 'content' => [
                             'application/json' => ['schema' => ['$ref' => '#/components/schemas/MediaUpload']],
                             'multipart/form-data' => ['schema' => ['type' => 'object', 'properties' => ['file' => ['type' => 'string', 'format' => 'binary'], 'alt' => ['type' => 'string'], 'title' => ['type' => 'string']], 'required' => ['file']]],
