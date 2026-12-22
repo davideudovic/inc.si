@@ -34,10 +34,7 @@ final class ApiController
     private ?int $logAutomation = null;
     private ?string $logSummary = null;
     private ?string $logBefore = null;
-
-    /** Set by call() (MCP): out()/fail() throw ApiResult instead of printing, body() reads $callBody. */
-    private static bool $capture = false;
-    private static ?array $callBody = null;
+    private bool $logPublished = false;
 
     // ---- Entry points (routes in public/index.php) ---------------------------------
 
@@ -54,29 +51,6 @@ final class ApiController
             $this->fail(401, 'unauthorized', $err);
         }
         $this->run($key, $action, $id);
-    }
-
-    /**
-     * Run one API request inside the current PHP request (the MCP server, src/Http/Controllers/McpController.php).
-     * Same checks, permissions and logging as over HTTP. @return array{0: int, 1: array} [HTTP status, JSON body]
-     */
-    public static function call(array $key, string $method, string $action, ?int $id, string $path, array $query = [], ?array $body = null): array
-    {
-        $saved = [$_GET, $_POST, $_SERVER['REQUEST_METHOD'] ?? null, $_SERVER['REQUEST_URI'] ?? null, $_SERVER['HTTP_ACCEPT'] ?? null];
-        [$_GET, $_POST] = [$query, []];
-        $_SERVER['REQUEST_METHOD'] = $method;
-        $_SERVER['REQUEST_URI'] = $path . ($query ? '?' . http_build_query($query) : '');
-        $_SERVER['HTTP_ACCEPT'] = 'application/json';
-        [self::$capture, self::$callBody] = [true, $body];
-        try {
-            (new self())->run($key, $action, $id);
-            return [500, ['error' => ['code' => 'no_response', 'message' => 'The API gave no answer.']]];
-        } catch (ApiResult $r) {
-            return [$r->status, $r->data];
-        } finally {
-            [self::$capture, self::$callBody] = [false, null];
-            [$_GET, $_POST, $_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI'], $_SERVER['HTTP_ACCEPT']] = $saved;
-        }
     }
 
     private function run(array $key, string $action, ?int $id): void
@@ -131,7 +105,7 @@ final class ApiController
             $this->logSummary = 'Read the instructions (first time)';
         }
         $md = ApiGuide::instructions($this->key, $this->baseUrl());
-        if (!self::$capture && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/markdown')) {
+        if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/markdown')) {
             $this->log(200);
             header('Content-Type: text/markdown; charset=utf-8');
             echo $md;
@@ -211,9 +185,6 @@ final class ApiController
         $in = $this->body();
         if (!$this->key['can_create']) {
             $this->fail(403, 'forbidden', 'Your key may not create new content, only edit what it is allowed to.');
-        }
-        if ($this->key['daily_limit'] && ApiKeys::createdToday((int) $this->key['id']) >= (int) $this->key['daily_limit']) {
-            $this->fail(429, 'daily_limit', "Your key may create at most {$this->key['daily_limit']} new items in 24 hours. Try again later or ask a person to raise the limit.");
         }
         $cat = $this->category($in['category'] ?? null);
         if (!$cat) {
@@ -459,6 +430,13 @@ final class ApiController
         if ($newPending) {
             $flags = CodeGuard::jsFlags($pendingJs);
             $warnings[] = 'JavaScript saved for approval: it runs only after a person approves it in the admin.' . ($flags ? ' The reviewer will be told it: ' . implode('; ', $flags) . '.' : '');
+        }
+        // Daily limit = publications by this key in 24 hours (drafts are not counted).
+        if ($status === 'published' && $old['status'] !== 'published') {
+            if ($this->key['daily_limit'] && ApiKeys::publishedToday((int) $this->key['id']) >= (int) $this->key['daily_limit']) {
+                $this->fail(429, 'daily_limit', "Your key may publish at most {$this->key['daily_limit']} items in 24 hours. Save it as a draft (status \"draft\") or ask a person to publish it or raise the limit.");
+            }
+            $this->logPublished = true;
         }
         $publishedAt = null;
         if ($status === 'published') {
@@ -762,9 +740,6 @@ final class ApiController
 
     private function body(): array
     {
-        if (self::$capture) {
-            return self::$callBody ?? [];
-        }
         $raw = file_get_contents('php://input') ?: '';
         if ($raw === '' && $_POST) {
             return $_POST;
@@ -791,9 +766,6 @@ final class ApiController
         if (isset($this->key)) {
             $this->log($code);
         }
-        if (self::$capture) {
-            throw new ApiResult($code, $data);
-        }
         http_response_code($code);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
@@ -810,8 +782,8 @@ final class ApiController
     {
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
         Database::connection()->prepare(
-            'INSERT INTO api_log (key_id, method, path, status, content_id, media_id, automation_id, summary, before_json, ip, created_at) VALUES (?,?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP())'
-        )->execute([$this->key['id'], substr($_SERVER['REQUEST_METHOD'] ?? 'GET', 0, 8), mb_substr($path, 0, 255), $status,
+            'INSERT INTO api_log (key_id, method, path, status, published, content_id, media_id, automation_id, summary, before_json, ip, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP())'
+        )->execute([$this->key['id'], substr($_SERVER['REQUEST_METHOD'] ?? 'GET', 0, 8), mb_substr($path, 0, 255), $status, (int) ($this->logPublished && $status < 300),
                     $this->logContent, $this->logMedia, $this->logAutomation, $this->logSummary ? mb_substr($this->logSummary, 0, 255) : null, $this->logBefore,
                     mb_substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45)]);
     }

@@ -12,7 +12,7 @@ DirectoryIndex index.php
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
     # Certificate checks (AutoSSL / Let's Encrypt) use files in public_html/.well-known directly. Anything else under
-    # /.well-known (security.txt, OAuth discovery for the MCP connector) is answered by the site in public/.
+    # /.well-known (security.txt) is answered by the site in public/.
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^\.well-known/ - [L]
 

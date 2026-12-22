@@ -13,13 +13,13 @@ use App\Core\Settings;
  */
 final class ApiGuide
 {
-    public const VERSION = '1.8';
+    public const VERSION = '1.9';
     /** Design-system sections included (as text) in the instructions, in this order. */
     /** Components whose HTML is printed in the instructions (the ones articles use most), so an assistant needs no extra call. */
     private const ARTICLE_COMPONENTS = ['c-warning', 'c-notice', 'c-faq', 'c-steps', 'c-datatable', 'c-stats', 'c-image', 'c-more'];
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
-    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice'];
+    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice', 'inc-varuh'];
     /** Media categories whose images an assistant may reuse (listed in the instructions with how often they are used). */
     public const LIBRARY_CATEGORIES = ['stock', 'ikone'];
 
@@ -65,8 +65,10 @@ TXT;
             . "- Every change is logged, and the previous version of edited content is kept so a person can restore it.\n"
             . "- Limit: 120 requests per minute.\n\n"
             . "## 2. How to work\n\n"
-            . "Work only through this API or the inc.si connector tools: they run on the inc.si server, so a dropped connection on the person's computer loses nothing. Do not operate the admin or the site in a browser and do not use the person's computer to reach inc.si. "
-            . "If the inc.si tools are not available in this chat (or a call fails because the site can't be reached), stop and tell the person to turn on the inc.si connector, instead of looking for another way in.\n\n"
+            . "Work only through this API: send the requests yourself (your code environment, web requests or GPT Actions, whichever this chat has). Do not operate the admin or the site in a browser and do not ask the person to run requests for you. "
+            . "If inc.si can't be reached from your environment, stop and tell the person, instead of looking for another way in (in claude.ai, inc.si must be on the allowed domains in Settings → Capabilities). "
+            . ($key['expires_at'] ? "Your key works for a limited time (see section 1). If a request returns HTTP 401 because the key has expired, stop and ask the person to extend it in the admin; then continue with the same key.\n\n"
+                                  : "Your key works until an administrator revokes it. If a request returns HTTP 401, stop and tell the person; don't retry with another key.\n\n")
             . "1. Read these instructions (done).\n"
             . "2. Get the building blocks: `GET /api/v1/elements` (list) and `GET /api/v1/elements?id=c-faq` (one component with its HTML). Copy component markup exactly; only change the texts, links and images.\n"
             . "3. Look at existing content first: `GET /api/v1/content?category=novice&q=…`. Avoid duplicates; link related articles with relative links.\n"
@@ -120,6 +122,7 @@ TXT;
                 'noindex' => 'pages hidden from search engines (thank-you pages, campaign pages)',
                 'izobrazevalno' => 'educational articles (evergreen explainers, guides)',
                 'novice' => 'news and commentary (dated)',
+                'inc-varuh' => 'INC Varuh articles (dated); write here only when the person asks for INC Varuh',
                 default => '',
             };
             $out[] = "- `{$c['slug']}` | {$c['name']} | URL {$prefix} | {$use}";
@@ -331,7 +334,7 @@ TXT;
         $out = [
             ['syntax' => '{icon:name 24}', 'description' => 'Inline icon from the icon set (sizes 16, 20, 24, 32, 40, 48). Find names with GET /api/v1/icons?q=.'],
             ['syntax' => '{{market:value BTC 0}}', 'description' => 'Live market value (keys BTC, GOLD, SP500, FG, VIX, BTCD; optional decimals). Derived: BTC.sma200, BTC.ratio200, BTC.chg30.'],
-            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno or all; 1-12 items). On its own line.'],
+            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno, inc-varuh or all; 1-12 items). On its own line.'],
             ['syntax' => '{{market:date BTC}}', 'description' => 'Date of the latest market value.'],
             ['syntax' => '{{market:source BTC}}', 'description' => 'Source name of a market series (for captions).'],
             ['syntax' => '{{market:table BTC,GOLD 1y indeks}}', 'description' => 'Data table for a chart (period 1m, 3m, 6m, 1y, 3y, 5y; "indeks" = rebased to 100). Put it inside figure.chart, see the Charts section.'],

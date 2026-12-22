@@ -475,6 +475,19 @@ $$('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
     setTimeout(() => { btn.textContent = label; }, 2000);
 }));
 
+/* Admin → API → Create a key: the "I understand" box only for a permanent key (required then) */
+$$('[data-api-understand]').forEach((box) => {
+    const radios = $$('[data-api-access]', box.form);
+    const tick = box.querySelector('input');
+    const sync = () => {
+        const permanent = radios.some((r) => r.checked && r.value === 'permanent');
+        box.hidden = !permanent;
+        tick.required = permanent;
+    };
+    radios.forEach((r) => r.addEventListener('change', sync));
+    sync();
+});
+
 /* ---------- User form: "Author" role = profile only (no email/password required) ---------- */
 /* Users: "Available to contact" shows the contact fields (values are kept and saved while hidden) */
 $$('[data-contact-toggle]').forEach((box) => {

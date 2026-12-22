@@ -96,7 +96,7 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
         <p class="help">One URL per line - added to Organization schema (sameAs).</p></label>
     <h2>Sitemap &amp; robots.txt</h2>
     <label class="check"><input type="checkbox" name="sitemap_enabled" value="1" <?= $s['sitemap_enabled'] === '1' ? 'checked' : '' ?>> Generate XML sitemap at <a href="/sitemap.xml" target="_blank" rel="noopener"><code>/sitemap.xml</code></a></label>
-    <p class="help">Lists published pages that can be indexed: their category has "Include in XML sitemap" on, they are not noindex and their canonical URL doesn't point elsewhere. Category pages (/novice, /izobrazevalno, ...) are included. Off = /sitemap.xml returns 404.</p>
+    <p class="help">Lists published pages that can be indexed: their category has "Include in XML sitemap" on, they are not noindex and their canonical URL doesn't point elsewhere. Category pages (/novice, /izobrazevalno, /inc-varuh, ...) are included. Off = /sitemap.xml returns 404.</p>
     <label class="field"><span>Extra robots.txt rules</span><textarea name="robots_txt_extra" rows="3" class="mono" placeholder="Disallow: /private/"><?= View::e($s['robots_txt_extra']) ?></textarea>
         <p class="help">Added to <a href="/robots.txt" target="_blank" rel="noopener"><code>/robots.txt</code></a> for all crawlers, one rule per line. The admin path is never listed there (that would reveal it). While "Hide the whole site" is on, robots.txt blocks everything and names no sitemap.</p></label>
     <label class="field"><span>Security contact</span><input type="email" name="security_email" value="<?= View::e($s['security_email']) ?>" placeholder="spletnastran@inc.si">
@@ -179,9 +179,8 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
         <?= $tf('fred_api_key', 'FRED API key (optional)', '32 characters', 'Free at fred.stlouisfed.org → My Account → API Keys. Only used as the S&amp;P 500 fallback when graf.incrementum.si is down. Status on the Dashboard.') ?>
     </div>
 
-    <h2 id="ai-assistants">AI assistants (Claude, ChatGPT, Grok)</h2>
-    <?php $assistantsId = 'settings'; include BASE_PATH . '/templates/admin/api/_assistants.php'; ?>
-    <p class="help">Keys, connected assistants, a message to send to an author and other ways to connect: <a href="<?= View::e($base) ?>api/">API → Assistants &amp; keys</a>.</p>
+    <h2 id="ai-assistants">AI assistants (Claude, ChatGPT)</h2>
+    <p class="help">Create a key in <a href="<?= View::e($base) ?>api/">API → Assistants &amp; keys</a>, copy the message it shows and paste it into a new chat with the assistant. For ChatGPT the same page shows how to set up your own GPT.</p>
 
     <h2>What is tracked</h2>
     <ul class="help">

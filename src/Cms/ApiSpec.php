@@ -16,13 +16,13 @@ final class ApiSpec
         $json = fn(string $ref) => ['required' => true, 'content' => ['application/json' => ['schema' => ['$ref' => "#/components/schemas/{$ref}"]]]];
         $ok = fn(string $d) => ['description' => $d, 'content' => ['application/json' => ['schema' => ['type' => 'object', 'additionalProperties' => true]]]];
         $errors = ['401' => ['description' => 'Missing, wrong, revoked or expired key'], '403' => ['description' => 'Not allowed for this key (e.g. publishing)'],
-                   '422' => ['description' => 'Invalid input'], '428' => ['description' => 'Read GET /instructions first'], '429' => ['description' => 'Rate limit']];
+                   '422' => ['description' => 'Invalid input'], '428' => ['description' => 'Read GET /instructions first'], '429' => ['description' => 'Too many requests (120 per minute) or the key\'s limit of new items per 24 hours reached']];
         $op = fn(string $opId, string $summary, array $extra = []) => ['operationId' => $opId, 'summary' => $summary, 'responses' => ['200' => $ok('OK')] + $errors] + $extra;
 
         return [
             'openapi' => '3.1.0',
             'info' => ['title' => 'inc.si content API', 'version' => ApiGuide::VERSION,
-                       'description' => 'Create and edit articles and pages on inc.si, upload media and edit the automatic e-mails sent after forms. Always call getInstructions first and follow them: they contain the publishing workflow, the house rules and the graphic identity (design system). Nothing can be deleted.'],
+                       'description' => 'Create and edit articles and pages on inc.si, and upload media. Always call getInstructions first and follow them: they contain the publishing workflow, the house rules and the graphic identity (design system). Nothing can be deleted.'],
             'servers' => [['url' => "{$baseUrl}/api/v1"]],
             'security' => [['bearer' => []]],
             'paths' => [
@@ -32,7 +32,7 @@ final class ApiSpec
                 '/elements' => ['get' => $op('getElements', 'Design-system components and placeholders; with id= returns the HTML of one or more components', ['parameters' => [$q('id', 'Component id, e.g. c-faq, or several separated by commas: c-faq,c-notice,c-warning')]])],
                 '/icons' => ['get' => $op('searchIcons', 'Search icon names for {icon:name 24}', ['parameters' => [$q('q', 'Part of the name, e.g. shield')]])],
                 '/content' => [
-                    'get' => $op('listContent', 'List articles and pages', ['parameters' => [$q('category', 'pages, noindex, izobrazevalno or novice'), $q('status', 'draft or published'), $q('q', 'Search in title, URL and excerpt'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
+                    'get' => $op('listContent', 'List articles and pages', ['parameters' => [$q('category', 'pages, noindex, izobrazevalno, novice or inc-varuh'), $q('status', 'draft or published'), $q('q', 'Search in title, URL and excerpt'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
                     'post' => $op('createContent', 'Create an article or page (draft unless the key may publish and status=published; with JavaScript it waits for approval)', ['requestBody' => $json('ContentInput'), 'responses' => ['201' => $ok('Created')] + $errors]),
                 ],
                 '/content/{id}' => [

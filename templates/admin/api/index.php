@@ -1,75 +1,45 @@
 <?php use App\Core\{View, Csrf, Format};
-use App\Cms\{ApiKeys, OAuth};
+use App\Cms\ApiKeys;
 $left = function (?string $exp): string {
     if (!$exp) return '';
     $s = strtotime($exp . ' UTC') - time();
     return $s <= 0 ? 'ended ' . Format::date($exp, true) : 'ends in ' . ($s >= 3600 ? floor($s / 3600) . ' h ' : '') . ceil(($s % 3600) / 60) . ' min';
 };
-$apiBase = ($baseUrl ?: 'https://inc.si') . '/api/v1';
 ?>
 <div class="page-head">
     <h1>AI assistants</h1>
     <div class="actions"><a class="btn btn-secondary" href="<?= View::e($base) ?>api/instructions/">Edit instructions for AI</a></div>
 </div>
-<p class="muted">Claude, ChatGPT or Grok can write articles and pages, upload media and edit the automatic e-mails after forms. Each assistant gets its own <strong>access key</strong> (who it is and what it may do) and connects through the <strong>inc.si connector</strong> (how it reaches the site). Assistants can never delete anything, every request is logged, and edits can be undone in the <a href="<?= View::e($base) ?>api/log/">log</a>.</p>
-
-<div class="card" id="connect">
-    <h2>Connect an assistant in 3 steps</h2>
-    <ol class="steps-list">
-        <li><strong>Create a key</strong> (<a href="#create">form below</a>): name it after the assistant and person, e.g. <code>Claude - David</code>, and choose its permissions.</li>
-        <li><strong>Make it permanent</strong> (button "Make permanent" after you create it): a connector stops working when its key expires after 1 hour.</li>
-        <li><strong>Add the connector</strong> in the assistant with the address below. When an inc.si page opens, paste the key and click <strong>Poveži</strong>. The key is typed only there, never into the chat.</li>
-    </ol>
-    <?php $assistantsId = 'api'; include __DIR__ . '/_assistants.php'; ?>
-    <details>
-        <summary>Message for another person (copy and send with their key)</summary>
-        <textarea id="mcp-msg" rows="13" readonly><?= View::e($message) ?></textarea>
-        <div class="form-actions"><button type="button" class="btn btn-secondary" data-copy="#mcp-msg">Copy message</button></div>
-    </details>
-</div>
+<p class="muted">Claude and other assistants can write articles and pages and upload media through the inc.si API. Each assistant gets its own <strong>access key</strong> with its own permissions. Assistants can never delete anything, every request is logged, and edits can be undone in the <a href="<?= View::e($base) ?>api/log/">log</a>.</p>
 
 <?php if ($new): ?>
-<div class="card api-secret" role="status">
-    <h2>Copy the key now</h2>
-    <p>The key is shown <strong>only this once</strong>. If you lose it, revoke it and create a new one.</p>
-    <ol class="steps-list">
-        <li>Copy the access token below and keep it until step 3.</li>
-        <li><a class="btn btn-sm btn-secondary" href="<?= View::e($base) ?>api/keys/<?= (int) $new['id'] ?>/permanent/">Make permanent</a> so the connector keeps working after 1 hour.</li>
-        <li>Add the connector <code class="mono"><?= View::e($mcpUrl) ?></code> in Claude, ChatGPT or Grok (<a href="#connect">steps above</a>) and paste the token on the inc.si page that opens.</li>
-    </ol>
-    <label class="field"><span>Access token (for "Authorization: Bearer …")</span><input type="text" readonly class="mono" value="<?= View::e($new['public'] . '.' . $new['secret']) ?>" data-select-on-click></label>
-    <div class="grid-2">
-        <label class="field"><span>Public ID</span><input type="text" readonly class="mono" value="<?= View::e($new['public']) ?>" data-select-on-click></label>
-        <label class="field"><span>Secret</span><input type="text" readonly class="mono" value="<?= View::e($new['secret']) ?>" data-select-on-click></label>
-    </div>
-    <?php
-    $token = $new['public'] . '.' . $new['secret'];
-    $prompt = "Povezal te bom s CMS-jem spletne strani inc.si (Incrementum d.o.o.) prek REST API-ja.\n\n"
-        . "Osnovni URL: {$apiBase}\n"
-        . "Avtorizacija: vsaki zahtevi dodaj glavo\nAuthorization: Bearer {$token}\n"
-        . "Opis API-ja (OpenAPI): {$apiBase}/openapi.json\n\n"
-        . "Postopek:\n"
-        . "1. Najprej pokliči GET {$apiBase}/instructions in navodila v celoti preberi. Dokler jih ne prebereš, API zavrne vse ostale zahteve. Vsebujejo potek objave, pravila strani in grafično podobo (design system).\n"
-        . "2. Nato pokliči GET {$apiBase}/elements in uporabljaj samo komponente od tam.\n"
-        . "3. Pri vsakem odgovoru preveri polje \"warnings\" in popravi, kar je navedeno.\n"
-        . "Zahteve pošiljaj neposredno iz svojega okolja (orodje za kodo ali spletne zahteve), ne prek brskalnika. Če domena inc.si v tvojem okolju ni dosegljiva, mi to povej, namesto da iščeš drugo pot.\n"
-        . "Grafov ne nalagaj kot sliko: zapiši jih kot figure.chart s tabelo podatkov (razdelek Charts v navodilih). Slike nalagaj z javne povezave (url) ali kot multipart datoteko; base64 samo za majhne datoteke.\n"
-        . "4. Ko končaš, mi sporoči naslov, status in povezavo edit_url za pregled v adminu.\n"
-        . "Tvoje pravice so v navodilih in v GET {$apiBase} (polje key.permissions). Zahteve izven njih API zavrne (403); v tem primeru mi to sporoči.\n"
-        . "Nove vsebine shrani kot osnutek (draft), razen če te izrecno prosim za objavo in ti ključ to dovoli.\n"
-        . "Dostop velja 1 uro, nato ga lahko podaljšam. Ničesar ne moreš izbrisati.\n"
-        . "Žetona ne zapisuj v vsebino, datoteke ali kodo in ga ne deli naprej.\n\n"
-        . "Ko si pripravljen, potrdi, da si prebral navodila, in počakaj na mojo nalogo.";
-    ?>
-    <details>
-    <summary>Without the connector: prompt for Claude Code or a script (REST API)</summary>
-    <label class="field"><span>Prompt for the assistant (contains the token)</span>
-        <textarea id="api-prompt" rows="20" readonly class="mono" data-select-on-click><?= View::e($prompt) ?></textarea>
-        <p class="help">Only for tools that send HTTP requests themselves (Claude Code, scripts). In claude.ai use the connector instead. Paste it as the first message. It contains the access token, so paste it only into a private conversation with the assistant.</p></label>
-    <div class="form-actions"><button type="button" class="btn btn-secondary" data-copy="#api-prompt">Copy prompt</button></div>
-    </details>
+<div class="card api-secret" id="new-key" role="status">
+    <h2>Copy the message for the assistant</h2>
+    <p>The message contains the key for <strong><?= View::e($new['name']) ?></strong> and everything the assistant needs. It is shown <strong>only this once</strong><?= !empty($new['permanent']) ? ', so keep it somewhere safe (a password manager or the instructions of a Claude project)' : '' ?>. If you lose it, revoke the key and create a new one.</p>
+    <textarea id="api-prompt" rows="8" readonly class="mono" data-select-on-click><?= View::e($prompt) ?></textarea>
+    <div class="form-actions"><button type="button" class="btn btn-primary" data-copy="#api-prompt">Copy message</button></div>
+    <ul class="help">
+        <li><strong>Claude</strong> (claude.ai or the desktop app): paste it as the first message of a new chat<?= !empty($new['permanent']) ? ', or into the instructions of a Claude project so every chat in it can use inc.si' : '' ?>.
+            Once per account: Settings → Capabilities → turn on code execution and add <code>inc.si</code> to the allowed domains.
+            Every author does this in their own account; in a Claude Team or Enterprise organization an owner must first allow it for the organization.</li>
+        <li><strong>Claude Code, Codex and other coding assistants</strong>: paste it as the first message.</li>
+        <li><strong>ChatGPT</strong>: a normal chat can't send requests to inc.si. Use your own GPT (<a href="#gpt">steps</a>) with this key<?= empty($new['permanent']) ? ' (a 1-hour key stops working in the GPT after an hour: for a GPT create a permanent key)' : '' ?>:
+            <span class="api-copy"><input id="api-key" class="mono" type="text" readonly value="<?= View::e($new['public'] . '.' . $new['secret']) ?>" data-select-on-click><button type="button" class="btn btn-sm btn-secondary" data-copy="#api-key">Copy key</button></span></li>
+    </ul>
+    <p class="help">Paste it only into your own, private conversation: anyone who has the message can use the key<?= !empty($new['permanent']) ? ' until you revoke it' : ' for 1 hour' ?>.</p>
 </div>
 <?php endif; ?>
+
+<div class="card" id="how">
+    <h2>Connect an assistant</h2>
+    <ol class="steps-list">
+        <li><strong>Create a key</strong> (<a href="#create">form below</a>): name it after the assistant and person, e.g. <code>Claude - David</code>, choose its permissions and how long it works.</li>
+        <li><strong>Copy the message</strong> that appears after you create it (one button).</li>
+        <li><strong>Paste it</strong> into a new chat with the assistant. It reads the site's instructions and waits for your task.</li>
+    </ol>
+    <p class="help">Works with assistants that can send web requests themselves: Claude (with <code>inc.si</code> allowed in Settings → Capabilities), Claude Code, Codex and scripts. ChatGPT: <a href="#gpt">own GPT</a> with a permanent key.
+        In Claude every author allows <code>inc.si</code> once in their own account (in a Team or Enterprise organization an owner allows it first).</p>
+</div>
 
 <?php $keyTable = function (array $rows) use ($base, $left) { ob_start(); ?>
 <table class="table">
@@ -92,9 +62,8 @@ $apiBase = ($baseUrl ?: 'https://inc.si') . '/api/v1';
             <?php if ($st !== 'revoked'): ?>
                 <a class="btn btn-sm btn-secondary" href="<?= View::e($act) ?>permissions/">Edit permissions</a>
                 <?php if ($st === 'permanent'): ?>
-                    <form method="post" action="<?= View::e($act) ?>limit"><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Limit to 1 hour</button></form>
+                    <form method="post" action="<?= View::e($act) ?>limit" data-confirm="Limit &quot;<?= View::e($k['name']) ?>&quot; to 1 hour? It can't be made permanent again; for permanent access you would create a new key."><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Limit to 1 hour</button></form>
                 <?php else: ?>
-                    <a class="btn btn-sm btn-secondary" href="<?= View::e($act) ?>permanent/">Make permanent</a>
                     <form method="post" action="<?= View::e($act) ?>extend"><?= Csrf::field() ?><button class="btn btn-sm btn-secondary">Extend by 1 hour</button></form>
                 <?php endif; ?>
                 <form method="post" action="<?= View::e($act) ?>revoke" data-confirm="Revoke &quot;<?= View::e($k['name']) ?>&quot;? The assistant can no longer connect. This can't be undone; you can create a new key."><?= Csrf::field() ?><button class="btn btn-sm btn-danger">Revoke key</button></form>
@@ -121,40 +90,26 @@ $previous = array_values(array_filter($keys, fn($k) => !in_array(ApiKeys::state(
             <?= Csrf::field() ?>
             <h2>Create a key</h2>
             <label class="field"><span>Name</span><input type="text" name="name" maxlength="120" required placeholder="Claude - David"><p class="help">Which assistant and who uses it. Shown in the log.</p></label>
+            <fieldset class="api-perms">
+                <legend>How long it works</legend>
+                <label class="check"><input type="radio" name="access" value="hour" checked data-api-access> <strong>1 hour</strong>: for one task. You can extend it by an hour at a time.</label>
+                <label class="check"><input type="radio" name="access" value="permanent" data-api-access> <strong>Permanent</strong>: works until you revoke it. For an assistant you use regularly.</label>
+                <label class="check" data-api-understand hidden><input type="checkbox" name="understand" value="1"> I understand that anyone with the message can use this key until I revoke it.</label>
+                <p class="help">Choose now: a key can't be made permanent later, because the message you copy tells the assistant how long its key works.</p>
+            </fieldset>
             <?php $p = []; include __DIR__ . '/_perms.php'; ?>
-            <p class="help">The defaults suit an outside author: own drafts only, changes to live content reviewed, no access to the list of forms. Change them any time with "Edit permissions".</p>
-            <div class="form-actions"><button class="btn btn-primary">Create key for 1 hour</button></div>
+            <p class="help">The defaults suit an outside author: own drafts only, at most 5 new items per 24 hours, changes to live content reviewed, no access to the list of forms. Change them any time with "Edit permissions".</p>
+            <div class="form-actions"><button class="btn btn-primary">Create key</button></div>
         </form>
     </div>
     <div class="col-side">
         <div class="card small">
             <h2>Next</h2>
-            <p>After you create the key, make it <strong>permanent</strong> and add the connector (<a href="#connect">3 steps</a>). New keys work for 1 hour so a key you forget about can't be used later.</p>
-            <p class="muted">For a one-off task with Claude Code or a script, a 1-hour key and the REST prompt are enough.</p>
+            <p>After you create the key, the page shows <strong>one message</strong> with the key and the instructions. Copy it and paste it into a new chat with the assistant.</p>
+            <p class="muted">The message is shown only once. Permissions can be changed later; the duration can't be extended to permanent.</p>
+            <p class="muted">For a ChatGPT GPT choose a permanent key: the GPT keeps the key, so a 1-hour key stops working there.</p>
         </div>
     </div>
-</div>
-
-<div class="card" id="connections">
-    <h2>Connected assistants</h2>
-    <?php if (!$connections): ?><p class="muted">No assistant is connected through the connector.</p><?php else: ?>
-    <table class="table">
-        <thead><tr><th>Assistant</th><th>Access key</th><th>Connected</th><th>Last used</th><th></th></tr></thead>
-        <tbody>
-        <?php foreach ($connections as $c): ?>
-            <tr>
-                <td><?= View::e(OAuth::clientLabel(['name' => $c['client_name'], 'redirect_uris' => json_decode((string) $c['redirect_uris'], true) ?: []])) ?></td>
-                <td><?= View::e($c['key_name']) ?></td>
-                <td class="small"><?= View::e(Format::date($c['connected_at'], true)) ?></td>
-                <td class="small"><?= $c['last_used_at'] ? View::e(Format::date($c['last_used_at'], true)) : '<span class="muted">never</span>' ?></td>
-                <td><form method="post" action="<?= View::e($base) ?>api/connect/disconnect"><?= Csrf::field() ?><input type="hidden" name="grant" value="<?= View::e($c['grant_id']) ?>">
-                    <button class="btn btn-sm btn-danger" data-confirm-click="Disconnect this assistant? It has to connect again with a key.">Disconnect</button></form></td>
-            </tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
-    <?php endif; ?>
-    <p class="help">Revoking a key also disconnects every assistant that uses it.</p>
 </div>
 
 <h2>Previous keys</h2>
@@ -165,23 +120,18 @@ $previous = array_values(array_filter($keys, fn($k) => !in_array(ApiKeys::state(
     <?= $keyTable($previous) ?>
 <?php endif; ?>
 
-<details class="card" id="other">
-    <summary>Other ways to connect: ChatGPT GPT with Actions, REST API</summary>
-    <h3 id="gpt">ChatGPT: own GPT with Actions</h3>
-    <p>For ChatGPT accounts where Developer mode is not available. Needs a paid plan to create the GPT.</p>
+<div class="card" id="gpt">
+    <h2>ChatGPT: own GPT with Actions</h2>
+    <p>ChatGPT can reach inc.si only through a GPT you create yourself. Needs a paid plan; done once per person, with a <strong>permanent key</strong> (a 1-hour key stops working in the GPT after an hour).</p>
     <ol class="steps-list">
-        <li>ChatGPT → <strong>GPTs</strong> → <strong>Create</strong> → <strong>Configure</strong>. Name e.g. <code>inc.si urednik</code>.</li>
-        <li><strong>Instructions</strong>: paste the text below.</li>
-        <li><strong>Actions</strong> → Create new action → <strong>Import from URL</strong>: <code><?= View::e($openapiUrl) ?></code></li>
-        <li><strong>Authentication</strong> → API Key, Auth type <strong>Bearer</strong>, paste the access key.</li>
-        <li>Save as <strong>Only me</strong>. The GPT carries the key, so never share its link; each person makes their own GPT with their own key.</li>
+        <li>Open <a href="https://chatgpt.com/gpts/editor" target="_blank" rel="noopener">chatgpt.com/gpts/editor</a> and switch to <strong>Configure</strong>. Name e.g. <code>inc.si urednik</code>.</li>
+        <li><strong>Instructions</strong>: paste the text below (it has no key in it).</li>
+        <li>At the bottom, <strong>Create new action</strong>. Under <strong>Authentication</strong> choose <strong>API Key</strong>, auth type <strong>Bearer</strong>, and paste the permanent key (button "Copy key" after you create it, without the word Bearer).</li>
+        <li><strong>Schema</strong> → <strong>Import from URL</strong>: <code><?= View::e($openapiUrl) ?></code></li>
+        <li><strong>Create</strong> (top right) and share with <strong>Only me</strong>. The GPT carries the key, so never share its link.</li>
     </ol>
     <label class="field"><span>Instructions for the GPT</span>
-        <textarea id="gpt-instructions" rows="7" readonly><?= View::e($gptInstructions) ?></textarea></label>
+        <textarea id="gpt-instructions" rows="5" readonly><?= View::e($gptInstructions) ?></textarea></label>
     <div class="form-actions"><button type="button" class="btn btn-secondary" data-copy="#gpt-instructions">Copy instructions</button></div>
-    <p class="help">Images: the GPT can upload a picture the person adds to the chat, or import one from a public link.</p>
-    <h3 id="rest">Any other tool (REST API)</h3>
-    <p>Programs and assistants that send HTTP requests themselves (Claude Code, scripts) use the API directly: <code><?= View::e($apiUrl) ?></code>, description <code><?= View::e($openapiUrl) ?></code>,
-        header <code>Authorization: Bearer &lt;key&gt;</code>. The prompt shown after you create a key contains all of this.</p>
-    <p class="help">Claude in claude.ai: use the connector. Without it, Claude can only reach inc.si from its code environment if inc.si is on the allowed domains (Settings → Capabilities).</p>
-</details>
+    <p class="help">ChatGPT renames its menus often; if a label is different, look for the GPT editor's Actions section.</p>
+</div>

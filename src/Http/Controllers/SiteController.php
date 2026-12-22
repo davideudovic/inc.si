@@ -528,7 +528,7 @@ final class SiteController
     /** {{block:newsletter}} (on its own or wrapped in <p>) → the active template's HTML. Unknown/inactive keys vanish. */
     /**
      * {{posts:novice 3}} → the newest published articles as post cards (same markup as /novice).
-     * Category = slug of a category with "Show publish date" (novice, izobrazevalno) or "all"; count 1-12 (default 3).
+     * Category = slug of a category with "Show publish date" (novice, izobrazevalno, inc-varuh) or "all"; count 1-12 (default 3).
      */
     private function expandPosts(string $html): string
     {

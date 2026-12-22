@@ -104,17 +104,15 @@ $r->post("{$a}/forms/{id}/delete",           fn($id) => (new C\FormsController()
 
 $r->get("{$a}/api/",                     fn() => (new C\ApiAdminController())->index());
 $r->post("{$a}/api/keys/create",         fn() => (new C\ApiAdminController())->create());
-$r->get("{$a}/api/keys/{id}/permanent/", fn($id) => (new C\ApiAdminController())->confirmPermanent((int) $id));
 $r->get("{$a}/api/keys/{id}/permissions/", fn($id) => (new C\ApiAdminController())->permissions((int) $id));
 $r->post("{$a}/api/keys/{id}/permissions", fn($id) => (new C\ApiAdminController())->savePermissions((int) $id));
-foreach (['extend', 'permanent', 'limit', 'revoke', 'publish-on', 'publish-off'] as $act) {
+foreach (['extend', 'limit', 'revoke', 'publish-on', 'publish-off'] as $act) {
     $r->post("{$a}/api/keys/{id}/{$act}", fn($id) => (new C\ApiAdminController())->keyAction((int) $id, $act));
 }
 $r->get("{$a}/api/log/",                 fn() => (new C\ApiAdminController())->log());
 $r->post("{$a}/api/log/{id}/restore",    fn($id) => (new C\ApiAdminController())->restore((int) $id));
 $r->get("{$a}/api/instructions/",        fn() => (new C\ApiAdminController())->instructions());
 $r->get("{$a}/api/connect/",             fn() => (new C\ApiAdminController())->connect());
-$r->post("{$a}/api/connect/disconnect",  fn() => (new C\ApiAdminController())->disconnect());
 $r->post("{$a}/api/instructions/save",   fn() => (new C\ApiAdminController())->saveInstructions());
 $r->get("{$a}/design/",            fn() => (new C\DesignController())->index());
 $r->get("{$a}/design/system.html", fn() => (new C\DesignController())->raw());
@@ -145,17 +143,6 @@ $r->get("{$a}/stats/active.json", fn() => (new C\StatsController())->active());
 $r->get("{$a}/stats/visitors/", fn() => (new C\StatsController())->visitors());
 $r->get("{$a}/stats/searches/", fn() => (new C\StatsController())->searches());
 
-// ---- MCP connector for Claude.ai / ChatGPT (OAuth binds the connection to an API key) ----
-$mcp = fn() => (new C\McpController())->handle();
-$r->post('/mcp', $mcp); $r->get('/mcp', $mcp); $r->delete('/mcp', $mcp);
-$r->get('/.well-known/oauth-protected-resource',     fn() => (new C\OAuthController())->resource());
-$r->get('/.well-known/oauth-protected-resource/mcp', fn() => (new C\OAuthController())->resource());
-$r->get('/.well-known/oauth-authorization-server',   fn() => (new C\OAuthController())->metadata());
-$r->get('/.well-known/openid-configuration',         fn() => (new C\OAuthController())->metadata());
-$r->post('/oauth/register',  fn() => (new C\OAuthController())->register());
-$r->get('/oauth/authorize',  fn() => (new C\OAuthController())->authorize());
-$r->post('/oauth/authorize', fn() => (new C\OAuthController())->authorize());
-$r->post('/oauth/token',     fn() => (new C\OAuthController())->token());
 
 // ---- API for AI assistants (keys: Admin → API; docs: GET /api/v1/instructions) ----
 $api = fn(string $action) => fn($id = null) => (new C\ApiController())->handle($action, $id);

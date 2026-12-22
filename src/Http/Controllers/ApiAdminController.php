@@ -25,12 +25,13 @@ final class ApiAdminController extends AdminController
              FROM api_keys k ORDER BY k.revoked_at IS NOT NULL, k.created_at DESC"
         )->fetchAll();
         $new = Session::flash('api_new');
+        $new = $new ? json_decode($new, true) : null;
+        $data = $this->connectData();
         $this->render('api/index', [
             'title' => 'AI assistants', 'subActive' => 'list', 'keys' => $keys,
             'authors' => \App\Cms\Authors::options(), 'categories' => ApiGuide::categories(),
-            'new' => $new ? json_decode($new, true) : null,
-            'baseUrl' => rtrim((string) Settings::get('site_url'), '/'),
-        ] + $this->connectData());
+            'new' => $new, 'prompt' => $new ? $this->prompt($new['public'] . '.' . $new['secret'], !empty($new['permanent']), $data['apiUrl']) : null,
+        ] + $data);
     }
 
     public function create(): void
@@ -44,9 +45,14 @@ final class ApiAdminController extends AdminController
         if (empty($_POST['categories'])) {
             $this->redirect('api/', null, 'Choose at least one section the key may work in.');
         }
-        [$id, $public, $secret] = ApiKeys::create($name, $perms, (int) $this->user['id']);
-        Session::flash('api_new', json_encode(['id' => $id, 'name' => $name, 'public' => $public, 'secret' => $secret]));
-        $this->redirect('api/', "Key \"{$name}\" created. It works for 1 hour.");
+        // Permanence is chosen only here: the prompt shown once after creating says how long the key works.
+        $permanent = $this->input('access') === 'permanent';
+        if ($permanent && $this->input('understand') !== '1') {
+            $this->redirect('api/#create', null, 'A permanent key works until you revoke it: tick the box to confirm.');
+        }
+        [$id, $public, $secret] = ApiKeys::create($name, $perms, (int) $this->user['id'], $permanent);
+        Session::flash('api_new', json_encode(['id' => $id, 'name' => $name, 'public' => $public, 'secret' => $secret, 'permanent' => $permanent]));
+        $this->redirect('api/#new-key', $permanent ? "Permanent key \"{$name}\" created. Copy the message for the assistant now." : "Key \"{$name}\" created. It works for 1 hour. Copy the message for the assistant now.");
     }
 
     public function permissions(int $id): void
@@ -81,12 +87,6 @@ final class ApiAdminController extends AdminController
         ];
     }
 
-    public function confirmPermanent(int $id): void
-    {
-        $k = ApiKeys::find($id) ?? $this->redirect('api/', null, 'Key not found.');
-        $this->render('api/permanent', ['title' => 'Permanent access', 'subActive' => 'list', 'k' => $k]);
-    }
-
     public function keyAction(int $id, string $action): void
     {
         $this->requireCsrf();
@@ -96,12 +96,6 @@ final class ApiAdminController extends AdminController
             case 'extend':
                 ApiKeys::extend($id);
                 $this->redirect('api/', "\"{$name}\" extended by 1 hour.");
-            case 'permanent':
-                if ($this->input('understand') !== '1' || $this->input('confirm_name') !== $name) {
-                    $this->redirect("api/keys/{$id}/permanent/", null, 'Tick the box and type the key name exactly to confirm.');
-                }
-                ApiKeys::makePermanent($id);
-                $this->redirect('api/', "\"{$name}\" now has permanent access until you revoke it.");
             case 'limit':
                 ApiKeys::limit($id);
                 $this->redirect('api/', "\"{$name}\" is limited again: access ends in 1 hour.");
@@ -191,36 +185,45 @@ final class ApiAdminController extends AdminController
         $this->redirect('api/instructions/', $rules === '' ? 'Site rules reset to the default.' : 'Site rules saved. Assistants get them with the next GET /api/v1/instructions.');
     }
 
+    /** The one message the admin pastes into the assistant after creating a key: address, token, steps, rules. */
+    private function prompt(string $token, bool $permanent, string $apiBase): string
+    {
+        return "Povezal te bom s CMS-jem spletne strani inc.si (Incrementum d.o.o.) prek REST API-ja.\n\n"
+            . "Osnovni URL: {$apiBase}\n"
+            . "Avtorizacija: vsaki zahtevi dodaj glavo\nAuthorization: Bearer {$token}\n"
+            . "Opis API-ja (OpenAPI): {$apiBase}/openapi.json\n\n"
+            . "Postopek:\n"
+            . "1. Najprej pokliči GET {$apiBase}/instructions in navodila v celoti preberi. Dokler jih ne prebereš, API zavrne vse ostale zahteve. Vsebujejo potek objave, pravila strani in grafično podobo (design system).\n"
+            . "2. Nato pokliči GET {$apiBase}/elements in uporabljaj samo komponente od tam.\n"
+            . "3. Pri vsakem odgovoru preveri polje \"warnings\" in popravi, kar je navedeno.\n"
+            . "4. Ko končaš, mi sporoči naslov, status in povezavo edit_url za pregled v adminu.\n\n"
+            . "Zahteve pošiljaj sam iz svojega okolja (izvajanje kode ali spletne zahteve), ne prek brskalnika. Če domena inc.si v tvojem okolju ni dosegljiva, mi to povej in ne išči druge poti.\n"
+            . "Grafov ne nalagaj kot sliko: zapiši jih kot figure.chart s tabelo podatkov (razdelek Charts v navodilih). Slike nalagaj z javne povezave (url) ali kot multipart datoteko; base64 samo za majhne datoteke.\n"
+            . "Tvoje pravice so v navodilih in v GET {$apiBase} (polje key.permissions). Zahteve izven njih API zavrne (403); v tem primeru mi to sporoči.\n"
+            . "Nove vsebine shrani kot osnutek (draft), razen če te izrecno prosim za objavo in ti ključ to dovoli. Ničesar ne moreš izbrisati.\n"
+            . ($permanent
+                ? "Ključ velja, dokler ga skrbnik ne prekliče. Na začetku vsakega novega pogovora znova preberi navodila (GET {$apiBase}/instructions), ker se lahko spremenijo.\n"
+                : "Ključ velja 1 uro. Ko poteče, API vrne napako 401; takrat mi povej, da ga podaljšam.\n")
+            . "Žetona ne zapisuj v vsebino, datoteke ali kodo in ga ne deli naprej.\n\n"
+            . "Ko si pripravljen, potrdi, da si prebral navodila, in počakaj na mojo nalogo.";
+    }
+
     /** Old Admin → API → Connect AI page: merged into the keys page. */
     public function connect(): void
     {
-        $this->redirect('api/#connect');
+        $this->redirect('api/');
     }
 
-    /** Connector address, message for a person and GPT instructions for the AI assistants page. */
+    /** API addresses and GPT instructions for the AI assistants page. */
     private function connectData(): array
     {
-        $site = rtrim((string) Settings::get('site_url'), '/') ?: \App\Http\Controllers\McpController::base();
+        $site = rtrim((string) Settings::get('site_url'), '/') ?: 'https://inc.si';
         return [
-            'mcpUrl' => "{$site}/mcp", 'apiUrl' => "{$site}/api/v1", 'openapiUrl' => "{$site}/api/v1/openapi.json",
-            'connections' => \App\Cms\OAuth::connections(),
+            'apiUrl' => "{$site}/api/v1", 'openapiUrl' => "{$site}/api/v1/openapi.json",
             'gptInstructions' => "Pred vsako nalogo pokliči getInstructions in v celoti upoštevaj navodila, ki jih vrne. Nato pokliči getElements.\n"
                 . "Vsebino ustvarjaj in urejaj samo prek teh Actions. Slike, ki ti jih dodam v klepet, naloži z uploadMedia (openaiFileIdRefs).\n"
                 . "Grafov nikoli ne nalagaj kot sliko: zapiši jih kot figure.chart s tabelo podatkov, kot opisujejo navodila.\n"
                 . "Če API zahtevo zavrne, mi sporoči razlog iz odgovora. Ničesar ne objavi, razen če te izrecno prosim.",
-            'message' => "Pozdravljeni,\n\nza pisanje na inc.si povežite svojega asistenta (Claude, ChatGPT ali Grok) s tem naslovom:\n{$site}/mcp\n\n"
-                . "Claude: Settings → Connectors → Add custom connector. ChatGPT: Settings → Apps & Connectors → Developer mode → Create. Grok: grok.com/connectors → New Connector → Custom.\n"
-                . "Ko vas povezava preusmeri na stran inc.si, prilepite svoj dostopni ključ (pošiljam ga ločeno) in kliknite Poveži.\n\n"
-                . "Nato v klepetu vklopite inc.si in napišite npr. \"Napiši novico o …\". Asistent sam prebere navodila strani.\n\n"
-                . "Pomembno: asistent naj dela samo prek povezave inc.si, ne prek brskalnika (npr. Claude in Chrome) ali vašega računalnika. Tako se delo ne prekine, če se vaš računalnik odklopi. "
-                . "Grafe asistent zapiše kot podatke, ki jih stran nariše sama, zato jih ne nalaga kot slike. Za novo nalogo začnite nov pogovor, da asistent prebere najnovejša navodila.",
         ];
-    }
-
-    public function disconnect(): void
-    {
-        $this->requireCsrf();
-        \App\Cms\OAuth::revokeGrant((string) ($_POST['grant'] ?? ''));
-        $this->redirect('api/#connections', 'The assistant was disconnected.');
     }
 }
