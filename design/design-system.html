@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.48.0",
+  "version": "1.49.0",
   "updated": "2026-12-16",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -524,7 +524,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.48.0 · 21. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.49.0 · 22. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -1711,7 +1711,7 @@ body.ds { background: var(--inc-surface); }
     <h3 id="market-data">Live market data</h3>
     <p>Market figures and charts can be <strong>live</strong> instead of a snapshot. Data comes from <a href="https://graf.incrementum.si/">graf.incrementum.si</a> (Incrementum's own daily series since 17. 12. 2018); when it is down or a series is stale, a fallback fills in (Binance, Alternative.me, CoinGecko, CBOE, ECB, FRED). <code>bin/cron.php</code> refreshes every 3 hours; status and source per series on the admin Dashboard. Write placeholders in content; the server replaces them on every page view, so the table stays crawlable.</p>
     <table class="ds-table"><tbody>
-        <tr><th>Series</th><td><code>BTC</code> (EUR) · <code>GOLD</code> (EUR/kg) · <code>SP500</code> · <code>FG</code> (crypto fear &amp; greed 0-100) · <code>VIX</code> · <code>BTCD</code> (BTC dominance, %). Strategy series from graf are never used.</td></tr>
+        <tr><th>Series</th><td><code>BTC</code> (EUR) · <code>GOLD</code> (EUR/kg) · <code>SP500</code> · <code>FG</code> (crypto fear &amp; greed 0-100) · <code>VIX</code> · <code>BTCD</code> (BTC dominance, %) · <code>ETH</code>, <code>SOL</code>, <code>BNB</code> (EUR, from Binance, history from 2020; SOL from 5/2021, so use periods up to 5y). Strategy series from graf are never used.</td></tr>
         <tr><th>Derived</th><td><code>KEY.sma200</code> moving average · <code>KEY.ratio200</code> value / average (<code>BTC.ratio200</code> = Mayer multiple) · <code>KEY.dev200</code> % from the average · <code>KEY.chg30</code> % change in 30 days (any number of days).</td></tr>
         <tr><th>Value</th><td><code>{{market:value FG}}</code> · <code>{{market:value BTC.dev200 1}}</code> (last argument = decimals) → Slovenian format, signed for % (<code>–8,4 %</code>).</td></tr>
         <tr><th>Date / source</th><td><code>{{market:date}}</code> → "4. 12. 2026" (put it in the caption or next to values: "Podatki do …") · <code>{{market:source BTC}}</code>.</td></tr>
@@ -1900,6 +1900,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.49.0</th><td>22. 12. 2026</td><td><a href="#market-data">Live market data</a>: new series <code>ETH</code>, <code>SOL</code> and <code>BNB</code> (EUR, Binance) for values and chart tables.</td></tr>
         <tr><th>1.48.0</th><td>21. 12. 2026</td><td>Structured data: Novice are <code>NewsArticle</code>, with <code>articleSection</code> and the featured image as <code>ImageObject</code> (width, height). FAQ data only from the accordion; assistants never write JSON-LD.</td></tr>
         <tr><th>1.47.0</th><td>21. 12. 2026</td><td><a href="#chart-own-data">Chart from your own figures</a>: AI assistants write charts as <code>figure.chart</code> tables with examples, never as uploaded images (also in the API instructions, v1.8, which also tell assistants to work only through the connector or API, never a browser).</td></tr>
         <tr><th>1.46.0</th><td>18. 12. 2026</td><td><a href="#site-data">Tržni semafor</a> updates itself every 6 hours (values, previous week, zones, notes, sources dates, temperatures and the weekly chart).</td></tr>

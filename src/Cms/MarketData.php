@@ -11,6 +11,7 @@ use App\Core\Settings;
  *
  * Primary source: https://graf.incrementum.si (window.CHART_DATA in the page; Incrementum's own data).
  * Only the market series are taken (BTC, GOLD, SP500, FG, VIX, BTCD) - never the strategy series (no strategy content on inc.si).
+ * ETH, SOL and BNB are not on graf: they come only from Binance (EUR pairs, daily close; history back to 2018-12-17 or the pair's listing).
  * Fallback per series when graf is down or a series is stale: Binance, Alternative.me, CoinGecko, CBOE, ECB, FRED (key optional).
  * Stored in public/assets/data/market/daily.json by bin/cron.php (every 3 h); content uses placeholders (expand()):
  *
@@ -37,7 +38,14 @@ final class MarketData
         'FG'    => ['Crypto F&G', '0-100', 0, false],
         'VIX'   => ['VIX', '', 1, true],
         'BTCD'  => ['Dominanca BTC', '%', 1, false],
+        'ETH'   => ['Ethereum', 'EUR', 0, false],
+        'SOL'   => ['Solana', 'EUR', 2, false],
+        'BNB'   => ['BNB', 'EUR', 0, false],
     ];
+
+    /** Series not on graf.incrementum.si: key => Binance symbol. Dated like graf's BTC (close of the previous day). */
+    public const BINANCE_ONLY = ['ETH' => 'ETHEUR', 'SOL' => 'SOLEUR', 'BNB' => 'BNBEUR'];
+    private const FIRST_DATE = '2018-12-17';
 
     private static ?array $data = null;
 
@@ -82,24 +90,48 @@ final class MarketData
             $base = ['dates' => [], 'series' => array_fill_keys(array_keys(self::SERIES), [])];
         }
         $prevSources = $prev ? array_map(fn($s) => $s['source'], $prev['series']) : [];
+        $prevDates = $prev['dates'] ?? [];
 
         // Map date => value per series, so fallbacks can patch and extend.
         $maps = [];
         $sources = [];
         foreach (self::SERIES as $k => $_) {
             $maps[$k] = [];
-            foreach ($base['dates'] as $i => $d) {
-                $v = $base['series'][$k][$i] ?? null;
+            $own = isset(self::BINANCE_ONLY[$k]);
+            foreach ($own ? $prevDates : $base['dates'] as $i => $d) {
+                $v = $own ? ($prev['series'][$k]['values'][$i] ?? null) : ($base['series'][$k][$i] ?? null);
                 if ($v !== null) {
                     $maps[$k][$d] = (float) $v;
                 }
             }
-            $sources[$k] = $graf ? self::PRIMARY : ($prevSources[$k] ?? self::PRIMARY);
+            $sources[$k] = $own ? 'Binance (' . self::BINANCE_ONLY[$k] . ')' : ($graf ? self::PRIMARY : ($prevSources[$k] ?? self::PRIMARY));
+        }
+
+        // Binance-only series: the missing tail (the whole history the first time).
+        foreach (self::BINANCE_ONLY as $k => $symbol) {
+            $lastDate = $maps[$k] ? max(array_keys($maps[$k])) : '';
+            try {
+                $from = $lastDate !== '' ? gmdate('Y-m-d', strtotime("{$lastDate} -3 days")) : self::FIRST_DATE;
+                $added = 0;
+                foreach (self::binanceHistory($symbol, $from) as $d => $v) {
+                    $d = gmdate('Y-m-d', strtotime("{$d} 12:00 UTC +1 day")); // graf dating (as BTC)
+                    if ($d >= self::FIRST_DATE && $d <= gmdate('Y-m-d')) {
+                        $added += isset($maps[$k][$d]) ? 0 : 1;
+                        $maps[$k][$d] = $v;
+                    }
+                }
+                $log[] = "{$k}: Binance {$symbol} added {$added} day(s)";
+            } catch (\Throwable $e) {
+                $log[] = "{$k}: Binance FAILED: " . $e->getMessage() . ($lastDate ? " (kept data to {$lastDate})" : '');
+            }
         }
 
         $today = gmdate('Y-m-d');
         $staleBefore = gmdate('Y-m-d', strtotime("-" . self::STALE_DAYS . ' days'));
         foreach (self::SERIES as $k => [$name, , , $carry]) {
+            if (isset(self::BINANCE_ONLY[$k])) {
+                continue;
+            }
             $lastDate = $maps[$k] ? max(array_keys($maps[$k])) : '';
             // Markets that close at weekends: allow a longer gap before calling the series stale.
             $limit = $carry ? gmdate('Y-m-d', strtotime('-5 days')) : $staleBefore;
@@ -179,6 +211,9 @@ final class MarketData
         }
         $series = [];
         foreach (self::SERIES as $k => $_) {
+            if (isset(self::BINANCE_ONLY[$k])) {
+                continue;
+            }
             $v = $d['series'][$k]['values'] ?? null;
             if (!is_array($v) || count($v) !== $n) {
                 throw new \RuntimeException("series {$k} missing or wrong length");
@@ -277,6 +312,30 @@ final class MarketData
         $out = [];
         foreach (is_array($rows) ? $rows : [] as $r) {
             $out[gmdate('Y-m-d', intdiv((int) $r[0], 1000))] = (float) $r[4];
+        }
+        if (!$out) {
+            throw new \RuntimeException("Binance {$symbol}: no data");
+        }
+        return $out;
+    }
+
+    /** Daily closes from $from (Y-m-d) to today, 1000 days per request. @return array<string, float> */
+    private static function binanceHistory(string $symbol, string $from): array
+    {
+        $out = [];
+        $start = strtotime("{$from} 00:00 UTC") * 1000;
+        for ($page = 0; $page < 10; $page++) {
+            $rows = json_decode(self::http("https://data-api.binance.vision/api/v3/klines?symbol={$symbol}&interval=1d&limit=1000&startTime={$start}"), true);
+            if (!is_array($rows) || !$rows) {
+                break;
+            }
+            foreach ($rows as $r) {
+                $out[gmdate('Y-m-d', intdiv((int) $r[0], 1000))] = (float) $r[4];
+            }
+            if (count($rows) < 1000) {
+                break;
+            }
+            $start = (int) end($rows)[0] + 86400000;
         }
         if (!$out) {
             throw new \RuntimeException("Binance {$symbol}: no data");

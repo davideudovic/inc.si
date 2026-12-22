@@ -333,7 +333,7 @@ TXT;
     {
         $out = [
             ['syntax' => '{icon:name 24}', 'description' => 'Inline icon from the icon set (sizes 16, 20, 24, 32, 40, 48). Find names with GET /api/v1/icons?q=.'],
-            ['syntax' => '{{market:value BTC 0}}', 'description' => 'Live market value (keys BTC, GOLD, SP500, FG, VIX, BTCD; optional decimals). Derived: BTC.sma200, BTC.ratio200, BTC.chg30.'],
+            ['syntax' => '{{market:value BTC 0}}', 'description' => 'Live market value (keys BTC, GOLD, SP500, FG, VIX, BTCD, ETH, SOL, BNB; optional decimals). Derived: BTC.sma200, BTC.ratio200, BTC.chg30.'],
             ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno, inc-varuh or all; 1-12 items). On its own line.'],
             ['syntax' => '{{market:date BTC}}', 'description' => 'Date of the latest market value.'],
             ['syntax' => '{{market:source BTC}}', 'description' => 'Source name of a market series (for captions).'],
