@@ -464,8 +464,9 @@ $$('[data-vote]').forEach((box) => {
 /* ---------- Charts: load ApexCharts + brand theme only when a chart exists ---------- */
 /* Calculators (.calc) draw charts too, so calc.js loads after charts.js. */
 if ($('.chart, .calc')) {
-    const s = document.createElement('script'); s.src = '/assets/js/charts.js'; s.defer = true;
-    if ($('.calc')) s.onload = () => { const c = document.createElement('script'); c.src = '/assets/js/calc.js'; document.head.appendChild(c); };
+    const v = $('script[data-charts]')?.dataset || {}; // versioned URLs from templates/site/layout.php
+    const s = document.createElement('script'); s.src = v.charts || '/assets/js/charts.js'; s.defer = true;
+    if ($('.calc')) s.onload = () => { const c = document.createElement('script'); c.src = v.calc || '/assets/js/calc.js'; document.head.appendChild(c); };
     document.head.appendChild(s);
 }
 

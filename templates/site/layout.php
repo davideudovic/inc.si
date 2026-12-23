@@ -178,7 +178,8 @@ $cats = ['analytics' => ['Analitični', $cd['analytics_text'] ?? 'Statistika obi
     </form>
     <?php endif; ?>
 </div>
-<script src="<?= $asset('/assets/js/site.js') ?>" defer></script>
+<?php /* site.js loads these two only on pages with a chart or calculator; the version makes a changed file reach visitors past the 30-day cache. */ ?>
+<script src="<?= $asset('/assets/js/site.js') ?>" data-charts="<?= $asset('/assets/js/charts.js') ?>" data-calc="<?= $asset('/assets/js/calc.js') ?>" defer></script>
 <?php if (!empty($pageAssets['js'])): ?><script src="<?= View::e($pageAssets['js']) ?>" defer></script><?php endif; ?>
 <?php if (!empty($pageAssets['jsInline'])): /* preview: same timing and scope as the saved file (classic, deferred) */ ?><script src="data:text/javascript;base64,<?= base64_encode($pageAssets['jsInline']) ?>" defer></script><?php endif; ?>
 </body>
