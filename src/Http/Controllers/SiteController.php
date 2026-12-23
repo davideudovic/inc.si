@@ -7,6 +7,7 @@ use App\Cms\Authors;
 use App\Cms\MarketData;
 use App\Cms\MediaLibrary;
 use App\Cms\PageAssets;
+use App\Cms\TestingAccess;
 use App\Core\Auth;
 use App\Core\Database;
 use App\Core\Icons;
@@ -52,11 +53,22 @@ final class SiteController
             if ((int) $item['id'] === $homeId) {
                 Response::redirect('/', 301); // homepage has one URL: "/"
             }
+            if (!empty($item['is_testing']) && $this->testingLocked($method, $clean)) {
+                return;
+            }
+            // Test JavaScript is confirmed in a chat, not reviewed: for anyone with an admin session the page runs in a sandbox
+            // (like the editor preview), so its code can't act in the admin on their behalf.
+            if (!empty($item['is_testing']) && trim((string) ($item['js'] ?? '')) !== '' && !empty($_COOKIE['inc_admin'])) {
+                header('Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', false);
+            }
             $this->renderContent($item, false);
             return;
         }
 
         if ($cat = $this->findCategory($clean)) {
+            if (!empty($cat['is_testing']) && $this->testingLocked($method, $clean)) {
+                return;
+            }
             $this->renderListing($cat);
             return;
         }
@@ -90,6 +102,32 @@ final class SiteController
         $this->renderError(404);
     }
 
+    /**
+     * Testing section (categories.is_testing): asks for the password from Settings → General, on every URL of the section.
+     * The page shows nothing about the content behind it (no title, no description). @return bool true = locked, form sent
+     */
+    private function testingLocked(string $method, string $path): bool
+    {
+        header('Cache-Control: private, no-store'); // neither the form nor the content may stay in a shared cache
+        $error = null;
+        if ($method === 'POST' && is_string($_POST[TestingAccess::FIELD] ?? null)) {
+            $error = TestingAccess::attempt($_POST[TestingAccess::FIELD]);
+            if ($error === null) {
+                Response::redirect($path, 303);
+            }
+        }
+        if (TestingAccess::granted()) {
+            return false;
+        }
+        $this->message('Zaščitena vsebina',
+            '<p>Ta stran je namenjena testiranju. Za ogled vpišite geslo.</p>'
+            . '<form class="form form--narrow" method="post" action="' . View::e($path) . '">'
+            . '<label class="form-field"><span class="label">Geslo</span><input type="password" name="' . TestingAccess::FIELD . '" autocomplete="current-password" required autofocus'
+            . ($error !== null ? ' aria-invalid="true" aria-describedby="geslo-err">' . '<span class="form-error" id="geslo-err">' . View::e($error) . '</span>' : '>')
+            . '</label><div class="form-actions"><button type="submit" class="btn btn-primary">Odpri stran</button></div></form>', 403);
+        return true;
+    }
+
     // ------------------------------------------------------------------ lookups
 
     private function query(): string
@@ -102,7 +140,7 @@ final class SiteController
     {
         $col = $by === 'id' ? 'c.id' : 'c.path';
         $s = Database::connection()->prepare(
-            "SELECT c.*, cat.name AS category_name, cat.slug AS category_slug, cat.url_prefix, cat.noindex AS cat_noindex, cat.show_date,
+            "SELECT c.*, cat.name AS category_name, cat.slug AS category_slug, cat.url_prefix, cat.noindex AS cat_noindex, cat.show_date, cat.is_testing,
                     u.name AS author_name, u.job_title AS author_title, u.bio AS author_bio, u.is_organization AS author_is_org,
                     u.contact_enabled AS author_contact_enabled, u.contact AS author_contact,
                     am.path AS author_image, IF(ap.status = 'published' AND ap.published_at <= UTC_TIMESTAMP(), ap.path, NULL) AS author_url
@@ -150,7 +188,7 @@ final class SiteController
     {
         $s = $this->s;
         $isArticle = (bool) $item['show_date'];
-        $noindex = $s['discourage_indexing'] === '1' || !empty($item['_preview'])
+        $noindex = $s['discourage_indexing'] === '1' || !empty($item['_preview']) || !empty($item['is_testing'])
             || $item['robots'] === 'noindex' || ($item['robots'] === 'inherit' && $item['cat_noindex']);
         $canonical = $item['canonical_url'] ?: $this->url($isHome ? '/' : $item['path']);
 
@@ -240,7 +278,7 @@ final class SiteController
         $db = Database::connection();
         $per = max(1, (int) $this->s['posts_per_page']);
         $page = max(1, (int) ($_GET['stran'] ?? 1));
-        $where = "c.author_id = ? AND c.id <> ? AND c.status = 'published' AND c.published_at <= UTC_TIMESTAMP() AND cat.show_date = 1";
+        $where = "c.author_id = ? AND c.id <> ? AND c.status = 'published' AND c.published_at <= UTC_TIMESTAMP() AND cat.show_date = 1 AND cat.is_testing = 0";
         $count = $db->prepare("SELECT COUNT(*) FROM content c JOIN categories cat ON cat.id = c.category_id WHERE {$where}");
         $count->execute([$userId, $profileId]);
         $pages = max(1, (int) ceil((int) $count->fetchColumn() / $per));
@@ -291,7 +329,7 @@ final class SiteController
             'ogTitle' => $cat['name'],
             'description' => $cat['description'] ?: $this->s['default_meta_description'],
             'canonical' => $canonical,
-            'noindex' => $this->s['discourage_indexing'] === '1' || (bool) $cat['noindex'],
+            'noindex' => $this->s['discourage_indexing'] === '1' || $cat['noindex'] || $cat['is_testing'],
             'ogType' => 'website',
             'ogImage' => null,
             'updated' => null,
@@ -344,7 +382,7 @@ final class SiteController
     private function renderPosts(): void
     {
         $db = Database::connection();
-        $cats = $db->query("SELECT id, name, url_prefix FROM categories WHERE show_date = 1 AND url_prefix <> '' ORDER BY sort_order, name")->fetchAll();
+        $cats = $db->query("SELECT id, name, url_prefix FROM categories WHERE show_date = 1 AND is_testing = 0 AND url_prefix <> '' ORDER BY sort_order, name")->fetchAll();
         $type = (string) ($_GET['vrsta'] ?? '');
         $sel = null;
         foreach ($cats as $c) {
@@ -528,7 +566,7 @@ final class SiteController
     /** {{block:newsletter}} (on its own or wrapped in <p>) → the active template's HTML. Unknown/inactive keys vanish. */
     /**
      * {{posts:novice 3}} → the newest published articles as post cards (same markup as /novice).
-     * Category = slug of a category with "Show publish date" (novice, izobrazevalno, inc-varuh) or "all"; count 1-12 (default 3).
+     * Category = slug of a category with "Show publish date" (novice, izobrazevalno; never a testing section) or "all"; count 1-12 (default 3).
      */
     private function expandPosts(string $html): string
     {
@@ -541,7 +579,7 @@ final class SiteController
             $q = Database::connection()->prepare(
                 "SELECT c.title, c.path, c.excerpt, c.published_at, c.body, m.path AS image, m.alt AS image_alt
                  FROM content c JOIN categories cat ON cat.id = c.category_id LEFT JOIN media m ON m.id = c.featured_media_id
-                 WHERE c.status = 'published' AND c.published_at <= UTC_TIMESTAMP() AND cat.show_date = 1" . ($all ? '' : ' AND cat.slug = ?') . "
+                 WHERE c.status = 'published' AND c.published_at <= UTC_TIMESTAMP() AND cat.show_date = 1 AND cat.is_testing = 0" . ($all ? '' : ' AND cat.slug = ?') . "
                  ORDER BY c.published_at DESC LIMIT {$n}"
             );
             $q->execute($all ? [] : [$m[1]]);

@@ -31,7 +31,7 @@ $sel = ApiKeys::categories($p);
         <?php foreach ($categories as $c): ?>
             <label class="check"><input type="checkbox" name="categories[]" value="<?= View::e($c['slug']) ?>" <?= in_array($c['slug'], $sel, true) ? 'checked' : '' ?>> <?= View::e($c['name']) ?></label>
         <?php endforeach; ?>
-        <p class="help">The key sees, creates and edits content only in these sections. Templates (header, footer, menu) are never available through the API.</p></div>
+        <p class="help">The key sees, creates and edits content only in these sections. Templates (header, footer, menu) are never available through the API. In Testing every key publishes at once, because those pages open only with the testing password (Settings &gt; General).</p></div>
 </fieldset>
 
 <fieldset class="api-perms">
@@ -39,7 +39,7 @@ $sel = ApiKeys::categories($p);
     <label class="check"><input type="checkbox" name="can_publish" value="1" <?= $p['can_publish'] ? 'checked' : '' ?>> May publish (without it: drafts only, a person publishes)</label>
     <label class="check"><input type="checkbox" name="review_live" value="1" <?= $p['review_live'] ? 'checked' : '' ?>> Changes to published content wait for an administrator's approval</label>
     <label class="check"><input type="checkbox" name="notify_admins" value="1" <?= $p['notify_admins'] ? 'checked' : '' ?>> E-mail administrators on every new item and change</label>
-    <p class="help">URL (slug, parent page, section): any key may change it on drafts. On published content only a key that may publish, and the site adds a 301 redirect from the old URL automatically. Page JavaScript from any key always waits for an administrator. Canonical URL and robots can never be set through the API.</p>
+    <p class="help">URL (slug, parent page, section): any key may change it on drafts. On published content only a key that may publish, and the site adds a 301 redirect from the old URL automatically. Page JavaScript from any key waits for an administrator, except in Testing, where the person's yes in the chat is enough. Canonical URL and robots can never be set through the API.</p>
 </fieldset>
 
 <fieldset class="api-perms">

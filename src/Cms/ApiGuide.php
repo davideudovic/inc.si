@@ -13,13 +13,13 @@ use App\Core\Settings;
  */
 final class ApiGuide
 {
-    public const VERSION = '1.9';
+    public const VERSION = '2.0';
     /** Design-system sections included (as text) in the instructions, in this order. */
     /** Components whose HTML is printed in the instructions (the ones articles use most), so an assistant needs no extra call. */
     private const ARTICLE_COMPONENTS = ['c-warning', 'c-notice', 'c-faq', 'c-steps', 'c-datatable', 'c-stats', 'c-image', 'c-more'];
     private const SECTIONS = ['ai-rules', 'voice', 'locale', 'color', 'type', 'imagery', 'icons', 'page-types', 'best-practices', 'articles', 'charts'];
     /** API categories: articles and pages. Author profiles are kept in sync with user accounts, so they stay out. */
-    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice', 'inc-varuh'];
+    public const CATEGORY_SLUGS = ['pages', 'noindex', 'izobrazevalno', 'novice', 'testing'];
     /** Media categories whose images an assistant may reuse (listed in the instructions with how often they are used). */
     public const LIBRARY_CATEGORIES = ['stock', 'ikone'];
 
@@ -28,9 +28,10 @@ final class ApiGuide
 - inc.si is the educational and news site of Incrementum d.o.o. It must NOT contain strategy content: no names of investment strategies or products (INC+, CORE), no strategy returns or performance figures, no links to strategy pages. That content lives only on incrementum.si.
 - Never promise returns. Every market figure needs its period and source. Add the investment warning component where figures or offers appear.
 - The only forms allowed on the site are: consultation sign-up (/posvet), the newsletter and the e-book sign-ups. Do not create new forms; link to /posvet instead.
-- Use the components and classes from GET /api/v1/elements. No inline styles, <style> or <script> in the body. Page CSS (field "css") is allowed for what the components can not do; page JavaScript (field "js") always waits for a person's approval.
+- Use the components and classes from GET /api/v1/elements. No inline styles, <style> or <script> in the body. Page CSS (field "css") is allowed for what the components can not do; page JavaScript (field "js") waits for an administrator's approval (in category "testing" the person's yes in the chat is enough: confirm_code).
 - Images: upload them through POST /api/v1/media (they are converted to WebP automatically), write a meaningful Slovenian alt text, then use the returned "html" snippet. Never hotlink images from other sites.
 - New content is created as a draft. A person reviews it in the admin before it goes live, unless your key may publish.
+- Tests go to category "testing" (/test/): published at once, but opened only with the testing password. Never link to /test/ from public content.
 - Do not change pages you were not asked to change. Before editing, read the current version (GET /api/v1/content/{id}) and keep everything you do not need to change.
 TXT;
 
@@ -56,6 +57,7 @@ TXT;
             . "- {$publish}\n"
             . "- Your permissions (set by an administrator; requests outside them are refused with HTTP 403):\n"
             . implode('', array_map(fn($l) => "  - {$l}\n", ApiKeys::describe($key)))
+            . (in_array('testing', ApiKeys::categories($key), true) ? "- **Testing section** (`category` `testing`, URL `/test/<slug>`): the exception to the publishing rules above. What you create there is published at once, whatever your publish permission (status \"draft\" is ignored when creating), later changes apply right away without approval, and it doesn't count towards the daily limit. The pages open only with the testing password, are never indexed and never appear in lists, search or the sitemap. You can't see the password: tell the person that the page needs it (they find it in the admin, Settings → General). **Page CSS and JavaScript** need only the person's confirmation there, not an administrator's approval: write the code, tell the person in plain words what it does, and after they say yes send it with `\"confirm_code\": true`. Never send `confirm_code` without that yes; ask again when the code changes. Without it the request returns HTTP 422 `confirm_code` and nothing is saved. Changing `category` to a public section makes the item a draft there; it goes public only when it is published, and its JavaScript then waits for an administrator's approval.\n" : '')
             . ($key['review_live'] ? "- Changes to a **published** item are not applied right away: they are saved as a proposal (`awaiting_approval.changes`) and go live when an administrator approves them. Further PATCHes add to the same proposal.\n" : '')
             . ($key['author_id'] ? "- The author is fixed for your key: you don't need to send `author_id`; a different one is ignored.\n" : '')
             . "- URL (`slug`, `parent_id`, `category`): change it freely on a draft (fix the draft, never create a second copy). "
@@ -79,12 +81,12 @@ TXT;
             . "8. Report back to the person: title, status and `edit_url` (where they review and publish it).\n\n"
             . "Forms: e-mails after a form (e-books, follow-ups) are sent by the central lead system, not through this API. "
             . ($key['can_automations'] ? "`GET /api/v1/forms` lists the forms and their `form_key` (the `data-form` in the page HTML).\n\n" : "Your key has no access to the list of forms.\n\n")
-            . "HTML and CSS only: a key that may publish publishes directly. JavaScript (`js`): it never runs until an administrator approves it in the admin; if you ask to publish an item that has new JavaScript, "
+            . "HTML and CSS only: a key that may publish publishes directly. JavaScript (`js`) outside the testing section: it never runs until an administrator approves it in the admin; if you ask to publish an item that has new JavaScript, "
             . "it stays a draft and is published when they approve (`awaiting_approval` in the response). Changed JavaScript on a published page waits the same way while the page keeps its previous JavaScript. "
             . "Executable code in the body (<script>, onclick=…, javascript: links, foreign iframes and forms, meta refresh) is removed, CSS that loads other sites or runs code is removed, and input that looks like "
             . "an injection payload (SQL escapes, PHP or server-side code) is refused with HTTP 422.\n\n"
             . "Content fields: `category` (slug), `title`, `author_id` (required when creating, from /authors), `slug` (optional, made from the title), `parent_id` (pages only), `excerpt` (1–2 sentences for lists and sharing), "
-            . "`body` (HTML, see the design rules), `css` (page CSS, optional), `js` (page JavaScript, waits for approval), `meta_title` (≤ 60 chars), `meta_description` (70–160 chars), `focus_keyword`, `featured_media_id`, `status` (draft|published), `published_at` (ISO 8601 with time zone, optional). **Scheduled publishing**: `status` \"published\" with a future `published_at` (e.g. `2026-12-24T08:00:00+01:00`) keeps the item off the site, lists, search and sitemap until that moment, then it goes live by itself; the response shows `scheduled: true`. Needs a key that may publish; without it, save a draft and tell the person the wanted date.\n\n"
+            . "`body` (HTML, see the design rules), `css` (page CSS, optional), `js` (page JavaScript, waits for approval; in `testing` see `confirm_code`), `confirm_code` (true = the person agreed to this CSS/JS; only for `testing`), `meta_title` (≤ 60 chars), `meta_description` (70–160 chars), `focus_keyword`, `featured_media_id`, `status` (draft|published), `published_at` (ISO 8601 with time zone, optional). **Scheduled publishing**: `status` \"published\" with a future `published_at` (e.g. `2026-12-24T08:00:00+01:00`) keeps the item off the site, lists, search and sitemap until that moment, then it goes live by itself; the response shows `scheduled: true`. Needs a key that may publish; without it, save a draft and tell the person the wanted date.\n\n"
             . "## 3. Site rules\n\n" . self::rules() . "\n\n"
             . "## 4. Categories and URLs\n\n" . self::categoriesText() . "\n\n"
             . "## 5. Images from the media library\n\n" . self::libraryImagesText() . "\n\n"
@@ -102,7 +104,7 @@ TXT;
             . "| GET | /icons?q= | Search the icon set (use as `{icon:name 24}` in the body) |\n"
             . "| GET | /content | List (`category`, `status`, `q`, `page`) |\n"
             . "| GET | /content/{id} | One item with its full body |\n"
-            . "| POST | /content | Create (draft by default) |\n"
+            . "| POST | /content | Create (draft by default; in `testing` published at once) |\n"
             . "| PATCH or POST | /content/{id} | Update the fields you send |\n"
             . "| GET | /media | Media library (`q`, `kind`, `category`, `page`) |\n"
             . "| GET | /media/{id} | One file |\n"
@@ -122,7 +124,7 @@ TXT;
                 'noindex' => 'pages hidden from search engines (thank-you pages, campaign pages)',
                 'izobrazevalno' => 'educational articles (evergreen explainers, guides)',
                 'novice' => 'news and commentary (dated)',
-                'inc-varuh' => 'INC Varuh articles (dated); write here only when the person asks for INC Varuh',
+                'testing' => 'tests, only when the person asks for one: published at once, opened only with the testing password, never indexed or listed; do not link to it from public content',
                 default => '',
             };
             $out[] = "- `{$c['slug']}` | {$c['name']} | URL {$prefix} | {$use}";
@@ -141,7 +143,7 @@ TXT;
             return 'The library has no images in Stock or Ikone yet: upload your own (`POST /api/v1/media`).';
         }
         $recent = array_values(array_unique(Database::connection()->query("SELECT c.featured_media_id FROM content c JOIN categories cat ON cat.id = c.category_id
-                                                  WHERE cat.show_date = 1 AND c.featured_media_id IS NOT NULL ORDER BY c.created_at DESC LIMIT 10")->fetchAll(\PDO::FETCH_COLUMN)));
+                                                  WHERE cat.show_date = 1 AND cat.is_testing = 0 AND c.featured_media_id IS NOT NULL ORDER BY c.created_at DESC LIMIT 10")->fetchAll(\PDO::FETCH_COLUMN)));
         $md = "Licensed images you may reuse (media categories Stock = photos for article headers, post cards and backgrounds; Ikone = small graphics and icons, not for featured images). "
             . "Rules: read the alt text and choose the image whose motif fits the topic; **do not use the same image every time**: prefer images with low use, never take a featured image of one of the 10 newest articles"
             . ($recent ? ' (ids ' . implode(', ', array_map('intval', $recent)) . ')' : '')
@@ -202,7 +204,7 @@ TXT;
     public static function categories(): array
     {
         $in = implode(',', array_fill(0, count(self::CATEGORY_SLUGS), '?'));
-        $q = Database::connection()->prepare("SELECT id, name, slug, url_prefix, noindex, show_date FROM categories WHERE slug IN ({$in}) ORDER BY id");
+        $q = Database::connection()->prepare("SELECT id, name, slug, url_prefix, noindex, show_date, is_testing FROM categories WHERE slug IN ({$in}) ORDER BY id");
         $q->execute(self::CATEGORY_SLUGS);
         return $q->fetchAll();
     }
@@ -334,7 +336,7 @@ TXT;
         $out = [
             ['syntax' => '{icon:name 24}', 'description' => 'Inline icon from the icon set (sizes 16, 20, 24, 32, 40, 48). Find names with GET /api/v1/icons?q=.'],
             ['syntax' => '{{market:value BTC 0}}', 'description' => 'Live market value (keys BTC, GOLD, SP500, FG, VIX, BTCD, ETH, SOL, BNB; optional decimals). Derived: BTC.sma200, BTC.ratio200, BTC.chg30.'],
-            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno, inc-varuh or all; 1-12 items). On its own line.'],
+            ['syntax' => '{{posts:novice 3}}', 'description' => 'The newest published articles as post cards (category novice, izobrazevalno or all; 1-12 items). On its own line.'],
             ['syntax' => '{{market:date BTC}}', 'description' => 'Date of the latest market value.'],
             ['syntax' => '{{market:source BTC}}', 'description' => 'Source name of a market series (for captions).'],
             ['syntax' => '{{market:table BTC,GOLD 1y indeks}}', 'description' => 'Data table for a chart (period 1m, 3m, 6m, 1y, 3y, 5y; "indeks" = rebased to 100). Put it inside figure.chart, see the Charts section.'],

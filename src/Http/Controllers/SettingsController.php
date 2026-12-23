@@ -21,7 +21,7 @@ final class SettingsController extends AdminController
 
     /** Which keys each tab saves (checkboxes listed separately). */
     private const TAB_KEYS = [
-        'general' => ['site_name', 'site_tagline', 'site_url', 'homepage_content_id', 'posts_per_page', 'contact_email'],
+        'general' => ['site_name', 'site_tagline', 'site_url', 'homepage_content_id', 'posts_per_page', 'contact_email', 'testing_password'],
         'localization' => ['site_language', 'timezone', 'date_format', 'time_format', 'decimal_separator', 'thousands_separator', 'currency'],
         'seo' => ['title_template', 'default_meta_description', 'default_og_media_id', 'org_name', 'org_logo_media_id', 'social_profiles', 'robots_txt_extra',
                   'org_street', 'org_postcode', 'org_city', 'org_country', 'org_phone', 'org_email', 'org_license', 'org_founded', 'security_email'],
@@ -51,6 +51,7 @@ final class SettingsController extends AdminController
             'orgLogo' => $s['org_logo_media_id'] ? MediaLibrary::find((int) $s['org_logo_media_id']) : null,
             'timezones' => \DateTimeZone::listIdentifiers(),
             'submissions' => $tab === 'email' ? $this->submissions() : [],
+            'testingPassword' => $tab === 'general' ? \App\Cms\TestingAccess::password() : '',
             'hasPassword' => (string) $s['smtp_password'] !== '',
         ]);
     }
@@ -79,6 +80,9 @@ final class SettingsController extends AdminController
         $errors = $this->validate($tab, $values);
         if ($errors) {
             $this->redirect("settings/?tab={$tab}", null, implode(' ', $errors));
+        }
+        if ($tab === 'general') {
+            $values['testing_password'] = \App\Core\Crypto::encrypt($values['testing_password']);
         }
         Settings::save($values);
         $this->redirect("settings/?tab={$tab}", 'Settings saved.');

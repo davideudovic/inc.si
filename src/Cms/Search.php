@@ -32,7 +32,7 @@ final class Search
         $rows = Database::connection()->query(
             "SELECT c.title, c.path, c.excerpt, c.body, c.published_at, cat.name AS category_name, cat.show_date, m.path AS image, m.alt AS image_alt
              FROM content c JOIN categories cat ON cat.id = c.category_id LEFT JOIN media m ON m.id = c.featured_media_id
-             WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP())
+             WHERE cat.is_testing = 0 AND c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP())
                AND (c.robots = 'index' OR (c.robots = 'inherit' AND cat.noindex = 0))"
         )->fetchAll();
 

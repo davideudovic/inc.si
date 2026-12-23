@@ -19,6 +19,8 @@ use App\Core\Slug;
  * REST API for AI assistants: /api/v1/… (keys in Admin → API). JSON in, JSON out.
  * Articles and pages: list, read, create, update (never delete), within the key's permissions (ApiKeys: author, create, edit scope,
  * sections, publish, approval of changes to live content, URL lock, daily limit, forms list, e-mail to admins). Media: list, read, upload, alt text.
+ * Testing section (categories.is_testing): published at once for every key, because the pages open only with a password. New page CSS/JS
+ * there needs only the person's yes in the chat (confirm_code: true), no approval in the admin; leaving the section, JS waits for approval.
  * Forms: list only (follow-up e-mails are run by the central lead system).
  * Every request is logged in api_log; updates keep the previous content row there (Restore in the admin).
  */
@@ -233,7 +235,8 @@ final class ApiController
         if (!array_intersect(array_keys($in), self::WRITABLE)) {
             $this->fail(422, 'invalid', 'Nothing to change. Writable fields: ' . implode(', ', self::WRITABLE) . '.');
         }
-        $live = $old['status'] === 'published';
+        // Testing sections are behind a password: nothing there is live for visitors, so no review and no URL lock.
+        $live = $old['status'] === 'published' && empty($oldCat['is_testing']);
         $review = $live && $this->key['review_live'];
         if ($live && !$review && !$this->key['can_publish']) {
             $this->fail(403, 'forbidden', 'This item is published and your key may only work on drafts. Ask a person to edit it, or to give your key publish permission.');
@@ -256,7 +259,7 @@ final class ApiController
         if (!$cat) {
             $this->fail(422, 'invalid', 'category must be one of ' . implode(', ', ApiKeys::categories($this->key)) . '.');
         }
-        [$fields, $w] = $this->prepare($in, $base, $cat);
+        [$fields, $w] = $this->prepare($in, $base, $cat, $review);
         $warnings = [...$warnings, ...$w];
         $db = Database::connection();
         $this->logContent = $id;
@@ -356,8 +359,11 @@ final class ApiController
         }
     }
 
-    /** Validate input on top of $old; returns the columns to write and warnings. */
-    private function prepare(array $in, array $old, array $cat): array
+    /**
+     * Validate input on top of $old; returns the columns to write and warnings.
+     * $review: a proposal for a live public item. Its JavaScript columns are written to the live row, so there JS always waits for approval.
+     */
+    private function prepare(array $in, array $old, array $cat, bool $review = false): array
     {
         $warnings = [];
         $id = $old['id'] ? (int) $old['id'] : null;
@@ -395,7 +401,22 @@ final class ApiController
         if (!in_array($status, ['draft', 'published'], true)) {
             $this->fail(422, 'invalid', 'status must be "draft" or "published".');
         }
-        if ($status !== $old['status'] && !$this->key['can_publish']) {
+        // Testing section: published at once, whatever the key's publish permission (the pages need the testing password).
+        // Leaving it for a public section is a publication like any other: a draft until someone who may publishes it.
+        $testing = !empty($cat['is_testing']);
+        $wasTesting = $id && !empty(ContentRepo::category((int) $old['category_id'])['is_testing']);
+        if ($testing && (!$id || (!$wasTesting && !array_key_exists('status', $in)))) {
+            if ($status === 'draft' && array_key_exists('status', $in)) {
+                $warnings[] = 'Content in the testing section is published at once (behind the testing password); status "draft" was ignored.';
+            }
+            $status = 'published';
+        } elseif ($wasTesting && !$testing && !array_key_exists('status', $in)) {
+            if ($status === 'published') {
+                $warnings[] = 'Moved out of the testing section: saved as a draft, not public yet.' . ($this->key['can_publish'] ? ' Send status "published" to publish it.' : ' A person publishes it in the admin.');
+            }
+            $status = 'draft';
+        }
+        if (!$testing && !$this->key['can_publish'] && ($status !== $old['status'] || ($wasTesting && $status === 'published')) && !($wasTesting && $status === 'draft')) {
             $this->fail(403, 'forbidden', 'Your key may not publish or unpublish. Save as "draft"; a person publishes it in the admin.');
         }
 
@@ -410,20 +431,41 @@ final class ApiController
         $js = (string) ($old['js'] ?? '');
         $pendingJs = $old['pending_js'] ?? null;
         $newPending = false;
+        // Testing section: the person's yes in the chat (confirm_code) is enough for new CSS and JS; nothing is saved without it.
+        $confirmable = $testing && !$review;
+        if ($confirmable) {
+            $newCode = array_filter([
+                'css' => array_key_exists('css', $in) && trim($css) !== '' && $css !== (string) ($old['css'] ?? ''),
+                'js' => array_key_exists('js', $in) && trim((string) $in['js']) !== '' && str_replace("\r\n", "\n", (string) $in['js']) !== $js,
+            ]);
+            if ($newCode && !filter_var($in['confirm_code'] ?? false, FILTER_VALIDATE_BOOL)) {
+                $flags = isset($newCode['js']) ? CodeGuard::jsFlags((string) $in['js']) : [];
+                $this->fail(422, 'confirm_code', 'Nothing was saved yet: this test has new page code (' . implode(' and ', array_keys($newCode)) . '). Tell the person in plain words what it does'
+                    . ($flags ? ', including: ' . implode('; ', $flags) : '') . '. When they say yes, send the same request again with "confirm_code": true.');
+            }
+        }
         if (array_key_exists('js', $in)) {
             $inJs = str_replace("\r\n", "\n", (string) $in['js']);
             if (trim($inJs) === '') {
                 [$js, $pendingJs] = ['', null];
+            } elseif ($confirmable) {
+                [$js, $pendingJs] = [$inJs, null]; // confirmed above (or unchanged)
             } elseif ($inJs === $js) {
                 $pendingJs = null;
             } elseif ($inJs !== $pendingJs) {
                 [$pendingJs, $newPending] = [$inJs, true];
             }
         }
+        // Test code was only confirmed in a chat: outside the testing section it runs again only after an administrator approves it.
+        if ($wasTesting && !$testing && !$review && trim($js) !== '') {
+            [$js, $pendingJs, $newPending] = ['', $pendingJs ?? $js, true];
+        }
         // An earlier "publish when approved" stays until the JS is gone or the assistant explicitly asks for a draft.
         $pendingPublish = $pendingJs !== null && (int) ($old['pending_publish'] ?? 0) === 1 && ($in['status'] ?? null) !== 'draft';
-        if ($pendingJs !== null && $status === 'published' && $old['status'] !== 'published') {
-            $status = (string) ($old['status'] ?: 'draft');
+        if ($testing) {
+            $pendingPublish = false; // the page is published now, only its JavaScript waits
+        } elseif ($pendingJs !== null && $status === 'published' && ($old['status'] !== 'published' || $wasTesting)) {
+            $status = 'draft';
             $pendingPublish = true;
             $warnings[] = 'Not published yet: this item has JavaScript, which a person must approve first. It is published as soon as they approve it.';
         }
@@ -431,8 +473,8 @@ final class ApiController
             $flags = CodeGuard::jsFlags($pendingJs);
             $warnings[] = 'JavaScript saved for approval: it runs only after a person approves it in the admin.' . ($flags ? ' The reviewer will be told it: ' . implode('; ', $flags) . '.' : '');
         }
-        // Daily limit = publications by this key in 24 hours (drafts are not counted).
-        if ($status === 'published' && $old['status'] !== 'published') {
+        // Daily limit = publications by this key in 24 hours (drafts and the testing section are not counted).
+        if ($status === 'published' && !$testing && ($old['status'] !== 'published' || $wasTesting)) {
             if ($this->key['daily_limit'] && ApiKeys::publishedToday((int) $this->key['id']) >= (int) $this->key['daily_limit']) {
                 $this->fail(429, 'daily_limit', "Your key may publish at most {$this->key['daily_limit']} items in 24 hours. Save it as a draft (status \"draft\") or ask a person to publish it or raise the limit.");
             }
@@ -440,7 +482,7 @@ final class ApiController
         }
         $publishedAt = null;
         if ($status === 'published') {
-            $publishedAt = $old['published_at'] ?? gmdate('Y-m-d H:i:s');
+            $publishedAt = ($wasTesting && !$testing ? null : $old['published_at']) ?? gmdate('Y-m-d H:i:s');
             if (!empty($in['published_at'])) {
                 try {
                     $publishedAt = (new \DateTimeImmutable((string) $in['published_at'], new \DateTimeZone(Settings::get('timezone') ?: 'UTC')))
@@ -558,8 +600,10 @@ final class ApiController
             'url' => $this->baseUrl() . $c['path'] . match (true) {
                 $c['status'] !== 'published' => ' (draft: not public yet)',
                 $c['published_at'] && $c['published_at'] > gmdate('Y-m-d H:i:s') => ' (scheduled: public from ' . $c['published_at'] . ' UTC)',
+                !empty($cat['is_testing']) => ' (opens only with the testing password)',
                 default => '',
             },
+            'password_protected' => !empty($cat['is_testing']),
             'edit_url' => $this->baseUrl() . Config::get('app.admin_path') . '/content/' . (int) $c['id'] . '/edit/',
         ];
     }
@@ -588,7 +632,7 @@ final class ApiController
     private function categoryOut(array $c): array
     {
         return ['id' => (int) $c['id'], 'slug' => $c['slug'], 'name' => $c['name'], 'url_prefix' => $c['url_prefix'] !== '' ? '/' . $c['url_prefix'] . '/' : '/',
-                'hidden_from_search' => (bool) $c['noindex'], 'shows_date' => (bool) $c['show_date']];
+                'hidden_from_search' => (bool) $c['noindex'], 'password_protected' => (bool) $c['is_testing'], 'shows_date' => (bool) $c['show_date']];
     }
 
     // ---- Media -------------------------------------------------------------------

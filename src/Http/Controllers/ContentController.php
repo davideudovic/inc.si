@@ -248,6 +248,12 @@ final class ContentController extends AdminController
         // Page JavaScript runs in every visitor's browser: only administrators may change it.
         $js = $this->canEditJs() ? (string) ($_POST['js'] ?? '') : (string) ($old['js'] ?? '');
 
+        // Test JavaScript needs no approval, so only an administrator may take it to a public section.
+        $leavesTesting = $old && empty($category['is_testing']) && trim($js) !== '' && !empty(ContentRepo::category((int) $old['category_id'])['is_testing']);
+        if ($leavesTesting && !$this->canEditJs()) {
+            $this->redirect("content/{$id}/edit/", null, 'This test has JavaScript. Only an administrator may move it to a public section. Nothing was saved.');
+        }
+
         $fields = [
             'category_id' => $category['id'], 'parent_id' => $parentId, 'title' => $title, 'slug' => $slug, 'path' => $path,
             'excerpt' => $this->input('excerpt'), 'body' => $body, 'css' => $css, 'js' => $js, 'status' => $status,
@@ -291,6 +297,9 @@ final class ContentController extends AdminController
         $msg = 'Saved.';
         if ($old && $old['status'] === 'published' && $old['path'] !== $path) {
             $msg .= " URL changed - a 301 redirect from {$old['path']} was created.";
+        }
+        if ($leavesTesting) {
+            $msg .= ' Its JavaScript was never reviewed as a test: check the JS tab, it now runs for every visitor once published.';
         }
         $this->redirect("content/{$id}/edit/", $msg, $removed
             ? 'Removed executable code (only administrators may add JavaScript): ' . implode(', ', $removed) . '.' : null);

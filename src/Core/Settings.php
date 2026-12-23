@@ -14,6 +14,7 @@ final class Settings
         'homepage_content_id'  => '',
         'posts_per_page'       => '10',
         'contact_email'        => '',
+        'testing_password'     => '',   // testing sections (/test), stored encrypted; '' = closed (App\Cms\TestingAccess)
         // Localization
         'site_language'        => 'sl',
         'timezone'             => 'Europe/Ljubljana',

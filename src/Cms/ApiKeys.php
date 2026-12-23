@@ -115,6 +115,7 @@ final class ApiKeys
             'May edit: ' . mb_strtolower(self::EDIT_SCOPES[$k['edit_scope']] ?? 'nothing'),
             'Sections: ' . (count($cats) === count(ApiGuide::CATEGORY_SLUGS) ? 'all' : implode(', ', $cats)),
             $k['can_publish'] ? 'May publish' . ($k['daily_limit'] ? " (at most {$k['daily_limit']} items per 24 hours)" : '') . ' and change URLs of published content (301 from the old URL)' : 'Drafts only (a person publishes); URLs of published content locked',
+            in_array('testing', $cats, true) ? 'Testing section: always published at once (behind the testing password), CSS and JavaScript after the person confirms them, not counted in the daily limit' : null,
             $k['review_live'] ? 'Changes to published content wait for approval' : null,
             $k['can_automations'] ? 'May list the forms' : 'No access to the list of forms',
             $k['notify_admins'] ? 'Administrators get an e-mail on every change' : null,

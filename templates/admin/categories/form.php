@@ -19,6 +19,8 @@
     <label class="check"><input type="checkbox" name="noindex" value="1" <?= $item['noindex'] ? 'checked' : '' ?>> Hide from search engines (noindex) - content can override</label>
     <label class="check"><input type="checkbox" name="in_sitemap" value="1" <?= $item['in_sitemap'] ? 'checked' : '' ?>> Include in XML sitemap</label>
     <label class="check"><input type="checkbox" name="show_date" value="1" <?= $item['show_date'] ? 'checked' : '' ?>> Show publish date (posts / articles)</label>
+    <label class="check"><input type="checkbox" name="is_testing" value="1" <?= $item['is_testing'] ? 'checked' : '' ?>> Testing section: opens only with the testing password</label>
+    <p class="help">Set the password in <a href="<?= View::e($base) ?>settings/">Settings &gt; General</a>. A testing section is always noindex and never in the sitemap, search, /objave or other lists. Through the API, content here is published at once.</p>
     <label class="field narrow-field"><span>Posts per page</span><input type="number" name="per_page" min="1" max="100" value="<?= $item['per_page'] ? (int) $item['per_page'] : '' ?>" placeholder="<?= (int) \App\Core\Settings::get('posts_per_page') ?>">
         <p class="help">Empty = the global setting.</p></label>
     <label class="field narrow-field"><span>Sort order</span><input type="number" name="sort_order" value="<?= (int) $item['sort_order'] ?>"></label>

@@ -364,13 +364,14 @@ a.btn:not([href]) { cursor: default; }
 
 /* ===== 5e. Forms ============================================================ */
 .form { max-width: 640px; }
+.form--narrow { max-width: 360px; margin-inline: auto; text-align: left; }
 .form fieldset { border: 0; padding: 0; margin: 0 0 var(--inc-space-5); }
 .form legend { font-weight: 600; color: var(--inc-slate); margin-bottom: var(--inc-space-3); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--inc-space-4); }
 .form-field { display: block; margin: 0 0 var(--inc-space-4); }
 .form-field > .label { display: block; font-size: 14px; font-weight: 600; color: var(--inc-ink); margin-bottom: 6px; }
 .form-field .req { color: var(--inc-error); margin-left: 2px; }
-.form input[type=text], .form input[type=email], .form input[type=tel], .form input[type=number], .form input[type=date], .form select, .form textarea {
+.form input[type=text], .form input[type=password], .form input[type=email], .form input[type=tel], .form input[type=number], .form input[type=date], .form select, .form textarea {
     width: 100%; min-height: 48px; padding: 12px 14px; font: 16px/1.4 var(--inc-font-sans); color: var(--inc-ink);
     background: var(--inc-white); border: 1px solid #75828D; border-radius: 0; transition: border-color .15s, box-shadow .15s; } /* 3.94:1 boundary (WCAG 1.4.11 needs 3:1) - CRM secondary colour */
 .form textarea { min-height: 120px; resize: vertical; }

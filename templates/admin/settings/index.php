@@ -34,6 +34,8 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
         <label class="field"><span>Posts per page</span><input type="number" name="posts_per_page" min="1" max="100" value="<?= (int) $s['posts_per_page'] ?>"></label>
         <label class="field"><span>Contact email</span><input type="email" name="contact_email" value="<?= View::e($s['contact_email']) ?>"><p class="help">Public contact address. Form messages go to the recipients in <a href="<?= View::e($base) ?>forms/settings/">Forms &gt; Settings</a>.</p></label>
     </div>
+    <label class="field"><span>Testing password</span><input type="text" name="testing_password" value="<?= View::e($testingPassword) ?>" class="mono" autocomplete="off" spellcheck="false" maxlength="200">
+        <p class="help">Opens every page in the testing section (<a href="/test" target="_blank" rel="noopener"><code>/test</code></a>). <?= $testingPassword === '' ? '<strong>Not set: only signed-in admin users can open them.</strong>' : 'Empty = only signed-in admin users can open them.' ?> After a change everyone has to enter the new password.</p></label>
 
 <?php elseif ($tab === 'localization'): ?>
     <div class="grid-2">
@@ -96,7 +98,7 @@ $sel = fn($a, $b) => (string) $a === (string) $b ? 'selected' : '';
         <p class="help">One URL per line - added to Organization schema (sameAs).</p></label>
     <h2>Sitemap &amp; robots.txt</h2>
     <label class="check"><input type="checkbox" name="sitemap_enabled" value="1" <?= $s['sitemap_enabled'] === '1' ? 'checked' : '' ?>> Generate XML sitemap at <a href="/sitemap.xml" target="_blank" rel="noopener"><code>/sitemap.xml</code></a></label>
-    <p class="help">Lists published pages that can be indexed: their category has "Include in XML sitemap" on, they are not noindex and their canonical URL doesn't point elsewhere. Category pages (/novice, /izobrazevalno, /inc-varuh, ...) are included. Off = /sitemap.xml returns 404.</p>
+    <p class="help">Lists published pages that can be indexed: their category has "Include in XML sitemap" on, they are not noindex and their canonical URL doesn't point elsewhere. Category pages (/novice, /izobrazevalno, ...) are included; testing sections never are. Off = /sitemap.xml returns 404.</p>
     <label class="field"><span>Extra robots.txt rules</span><textarea name="robots_txt_extra" rows="3" class="mono" placeholder="Disallow: /private/"><?= View::e($s['robots_txt_extra']) ?></textarea>
         <p class="help">Added to <a href="/robots.txt" target="_blank" rel="noopener"><code>/robots.txt</code></a> for all crawlers, one rule per line. The admin path is never listed there (that would reveal it). While "Hide the whole site" is on, robots.txt blocks everything and names no sitemap.</p></label>
     <label class="field"><span>Security contact</span><input type="email" name="security_email" value="<?= View::e($s['security_email']) ?>" placeholder="spletnastran@inc.si">

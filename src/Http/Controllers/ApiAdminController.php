@@ -201,6 +201,7 @@ final class ApiAdminController extends AdminController
             . "Grafov ne nalagaj kot sliko: zapiši jih kot figure.chart s tabelo podatkov (razdelek Charts v navodilih). Slike nalagaj z javne povezave (url) ali kot multipart datoteko; base64 samo za majhne datoteke.\n"
             . "Tvoje pravice so v navodilih in v GET {$apiBase} (polje key.permissions). Zahteve izven njih API zavrne (403); v tem primeru mi to sporoči.\n"
             . "Nove vsebine shrani kot osnutek (draft), razen če te izrecno prosim za objavo in ti ključ to dovoli. Ničesar ne moreš izbrisati.\n"
+            . "Izjema so testi: če te prosim za test, ga ustvari v kategoriji testing. Tam se objavi takoj na naslovu /test/..., odpre pa se samo z geslom. Če test potrebuje CSS ali JavaScript, mi na kratko povej, kaj koda naredi, in jo pošlji s \"confirm_code\": true, ko potrdim.\n"
             . ($permanent
                 ? "Ključ velja, dokler ga skrbnik ne prekliče. Na začetku vsakega novega pogovora znova preberi navodila (GET {$apiBase}/instructions), ker se lahko spremenijo.\n"
                 : "Ključ velja 1 uro. Ko poteče, API vrne napako 401; takrat mi povej, da ga podaljšam.\n")
@@ -223,7 +224,7 @@ final class ApiAdminController extends AdminController
             'gptInstructions' => "Pred vsako nalogo pokliči getInstructions in v celoti upoštevaj navodila, ki jih vrne. Nato pokliči getElements.\n"
                 . "Vsebino ustvarjaj in urejaj samo prek teh Actions. Slike, ki ti jih dodam v klepet, naloži z uploadMedia (openaiFileIdRefs).\n"
                 . "Grafov nikoli ne nalagaj kot sliko: zapiši jih kot figure.chart s tabelo podatkov, kot opisujejo navodila.\n"
-                . "Če API zahtevo zavrne, mi sporoči razlog iz odgovora. Ničesar ne objavi, razen če te izrecno prosim.",
+                . "Če API zahtevo zavrne, mi sporoči razlog iz odgovora. Ničesar ne objavi, razen če te izrecno prosim. Izjema so testi v kategoriji testing: objavijo se takoj, odprejo pa se samo z geslom. Za CSS in JavaScript v testu me prej vprašaj; ko potrdim, pošlji confirm_code: true.",
         ];
     }
 }

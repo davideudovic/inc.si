@@ -12,7 +12,7 @@ use App\Core\Settings;
  *  - "Generate XML sitemap" off → /sitemap.xml is 404 and robots.txt names no sitemap.
  *  - "Extra robots.txt rules" are appended to the User-agent: * group.
  * The sitemap lists published content that is indexable: category "Include in XML sitemap" on, not noindex
- * (own robots or category), no canonical pointing elsewhere; plus category listing pages (/novice, ...).
+ * (own robots or category), no canonical pointing elsewhere; plus category listing pages (/novice, ...). Testing sections never.
  * The admin path is deliberately not listed in robots.txt (it would reveal it); admin sends noindex itself.
  * Also /.well-known/security.txt (RFC 9116, contact from Settings → SEO) and /llms.txt (site summary for AI assistants,
  * built from the same indexable content as the sitemap).
@@ -62,7 +62,7 @@ final class SeoController
         $urls = [];
         $rows = $db->query(
             "SELECT c.id, c.path, c.canonical_url, c.updated_at FROM content c JOIN categories cat ON cat.id = c.category_id
-             WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP()) AND cat.in_sitemap = 1
+             WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP()) AND cat.in_sitemap = 1 AND cat.is_testing = 0
                AND (c.robots = 'index' OR (c.robots = 'inherit' AND cat.noindex = 0))
              ORDER BY c.path"
         )->fetchAll();
@@ -76,12 +76,12 @@ final class SeoController
         $cats = $db->query(
             "SELECT cat.url_prefix, MAX(c.updated_at) AS updated FROM categories cat
              JOIN content c ON c.category_id = cat.id AND c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP())
-             WHERE cat.url_prefix <> '' AND cat.in_sitemap = 1 AND cat.noindex = 0 GROUP BY cat.id"
+             WHERE cat.url_prefix <> '' AND cat.in_sitemap = 1 AND cat.noindex = 0 AND cat.is_testing = 0 GROUP BY cat.id"
         )->fetchAll();
         foreach ($cats as $c) {
             $urls['/' . trim($c['url_prefix'], '/')] ??= $c['updated'];
         }
-        $latest = $db->query("SELECT MAX(c.updated_at) FROM content c JOIN categories cat ON cat.id = c.category_id WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP()) AND cat.show_date = 1 AND cat.noindex = 0")->fetchColumn();
+        $latest = $db->query("SELECT MAX(c.updated_at) FROM content c JOIN categories cat ON cat.id = c.category_id WHERE c.status = 'published' AND (c.published_at IS NULL OR c.published_at <= UTC_TIMESTAMP()) AND cat.show_date = 1 AND cat.noindex = 0 AND cat.is_testing = 0")->fetchColumn();
         if ($latest) {
             $urls[SiteController::POSTS_PATH] ??= $latest; // all articles together
         }
@@ -132,7 +132,7 @@ final class SeoController
         $rows = $db->query(
             "SELECT c.id, c.title, c.path, c.meta_description, c.excerpt, c.published_at, cat.name AS category, cat.show_date, cat.sort_order
              FROM content c JOIN categories cat ON cat.id = c.category_id
-             WHERE c.status = 'published' AND c.published_at <= UTC_TIMESTAMP() AND cat.in_sitemap = 1
+             WHERE c.status = 'published' AND c.published_at <= UTC_TIMESTAMP() AND cat.in_sitemap = 1 AND cat.is_testing = 0
                AND (c.robots = 'index' OR (c.robots = 'inherit' AND cat.noindex = 0))
                AND (c.canonical_url = '' OR c.canonical_url IS NULL)
              ORDER BY cat.sort_order, IF(cat.show_date = 1, c.published_at, NULL) DESC, c.title"

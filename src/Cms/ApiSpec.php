@@ -32,8 +32,8 @@ final class ApiSpec
                 '/elements' => ['get' => $op('getElements', 'Design-system components and placeholders; with id= returns the HTML of one or more components', ['parameters' => [$q('id', 'Component id, e.g. c-faq, or several separated by commas: c-faq,c-notice,c-warning')]])],
                 '/icons' => ['get' => $op('searchIcons', 'Search icon names for {icon:name 24}', ['parameters' => [$q('q', 'Part of the name, e.g. shield')]])],
                 '/content' => [
-                    'get' => $op('listContent', 'List articles and pages', ['parameters' => [$q('category', 'pages, noindex, izobrazevalno, novice or inc-varuh'), $q('status', 'draft or published'), $q('q', 'Search in title, URL and excerpt'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
-                    'post' => $op('createContent', 'Create an article or page (draft unless the key may publish and status=published; with JavaScript it waits for approval)', ['requestBody' => $json('ContentInput'), 'responses' => ['201' => $ok('Created')] + $errors]),
+                    'get' => $op('listContent', 'List articles and pages', ['parameters' => [$q('category', 'pages, noindex, izobrazevalno, novice or testing'), $q('status', 'draft or published'), $q('q', 'Search in title, URL and excerpt'), $q('page', 'Page number', 'integer'), $q('per_page', '1-50', 'integer')]]),
+                    'post' => $op('createContent', 'Create an article or page (draft unless the key may publish and status=published; category testing is published at once behind a password; with JavaScript it waits for approval, in testing confirm_code is enough)', ['requestBody' => $json('ContentInput'), 'responses' => ['201' => $ok('Created')] + $errors]),
                 ],
                 '/content/{id}' => [
                     'get' => $op('getContent', 'One article or page with its full HTML body', ['parameters' => [$id]]),
@@ -63,7 +63,8 @@ final class ApiSpec
                         'title' => ['type' => 'string', 'description' => 'Required when creating. Shown as the H1.'],
                         'author_id' => ['type' => 'integer', 'description' => 'Required when creating: one of GET /authors'],
                         'css' => ['type' => 'string', 'description' => 'Page CSS (optional). Code-running and foreign url()/@import parts are removed.'],
-                        'js' => ['type' => 'string', 'description' => 'Page JavaScript (optional). Never runs until an administrator approves it; publishing waits for that approval.'],
+                        'js' => ['type' => 'string', 'description' => 'Page JavaScript (optional). Never runs until an administrator approves it; publishing waits for that approval. In category testing confirm_code is enough.'],
+                        'confirm_code' => ['type' => 'boolean', 'description' => 'Only for category testing, when css or js is new or changed: true = the person was told what the code does and said yes. Without it nothing is saved (422 confirm_code).'],
                         'slug' => ['type' => 'string', 'description' => 'URL part; made from the title when empty'],
                         'parent_id' => ['type' => ['integer', 'null'], 'description' => 'Parent page (pages only)'],
                         'excerpt' => ['type' => 'string', 'description' => '1-2 sentences for lists and sharing'],
@@ -72,7 +73,7 @@ final class ApiSpec
                         'meta_description' => ['type' => 'string', 'description' => '70-160 characters'],
                         'focus_keyword' => ['type' => 'string'],
                         'featured_media_id' => ['type' => ['integer', 'null']],
-                        'status' => ['type' => 'string', 'enum' => ['draft', 'published']],
+                        'status' => ['type' => 'string', 'enum' => ['draft', 'published'], 'description' => 'Ignored when creating in category testing: always published at once'],
                         'published_at' => ['type' => 'string', 'format' => 'date-time'],
                     ]],
                     'MediaUpload' => ['type' => 'object', 'properties' => [

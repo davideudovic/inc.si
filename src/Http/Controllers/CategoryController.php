@@ -19,7 +19,7 @@ final class CategoryController extends AdminController
     public function create(): void
     {
         $this->form(['id' => null, 'name' => '', 'slug' => '', 'url_prefix' => '', 'description' => '',
-                     'noindex' => 0, 'in_sitemap' => 1, 'show_date' => 0, 'per_page' => null, 'sort_order' => 0]);
+                     'noindex' => 0, 'in_sitemap' => 1, 'show_date' => 0, 'is_testing' => 0, 'per_page' => null, 'sort_order' => 0]);
     }
 
     public function edit(int $id): void
@@ -51,15 +51,16 @@ final class CategoryController extends AdminController
         // Prefix may contain slashes (e.g. "izobrazevalno/vodici").
         $prefix = implode('/', array_filter(array_map([Slug::class, 'make'], explode('/', $this->input('url_prefix')))));
 
+        $testing = isset($_POST['is_testing']); // always noindex and out of the sitemap
         $vals = [$name, $slug, $prefix, $this->input('description'),
-                 isset($_POST['noindex']) ? 1 : 0, isset($_POST['in_sitemap']) ? 1 : 0,
-                 isset($_POST['show_date']) ? 1 : 0,
+                 $testing || isset($_POST['noindex']) ? 1 : 0, !$testing && isset($_POST['in_sitemap']) ? 1 : 0,
+                 isset($_POST['show_date']) ? 1 : 0, (int) $testing,
                  ($pp = (int) $this->input('per_page')) > 0 ? min(100, $pp) : null, (int) $this->input('sort_order')];
         if ($id) {
-            $db->prepare('UPDATE categories SET name=?, slug=?, url_prefix=?, description=?, noindex=?, in_sitemap=?, show_date=?, per_page=?, sort_order=? WHERE id=?')
+            $db->prepare('UPDATE categories SET name=?, slug=?, url_prefix=?, description=?, noindex=?, in_sitemap=?, show_date=?, is_testing=?, per_page=?, sort_order=? WHERE id=?')
                ->execute([...$vals, $id]);
         } else {
-            $db->prepare('INSERT INTO categories (name, slug, url_prefix, description, noindex, in_sitemap, show_date, per_page, sort_order) VALUES (?,?,?,?,?,?,?,?,?)')
+            $db->prepare('INSERT INTO categories (name, slug, url_prefix, description, noindex, in_sitemap, show_date, is_testing, per_page, sort_order) VALUES (?,?,?,?,?,?,?,?,?,?)')
                ->execute($vals);
             $id = (int) $db->lastInsertId();
         }

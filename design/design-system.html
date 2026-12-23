@@ -23,7 +23,7 @@
 <script type="application/json" id="design-tokens">
 {
   "name": "Incrementum Design System",
-  "version": "1.49.0",
+  "version": "1.50.0",
   "updated": "2026-12-16",
   "source": "docs/brand/incrementum-logo-definitions.pdf (Grefino Design, 9. 11. 2018) + official addition 2026: gold accent",
   "color": {
@@ -524,7 +524,7 @@ body.ds { background: var(--inc-surface); }
 <main class="ds-main">
 <header>
     <h1>Incrementum Design System</h1>
-    <p class="ds-meta">Version 1.49.0 · 22. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
+    <p class="ds-meta">Version 1.50.0 · 23. 12. 2026 · For designers, editors and AI assistants · Previews use the live stylesheet <code>/assets/css/site.css</code></p>
 </header>
 
 <!-- =================================================================== -->
@@ -847,6 +847,7 @@ body.ds { background: var(--inc-surface); }
         <tr><td><strong>Service page</strong></td><td>Strani</td><td>Lead → section(s) with the offer → data table / chart with investment warning → process steps → FAQ → CTA banner</td></tr>
         <tr><td><strong>Article</strong></td><td>Izobraževalno, Novice</td><td>Automatic: H1, excerpt as lead, author · date · reading time, featured image, table of contents (3+ H2), text, share links, author box, related articles. You write only the body: H2 sections, text, charts, quotes, footnotes.</td></tr>
         <tr><td><strong>Listing</strong></td><td>automatic at <code>/{prefix}</code></td><td>H1 (category name), description, post cards, pagination (<code>?stran=2</code>)</td></tr>
+        <tr><td><strong>Test</strong></td><td>Testing (<code>/test/…</code>)</td><td>Looks like an article, but opens only with the testing password. Never indexed or listed. Don't link to it from public content.</td></tr>
         <tr><td><strong>All articles</strong></td><td>automatic at <code>/objave</code></td><td>Novice and Izobraževalno together, newest first: H1, filter tabs, post cards with category, pagination. Link to it as "Objave".</td></tr>
         <tr><td><strong>Legal / document page</strong></td><td>Strani or Skrite strani</td><td>Lead (validity date) → H2 sections → downloads list. Use no hero or CTA.</td></tr>
         <tr><td><strong>Thank-you / form result</strong></td><td>Skrite strani (noindex)</td><td>Success notice → next steps → link back</td></tr>
@@ -1900,6 +1901,7 @@ body.ds { background: var(--inc-surface); }
 <section class="ds-block" id="changelog">
     <h2>Changelog</h2>
     <table class="ds-table"><tbody>
+        <tr><th>1.50.0</th><td>23. 12. 2026</td><td>Testing section at <code>/test</code> (replaces INC Varuh): pages open only with the testing password (Settings → General), are never indexed and never appear in lists, search or the sitemap. Password page: message page with <code>form.form.form--narrow</code>; password fields styled like other inputs. Page CSS and JavaScript in tests need only a confirmation in the chat (<code>confirm_code</code>); outside the section JavaScript still waits for an administrator.</td></tr>
         <tr><th>1.49.0</th><td>22. 12. 2026</td><td><a href="#market-data">Live market data</a>: new series <code>ETH</code>, <code>SOL</code> and <code>BNB</code> (EUR, Binance) for values and chart tables.</td></tr>
         <tr><th>1.48.0</th><td>21. 12. 2026</td><td>Structured data: Novice are <code>NewsArticle</code>, with <code>articleSection</code> and the featured image as <code>ImageObject</code> (width, height). FAQ data only from the accordion; assistants never write JSON-LD.</td></tr>
         <tr><th>1.47.0</th><td>21. 12. 2026</td><td><a href="#chart-own-data">Chart from your own figures</a>: AI assistants write charts as <code>figure.chart</code> tables with examples, never as uploaded images (also in the API instructions, v1.8, which also tell assistants to work only through the connector or API, never a browser).</td></tr>

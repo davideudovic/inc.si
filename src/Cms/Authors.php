@@ -34,7 +34,8 @@ final class Authors
     {
         $rows = Database::connection()->query(
             "SELECT u.id, u.name, u.job_title, u.bio, u.is_organization, c.path, m.path AS image, m.alt AS image_alt,
-                    (SELECT COUNT(*) FROM content a WHERE a.author_id = u.id AND a.id <> c.id AND a.status = 'published'
+                    (SELECT COUNT(*) FROM content a JOIN categories ac ON ac.id = a.category_id AND ac.is_testing = 0
+                      WHERE a.author_id = u.id AND a.id <> c.id AND a.status = 'published'
                         AND a.published_at <= UTC_TIMESTAMP()) AS items
              FROM users u JOIN content c ON c.id = u.profile_content_id
              LEFT JOIN media m ON m.id = u.avatar_media_id
